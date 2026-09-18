@@ -1,10 +1,12 @@
+import { TargetReading, type TargetReadingData } from './TargetReading'
+
 /**
  * Datos persistibles de una unidad individual de aprendizaje de kanji.
  */
 export interface KanjiData {
   readonly id: string
   readonly character: string
-  readonly targetReading: string
+  readonly targetReading: TargetReadingData
   readonly meaningEs: string
   readonly learningOrder: number
   readonly priority: number
@@ -16,7 +18,7 @@ export interface KanjiData {
 export class Kanji implements KanjiData {
   public readonly id: string
   public readonly character: string
-  public readonly targetReading: string
+  public readonly targetReading: TargetReading
   public readonly meaningEs: string
   public readonly learningOrder: number
   public readonly priority: number
@@ -26,7 +28,7 @@ export class Kanji implements KanjiData {
 
     this.id = data.id
     this.character = data.character
-    this.targetReading = data.targetReading
+    this.targetReading = new TargetReading(data.targetReading)
     this.meaningEs = data.meaningEs
     this.learningOrder = data.learningOrder
     this.priority = data.priority
@@ -40,7 +42,7 @@ export class Kanji implements KanjiData {
     return {
       id: this.id,
       character: this.character,
-      targetReading: this.targetReading,
+      targetReading: this.targetReading.toJSON(),
       meaningEs: this.meaningEs,
       learningOrder: this.learningOrder,
       priority: this.priority,
@@ -81,7 +83,7 @@ function asKanjiData(data: unknown): KanjiData {
   return {
     id: record.id as string,
     character: record.character as string,
-    targetReading: record.targetReading as string,
+    targetReading: record.targetReading as TargetReadingData,
     meaningEs: record.meaningEs as string,
     learningOrder: record.learningOrder as number,
     priority: record.priority as number,
@@ -95,7 +97,7 @@ function validateKanjiData(data: KanjiData): void {
 
   validateNonEmptyString(data.id, 'id')
   validateNonEmptyString(data.character, 'character')
-  validateNonEmptyString(data.targetReading, 'targetReading')
+  new TargetReading(data.targetReading)
   validateNonEmptyString(data.meaningEs, 'meaningEs')
 
   if (!Number.isInteger(data.learningOrder) || data.learningOrder <= 0) {

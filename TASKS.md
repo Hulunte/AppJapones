@@ -84,10 +84,13 @@
       Regla: el modelo puede conservar información adicional sobre lecturas para uso futuro, pero la interfaz MVP no debe mostrar categorías on'yomi/kun'yomi.
       Validación: crear pruebas de creación, validación y serialización/deserialización, incluyendo valores inválidos y dos registros con el mismo orden.
 
-- [ ] Crear el modelo de lectura objetivo
-      Objetivo: representar de forma explícita la lectura que el usuario debe recordar para cada unidad de kanji individual.
-      Regla: cada unidad de aprendizaje del MVP debe tener una lectura objetivo claramente definida; no pedir al usuario todas las lecturas posibles de un kanji.
-      Validación: comprobar mediante pruebas que una unidad de aprendizaje siempre pueda determinar cuál es su lectura objetivo.
+- [x] Crear el modelo de lectura objetivo
+      Objetivo: representar la lectura que el usuario debe recordar mediante un objeto de valor inmutable.
+      Ubicación: `src/domain/kanji/TargetReading.ts`.
+      Integración: `Kanji.targetReading` debe utilizar el tipo `TargetReading` y no un `string` simple.
+      Campos obligatorios: - `romaji`: lectura canónica que se mostrará y validará. - `kana`: lectura en kana asociada. - `acceptedEquivalents`: lista de variantes de romaji aceptadas explícitamente.
+      Reglas: - todos los campos son cadenas no vacías, excepto `acceptedEquivalents`, que puede estar vacío; - las equivalencias deben declararse por registro y no inferirse automáticamente; - no se aceptan aproximaciones ni correcciones automáticas; - `romaji` y cada equivalencia deben normalizarse ignorando mayúsculas/minúsculas y espacios laterales; - no se permite duplicar la lectura canónica dentro de `acceptedEquivalents`.
+      Validación: crear `src/domain/kanji/TargetReading.test.ts` con pruebas de creación, validación, serialización/deserialización y equivalencias configurables.
 
 - [ ] Implementar normalización de respuestas en romaji
       Objetivo: normalizar la respuesta escrita por el usuario antes de compararla con la lectura objetivo.

@@ -4,7 +4,11 @@ import { compareKanjiForLearning, Kanji, type KanjiData } from './Kanji'
 const validKanji: KanjiData = {
   id: 'kanji-ichi',
   character: '一',
-  targetReading: 'ichi',
+  targetReading: {
+    romaji: 'ichi',
+    kana: 'いち',
+    acceptedEquivalents: [],
+  },
   meaningEs: 'uno',
   learningOrder: 1,
   priority: 50,
@@ -20,7 +24,7 @@ describe('Kanji', () => {
   it.each([
     [{ ...validKanji, id: '' }],
     [{ ...validKanji, character: '   ' }],
-    [{ ...validKanji, targetReading: '' }],
+    [{ ...validKanji, targetReading: { ...validKanji.targetReading, romaji: '' } }],
     [{ ...validKanji, meaningEs: '' }],
     [{ ...validKanji, learningOrder: 0 }],
     [{ ...validKanji, learningOrder: 1.5 }],
