@@ -556,11 +556,48 @@
       Regla: los intervalos deben aumentar de forma determinista y estar limitados por valores razonables definidos por el motor.
       Validación: prueba con una secuencia de aciertos que compruebe que los intervalos aumentan.
 
-- [ ] Implementar selección del siguiente kanji
-      Objetivo: determinar qué kanji debe mostrarse después de cada ejercicio.
-      Prioridad: primero revisar kanji cuyo repaso esté pendiente; después introducir kanji nuevos cuando corresponda.
-      Regla: respetar el estado de aprendizaje y la prioridad de los kanji nuevos.
-      Validación: pruebas con una colección que contenga kanji nuevos, pendientes y futuros.
+- [x] Implementar selección del siguiente kanji
+      Objetivo: seleccionar de forma determinista el siguiente kanji para estudiar.
+
+      Ubicación: `src/learning/selectNextKanji.ts`.
+      Pruebas: `src/learning/selectNextKanji.test.ts`.
+
+      API obligatoria:
+
+      ```typescript
+      selectNextKanji(
+        kanji: readonly Kanji[],
+        progress: readonly KanjiProgress[],
+        now: number
+      ): Kanji | undefined
+      ```
+
+      Reglas de selección:
+        - considerar únicamente kanji con progreso existente o estado implícito `"new"`;
+        - un repaso está pendiente cuando `nextReviewAt !== null` y `nextReviewAt <= now`;
+        - si existe al menos un repaso pendiente, no introducir kanji nuevos;
+        - entre repasos pendientes ordenar por:
+          1. `nextReviewAt` ascendente;
+          2. `priority` descendente;
+          3. `learningOrder` ascendente;
+          4. `id` ascendente;
+        - si no hay repasos pendientes, seleccionar kanji con estado `"new"`;
+        - ordenar kanji nuevos por:
+          1. `priority` descendente;
+          2. `learningOrder` ascendente;
+          3. `id` ascendente;
+        - devolver `undefined` cuando no haya repasos pendientes ni kanji nuevos;
+        - no modificar las listas recibidas;
+        - no utilizar aleatoriedad.
+
+      Validación:
+        - probar colección vacía;
+        - probar solo kanji nuevos;
+        - probar solo repasos pendientes;
+        - comprobar que un repaso pendiente tenga prioridad sobre un kanji nuevo;
+        - probar desempates por `nextReviewAt`, `priority`, `learningOrder` e `id`;
+        - probar que se devuelva `undefined` cuando no haya candidatos;
+        - comprobar determinismo e inmutabilidad.
 
 - [ ] Evitar repeticiones innecesarias dentro de una sesión
       Objetivo: evitar mostrar repetidamente el mismo kanji cuando existen otros ejercicios pendientes.
