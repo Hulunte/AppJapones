@@ -27,6 +27,12 @@ export type StudyResult = {
   kanjiId: string
   isCorrect: boolean
   nextState: StudyState
+  /** Datos resueltos por la sesión para mostrarlos después de persistir la respuesta. */
+  character?: string
+  targetReading?: {
+    romaji?: string
+  }
+  meaningEs?: string
 }
 
 /** Contrato entre el motor de aprendizaje y la interfaz de estudio. */

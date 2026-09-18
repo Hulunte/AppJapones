@@ -1044,10 +1044,52 @@
         - comprobar que un prompt de estado diferente de `"no-kana"` no se renderice como ejercicio;
         - comprobar manejo de rechazo de `onSubmit`.
 
-- [ ] Implementar resultado correcto
-      Objetivo: después de una respuesta correcta, mostrar la lectura en romaji y el significado en español.
-      Regla: el resultado debe registrar el acierto antes de pasar al siguiente ejercicio.
-      Validación: comprobar UI y actualización del progreso.
+- [x] Implementar resultado correcto
+      Objetivo: mostrar el resultado de una respuesta correcta después de que `StudySession.submit()` haya persistido el progreso.
+
+      Archivos obligatorios:
+        - `src/ui/screens/CorrectAnswerResult.tsx`
+        - `src/ui/screens/CorrectAnswerResult.test.tsx`
+
+      Props obligatorias:
+
+      ```typescript
+      type CorrectAnswerResultProps = {
+        result: StudyResult;
+        onContinue: () => void;
+      };
+      ```
+
+      Flujo exacto:
+        1. La pantalla de ejercicio llama `StudySession.submit()`.
+        2. `StudySession.submit()` valida la respuesta y persiste el progreso antes de resolver.
+        3. El contenedor recibe un `StudyResult` con `isCorrect: true`.
+        4. La navegación renderiza `CorrectAnswerResult`.
+        5. La pantalla muestra la información permitida del resultado.
+        6. Al pulsar «Continuar», ejecuta `onContinue()`.
+        7. El contenedor llamará después a `StudySession.next()`.
+
+      Datos mostrados:
+        - mensaje visible `Respuesta correcta`;
+        - kanji evaluado;
+        - lectura romaji;
+        - significado en español;
+        - botón accesible `Continuar`.
+
+      Reglas:
+        - no mostrar la pantalla antes de que `submit()` termine correctamente;
+        - no escribir directamente en IndexedDB;
+        - no modificar progreso;
+        - no seleccionar el siguiente kanji;
+        - no volver a enviar la respuesta;
+        - si `result.isCorrect` no es `true`, mostrar un error de estado inválido y no ejecutar `onContinue`.
+
+      Validación:
+        - comprobar el mensaje y los datos correctos;
+        - comprobar que `onContinue` se invoque una vez;
+        - comprobar que no se muestre antes de persistir;
+        - comprobar que no modifique `StudyResult`;
+        - comprobar el comportamiento con un resultado incorrecto.
 
 - [ ] Implementar resultado incorrecto
       Objetivo: después de una respuesta incorrecta, indicar que la respuesta no coincide y mostrar la respuesta correcta de acuerdo con el flujo definido.
