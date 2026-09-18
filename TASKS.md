@@ -1091,10 +1091,73 @@
         - comprobar que no modifique `StudyResult`;
         - comprobar el comportamiento con un resultado incorrecto.
 
-- [ ] Implementar resultado incorrecto
-      Objetivo: después de una respuesta incorrecta, indicar que la respuesta no coincide y mostrar la respuesta correcta de acuerdo con el flujo definido.
-      Regla: registrar el error antes de continuar.
-      Validación: comprobar que el progreso y el próximo repaso se actualicen después del error.
+- [x] Implementar resultado incorrecto
+      Objetivo: mostrar el resultado de una respuesta incorrecta después de que `StudySession.submit()` haya registrado el error y actualizado el próximo repaso.
+
+      Archivos obligatorios:
+        - `src/ui/screens/IncorrectAnswerResult.tsx`
+        - `src/ui/screens/IncorrectAnswerResult.test.tsx`
+        - actualizar `src/learning/StudySession.ts`
+        - actualizar `src/learning/StudySession.test.ts`
+
+      Props obligatorias:
+
+      ```typescript
+      type IncorrectAnswerResultProps = {
+        result: StudyResult;
+        onContinue: () => void;
+      };
+      ```
+
+      `StudyResult` debe incluir:
+
+      ```typescript
+      type StudyResult = {
+        kanjiId: string;
+        character: string;
+        submittedAnswer: string;
+        correctReading: string;
+        meaningEs: string;
+        isCorrect: false;
+        nextState: StudyState;
+        nextReviewAt: number;
+      };
+      ```
+
+      Flujo exacto:
+        1. La pantalla de ejercicio llama `StudySession.submit()`.
+        2. `StudySession.submit()` evalúa la respuesta.
+        3. Si es incorrecta, crea `AnswerRecord` con `isCorrect: false`.
+        4. Actualiza el progreso y establece el intervalo en 1 día.
+        5. Persiste `AnswerRecord` y `KanjiProgress` en una única transacción.
+        6. Solo después de persistir, resuelve `StudyResult`.
+        7. La navegación renderiza `IncorrectAnswerResult`.
+        8. Al pulsar `Continuar`, ejecuta `onContinue()`.
+        9. El contenedor llama posteriormente a `StudySession.next()`.
+
+      Contenido visible:
+        - mensaje `Respuesta incorrecta`;
+        - kanji evaluado;
+        - respuesta introducida;
+        - lectura correcta en romaji;
+        - significado en español;
+        - fecha/hora de `nextReviewAt`;
+        - botón accesible `Continuar`.
+
+      Reglas:
+        - no mostrar la pantalla antes de completar la persistencia;
+        - no modificar `StudyResult`;
+        - no escribir directamente en IndexedDB desde la UI;
+        - no volver a registrar el error al pulsar `Continuar`;
+        - si `result.isCorrect` no es `false`, mostrar un error de estado inválido y no ejecutar `onContinue`.
+
+      Validación:
+        - comprobar que una respuesta incorrecta actualice `nextReviewAt` a exactamente un día después de `now`;
+        - comprobar que `AnswerRecord` y `KanjiProgress` se persistan atómicamente;
+        - comprobar el contenido visible de la pantalla;
+        - comprobar que `onContinue` se invoque una vez;
+        - comprobar que no se muestre antes de persistir;
+        - comprobar resultados inválidos y errores de persistencia.
 
 - [ ] Permitir continuar después del resultado
       Objetivo: proporcionar una transición clara al siguiente ejercicio.

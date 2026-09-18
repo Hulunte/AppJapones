@@ -1,4 +1,6 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+import { Kanji } from '../domain/kanji/Kanji'
+import { createInitialProgress } from '../domain/progress/KanjiProgress'
 import type {
   StudyPrompt,
   StudyResult,
@@ -6,6 +8,7 @@ import type {
   StudyState,
   SubmitAnswerCommand,
 } from './StudySession'
+import { createStudySession } from './StudySession'
 
 type Equal<Left, Right> =
   (<Value>() => Value extends Left ? 1 : 2) extends
@@ -91,4 +94,78 @@ describe('StudySession contract', () => {
 
     expect(result.nextState).toBe('review')
   })
+
+  it('persiste atómicamente un error y resuelve el resultado solo al terminar la persistencia', async () => {
+    const kanji = createKanji()
+    let completePersistence: () => void = () => undefined
+    const saveAnswerAndProgress = vi.fn(() => new Promise<void>((resolve) => {
+      completePersistence = resolve
+    }))
+    const session = createStudySession({
+      kanji: [kanji],
+      getProgress: async () => ({ ...createInitialProgress(kanji.id), state: 'kana' }),
+      persistence: { saveAnswerAndProgress },
+      createAnswerId: () => 'answer-1',
+    })
+
+    const resultPromise = session.submit({ kanjiId: kanji.id, answer: 'incorrecta' }, new Date(1_700_000_000_000))
+    await Promise.resolve()
+
+    expect(saveAnswerAndProgress).toHaveBeenCalledOnce()
+    expect(saveAnswerAndProgress.mock.calls[0]?.[0]).toMatchObject({
+      isCorrect: false,
+      kanjiId: kanji.id,
+      submittedAnswer: 'incorrecta',
+    })
+    expect(saveAnswerAndProgress.mock.calls[0]?.[1]).toMatchObject({
+      state: 'kana',
+      incorrectCount: 1,
+      correctStreak: 0,
+      nextReviewAt: 1_700_086_400_000,
+    })
+
+    let resolved = false
+    void resultPromise.then(() => { resolved = true })
+    await Promise.resolve()
+    expect(resolved).toBe(false)
+
+    completePersistence()
+    await expect(resultPromise).resolves.toMatchObject({
+      kanjiId: kanji.id,
+      isCorrect: false,
+      nextState: 'kana',
+      nextReviewAt: 1_700_086_400_000,
+      correctReading: 'hi',
+      meaningEs: 'día',
+    })
+  })
+
+  it('no resuelve un resultado ni deja un progreso parcial si la persistencia falla', async () => {
+    const kanji = createKanji()
+    const saveAnswerAndProgress = vi.fn(async () => {
+      throw new Error('La transacción falló.')
+    })
+    const session = createStudySession({
+      kanji: [kanji],
+      getProgress: async () => ({ ...createInitialProgress(kanji.id), state: 'kana' }),
+      persistence: { saveAnswerAndProgress },
+      createAnswerId: () => 'answer-1',
+    })
+
+    await expect(
+      session.submit({ kanjiId: kanji.id, answer: 'incorrecta' }, new Date(1_700_000_000_000)),
+    ).rejects.toThrow('La transacción falló.')
+    expect(saveAnswerAndProgress).toHaveBeenCalledOnce()
+  })
 })
+
+function createKanji(): Kanji {
+  return new Kanji({
+    id: 'nich-hi',
+    character: '日',
+    targetReading: { kana: 'ひ', romaji: 'hi', acceptedEquivalents: [] },
+    meaningEs: { text: 'día' },
+    learningOrder: 1,
+    priority: 50,
+  })
+}
