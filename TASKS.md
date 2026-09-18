@@ -13,6 +13,43 @@
 - No elimines funcionalidad existente para completar una tarea.
 - No modifiques `TASKS.md` para marcar tareas como completadas; el controlador gestiona el estado de las tareas.
 
+## Decisiones concretas obligatorias del MVP
+
+- Lenguaje: TypeScript.
+- Interfaz: React.
+- Build: Vite.
+- Pruebas: Vitest.
+- Persistencia: IndexedDB mediante una capa en `src/data/`.
+- Entidad de kanji: `src/domain/kanji/Kanji.ts`.
+- Progreso: `src/domain/progress/KanjiProgress.ts`.
+- Estados válidos: `"new"`, `"kana"`, `"no-kana"` y `"review"`.
+- Motor de aprendizaje: `src/learning/`.
+- Sesión de estudio: `src/learning/StudySession.ts`.
+- Pantallas y componentes: `src/ui/`.
+- Pruebas unitarias: junto al módulo probado con extensión `.test.ts`.
+- Pruebas de integración: `src/**/*.integration.test.ts`.
+- Fuente de datos: documentar proveedor, URL, licencia y fecha de consulta en `docs/DATA-SOURCE.md`.
+- Datos iniciales: `src/data/kanji.initial.json`.
+- Cada registro inicial debe contener:
+  - `id`: string estable.
+  - `character`: string no vacío.
+  - `targetReading`: string no vacío.
+  - `meaningEs`: string no vacío.
+  - `learningOrder`: entero positivo.
+  - `priority`: entero de 0 a 100.
+- Orden de kanji: `priority` descendente, `learningOrder` ascendente e `id` ascendente.
+- Persistencia IndexedDB:
+  - base: `app-japones`;
+  - versión inicial: `1`;
+  - stores: `kanjiProgress`, `answerHistory` y `appSettings`.
+- Dominio: un kanji se considera dominado después de 3 respuestas correctas consecutivas en estado `"no-kana"`.
+- Intervalo inicial: 1 día.
+- Tras un acierto: multiplicar el intervalo por 2, con máximo de 30 días.
+- Tras un error: establecer el intervalo en 1 día y reiniciar la racha correcta.
+- “Repaso pendiente”: `nextReviewAt <= Date.now()`.
+- La selección debe ser determinista y no usar aleatoriedad.
+- La primera exposición no cuenta como respuesta correcta ni incorrecta.
+
 ## Fase 0: reconocimiento y arquitectura
 
 - [x] Analizar la estructura actual del proyecto
@@ -39,11 +76,13 @@
 
 ## Fase 1: modelo de datos de kanji
 
-- [ ] Crear el modelo de kanji individual
-      Objetivo: crear la entidad/modelo que represente un kanji individual.
-      Contenido mínimo: carácter kanji, lectura objetivo, significado en español y metadatos necesarios para ordenar su aprendizaje.
+- [x] Crear el modelo de kanji individual
+      Objetivo: crear la entidad TypeScript que represente un kanji individual.
+      Ubicación: `src/domain/kanji/Kanji.ts`.
+      Campos obligatorios: - `id`: identificador estable no vacío de tipo `string`. - `character`: carácter kanji no vacío de tipo `string`. - `targetReading`: lectura objetivo no vacía de tipo `string`. - `meaningEs`: significado principal no vacío de tipo `string`. - `learningOrder`: entero positivo único de tipo `number`; determina el orden inicial ascendente. - `priority`: entero entre 0 y 100 de tipo `number`; valores mayores se estudian antes cuando `learningOrder` sea igual.
+      Reglas de ordenación: - ordenar primero por `priority` descendente; - usar `learningOrder` ascendente como desempate; - usar `id` ascendente como desempate final; - el resultado debe ser determinista.
       Regla: el modelo puede conservar información adicional sobre lecturas para uso futuro, pero la interfaz MVP no debe mostrar categorías on'yomi/kun'yomi.
-      Validación: crear pruebas que comprueben la creación y serialización/deserialización del modelo.
+      Validación: crear pruebas de creación, validación y serialización/deserialización, incluyendo valores inválidos y dos registros con el mismo orden.
 
 - [ ] Crear el modelo de lectura objetivo
       Objetivo: representar de forma explícita la lectura que el usuario debe recordar para cada unidad de kanji individual.
@@ -70,15 +109,16 @@
 ## Fase 2: datos iniciales
 
 - [ ] Definir la fuente de datos lingüísticos
-      Objetivo: establecer la fuente de la que procederán los kanji, lecturas y significados.
-      Regla: documentar la procedencia y licencia de los datos utilizados.
-      Regla: no copiar datos de una fuente cuya licencia no permita su uso en el proyecto.
-      Validación: documentación de fuente, licencia y procedimiento de importación.
+      Objetivo: seleccionar una fuente concreta para kanji, lecturas kana y significados en español.
+      Entregable: crear `docs/DATA-SOURCE.md`.
+      Contenido mínimo: proveedor, URL, licencia, fecha de consulta, campos importados y procedimiento de importación.
+      Regla: no incorporar datos al proyecto hasta documentar que la licencia permite su uso.
+      Validación: revisar que la fuente, licencia y procedimiento estén documentados.
 
 - [ ] Crear el conjunto inicial de kanji
-      Objetivo: incorporar al proyecto un conjunto inicial pequeño y verificable de kanji individuales para probar todo el flujo de aprendizaje.
-      Regla: utilizar únicamente datos verificados de la fuente definida.
-      Validación: comprobar automáticamente que cada registro tenga carácter, lectura objetivo y significado en español válidos.
+      Objetivo: crear `src/data/kanji.initial.json` con exactamente 10 registros verificados.
+      Regla: cada registro debe cumplir el esquema definido en "Decisiones concretas obligatorias del MVP".
+      Validación: ejecutar el validador de datos y comprobar que los 10 registros sean válidos y estén ordenados determinísticamente.
 
 - [ ] Crear el sistema de importación/validación de kanji
       Objetivo: validar los datos antes de incorporarlos al conjunto utilizado por la aplicación.
@@ -97,10 +137,9 @@
       Validación: crear pruebas de creación, actualización y persistencia del progreso.
 
 - [ ] Definir los estados de aprendizaje
-      Objetivo: definir estados claros para controlar cuánto apoyo recibe el usuario.
-      Estados mínimos: nuevo, aprendizaje con kana, aprendizaje sin romaji y repaso.
-      Regla: un kanji dominado no debe desaparecer permanentemente; debe poder volver a aparecer mediante repaso.
-      Validación: pruebas de transición entre estados mediante respuestas correctas e incorrectas.
+      Objetivo: implementar las transiciones entre `"new"`, `"kana"`, `"no-kana"` y `"review"`.
+      Transiciones: - `new` → `kana` al completar la primera exposición. - `kana` → `no-kana` después de 2 aciertos consecutivos. - `no-kana` → `review` después de 3 aciertos consecutivos. - cualquier estado → `kana` después de un error.
+      Validación: pruebas para cada transición y cada caso de error.
 
 - [ ] Implementar transición de ayuda completa a ayuda parcial
       Objetivo: después de la primera exposición, permitir que el usuario pase de ver kanji + kana + romaji + significado a ver kanji + kana y escribir el romaji.
@@ -148,10 +187,8 @@
 ## Fase 5: primera exposición del kanji
 
 - [ ] Crear pantalla de primera exposición
-      Objetivo: mostrar un kanji nuevo por primera vez.
-      Debe mostrar: kanji, lectura en kana, lectura en romaji y significado en español.
-      Regla: esta pantalla es informativa; no debe exigir una respuesta correcta.
-      Validación: prueba visual o de integración que compruebe la presencia de los cuatro elementos.
+      Ubicación: `src/ui/screens/FirstExposureScreen.tsx`.
+      Validación: prueba de integración que compruebe kanji, kana, romaji, significado y botón de continuar.
 
 - [ ] Implementar navegación desde primera exposición al ejercicio
       Objetivo: permitir que el usuario avance desde la explicación inicial hacia la fase de recuperación con ayuda.
@@ -161,10 +198,8 @@
 ## Fase 6: ejercicio con kana
 
 - [ ] Crear ejercicio de kanji con ayuda de kana
-      Objetivo: mostrar el kanji y su lectura en kana mientras se oculta el romaji.
-      Debe permitir introducir la lectura en romaji.
-      Regla: el significado en español no debe utilizarse como pista durante la respuesta.
-      Validación: comprobar que kanji y kana sean visibles, mientras romaji y significado permanezcan ocultos durante la respuesta.
+      Ubicación: `src/ui/screens/KanaExerciseScreen.tsx`.
+      Validación: prueba de integración que confirme que kanji y kana son visibles y que romaji y significado permanecen ocultos antes de responder.
 
 - [ ] Implementar entrada de romaji
       Objetivo: proporcionar un campo de entrada optimizado para escribir la lectura del kanji.
@@ -219,10 +254,9 @@
 ## Fase 9: progreso del usuario
 
 - [ ] Crear resumen de progreso
-      Objetivo: mostrar información básica sobre el avance del usuario.
-      Contenido mínimo: kanji aprendidos, kanji en aprendizaje, repasos pendientes y cantidad de errores.
-      Regla: los datos deben proceder del progreso real y no de valores simulados.
-      Validación: comparar los valores mostrados con los registros de progreso.
+      Ubicación: `src/ui/screens/ProgressScreen.tsx`.
+      Contenido mínimo: kanji dominados, kanji en aprendizaje, repasos pendientes y errores totales.
+      Validación: prueba de integración usando datos reales de IndexedDB.
 
 - [ ] Crear contador de kanji dominados
       Objetivo: mostrar cuántos kanji han alcanzado el estado de dominio definido por el motor.
@@ -250,8 +284,8 @@
       Validación: comprobar foco, apertura del teclado, envío y avance al siguiente ejercicio.
 
 - [ ] Implementar accesibilidad básica
-      Objetivo: asegurar tamaños legibles, etiquetas apropiadas y navegación coherente para los elementos interactivos.
-      Validación: ejecutar las herramientas de accesibilidad disponibles en el framework.
+      Objetivo: añadir etiquetas accesibles, foco visible, navegación por teclado y contraste suficiente.
+      Validación: ejecutar una herramienta automatizada de accesibilidad sobre las pantallas principales y corregir todos los errores críticos.
 
 ## Fase 11: calidad y pruebas
 
