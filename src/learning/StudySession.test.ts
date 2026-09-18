@@ -19,6 +19,27 @@ type Equal<Left, Right> =
 type Expect<Condition extends true> = Condition
 
 describe('StudySession contract', () => {
+  it('inicia con el kanji nuevo de mayor prioridad seleccionado por el motor', async () => {
+    const lowerPriority = createKanji('menor-prioridad', 20, 1)
+    const higherPriority = createKanji('mayor-prioridad', 90, 2)
+    const getProgress = vi.fn(async () => undefined)
+    const session = createStudySession({
+      kanji: [lowerPriority, higherPriority],
+      getProgress,
+      persistence: { saveAnswerAndProgress: vi.fn() },
+      createAnswerId: () => 'answer-1',
+    })
+
+    await expect(session.start(new Date(1_700_000_000_000))).resolves.toMatchObject({
+      kanjiId: higherPriority.id,
+      state: 'new',
+      showKana: true,
+      showRomaji: true,
+      showMeaning: true,
+    })
+    expect(getProgress).toHaveBeenCalledTimes(2)
+  })
+
   it.each(['new', 'kana', 'no-kana', 'review'] as const)(
     'acepta el estado válido %s en un prompt',
     (state) => {
@@ -159,13 +180,13 @@ describe('StudySession contract', () => {
   })
 })
 
-function createKanji(): Kanji {
+function createKanji(id = 'nich-hi', priority = 50, learningOrder = 1): Kanji {
   return new Kanji({
-    id: 'nich-hi',
+    id,
     character: '日',
     targetReading: { kana: 'ひ', romaji: 'hi', acceptedEquivalents: [] },
     meaningEs: { text: 'día' },
-    learningOrder: 1,
-    priority: 50,
+    learningOrder,
+    priority,
   })
 }

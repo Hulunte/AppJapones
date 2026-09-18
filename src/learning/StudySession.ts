@@ -4,6 +4,7 @@ import { createInitialProgress, type KanjiProgress } from '../domain/progress/Ka
 import { applyLearningEvent } from './LearningStateTransitions'
 import { evaluateAnswer } from './evaluateAnswer'
 import { scheduleReview } from './scheduleReview'
+import { selectNextKanji } from './selectNextKanji'
 
 /** Estados posibles de una unidad dentro de una sesión de estudio. */
 export type StudyState = 'new' | 'kana' | 'no-kana' | 'review'
@@ -73,8 +74,23 @@ export type CreateStudySessionOptions = {
  */
 export function createStudySession(options: CreateStudySessionOptions): StudySession {
   return {
-    async start(_now: Date): Promise<StudyPrompt | null> {
-      return null
+    async start(now: Date): Promise<StudyPrompt | null> {
+      const timestamp = getValidTimestamp(now)
+      const progress = await Promise.all(options.kanji.map(async (kanji) => options.getProgress(kanji.id)))
+      const selectedKanji = selectNextKanji(
+        options.kanji,
+        progress.filter((item): item is KanjiProgress => item !== undefined),
+        timestamp,
+      )
+
+      if (!selectedKanji) {
+        return null
+      }
+
+      const selectedProgress = progress[options.kanji.indexOf(selectedKanji)]
+        ?? createInitialProgress(selectedKanji.id)
+
+      return createStudyPrompt(selectedKanji, selectedProgress.state)
     },
 
     async submit(command: SubmitAnswerCommand, now: Date): Promise<StudyResult> {
@@ -125,5 +141,32 @@ export function createStudySession(options: CreateStudySessionOptions): StudySes
     async next(_now: Date): Promise<StudyPrompt | null> {
       return null
     },
+  }
+}
+
+function getValidTimestamp(now: Date): number {
+  if (!(now instanceof Date) || Number.isNaN(now.getTime()) || now.getTime() <= 0) {
+    throw new TypeError('now debe ser una fecha válida posterior al inicio de Unix.')
+  }
+
+  return now.getTime()
+}
+
+function createStudyPrompt(kanji: Kanji, state: StudyState): StudyPrompt {
+  const showAllHints = state === 'new'
+  const showKana = showAllHints || state === 'kana'
+
+  return {
+    kanjiId: kanji.id,
+    character: kanji.character,
+    targetReading: {
+      kana: kanji.targetReading.kana,
+      ...(showAllHints ? { romaji: kanji.targetReading.romaji } : {}),
+    },
+    ...(showAllHints ? { meaningEs: kanji.meaningEs.text } : {}),
+    state,
+    showKana,
+    showRomaji: showAllHints,
+    showMeaning: showAllHints,
   }
 }
