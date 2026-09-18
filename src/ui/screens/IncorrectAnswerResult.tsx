@@ -1,4 +1,5 @@
 import type { StudyResult } from '../../learning/StudySession'
+import { AnswerFeedback } from '../components/AnswerFeedback'
 
 export type IncorrectAnswerResultProps = {
   result: StudyResult
@@ -16,8 +17,7 @@ function hasIncorrectAnswerDetails(
   nextReviewAt: number
 } {
   return (
-    result.isCorrect === false
-    && typeof result.character === 'string'
+    typeof result.character === 'string'
     && typeof result.submittedAnswer === 'string'
     && typeof result.correctReading === 'string'
     && typeof result.meaningEs === 'string'
@@ -34,13 +34,13 @@ export function IncorrectAnswerResult({ result, onContinue, disabled = false }: 
 
   return (
     <main>
-      <h1>Respuesta incorrecta</h1>
+      <AnswerFeedback status="incorrect" />
       <p>{result.character}</p>
       <p>{result.submittedAnswer}</p>
       <p>{result.correctReading}</p>
       <p>{result.meaningEs}</p>
       <p>{new Date(result.nextReviewAt).toLocaleString('es-ES')}</p>
-      <button type="button" onClick={onContinue} disabled={disabled}>Continuar</button>
+      <button type="button" onClick={onContinue} disabled={disabled} autoFocus>Continuar</button>
     </main>
   )
 }

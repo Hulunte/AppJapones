@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { StudyPrompt, SubmitAnswerCommand } from '../../learning/StudySession'
+import { AnswerFeedback } from '../components/AnswerFeedback'
 import { RomajiInput } from '../components/RomajiInput'
 
 export type KanaExerciseScreenProps = {
@@ -29,6 +30,7 @@ export function KanaExerciseScreen({ prompt, onSubmit }: KanaExerciseScreenProps
 
   return (
     <main>
+      <AnswerFeedback status="question" />
       <p>{prompt.character}</p>
       {prompt.showKana ? <p>{prompt.targetReading.kana}</p> : null}
       <RomajiInput

@@ -1,4 +1,5 @@
 import type { StudyResult } from '../../learning/StudySession'
+import { AnswerFeedback } from '../components/AnswerFeedback'
 
 export type CorrectAnswerResultProps = {
   result: StudyResult
@@ -14,8 +15,7 @@ function hasCorrectAnswerDetails(
   meaningEs: string
 } {
   return (
-    result.isCorrect === true
-    && typeof result.character === 'string'
+    typeof result.character === 'string'
     && typeof result.targetReading?.romaji === 'string'
     && typeof result.meaningEs === 'string'
   )
@@ -29,11 +29,11 @@ export function CorrectAnswerResult({ result, onContinue, disabled = false }: Co
 
   return (
     <main>
-      <h1>Respuesta correcta</h1>
+      <AnswerFeedback status="correct" />
       <p>{result.character}</p>
       <p>{result.targetReading.romaji}</p>
       <p>{result.meaningEs}</p>
-      <button type="button" onClick={onContinue} disabled={disabled}>Continuar</button>
+      <button type="button" onClick={onContinue} disabled={disabled} autoFocus>Continuar</button>
     </main>
   )
 }

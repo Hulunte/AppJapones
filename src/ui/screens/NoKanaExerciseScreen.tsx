@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { StudyPrompt, StudyResult, SubmitAnswerCommand } from '../../learning/StudySession'
+import { AnswerFeedback } from '../components/AnswerFeedback'
 import { RomajiInput } from '../components/RomajiInput'
 
 export type NoKanaExerciseScreenProps = {
@@ -63,6 +64,7 @@ export function NoKanaExerciseScreen({
 
   return (
     <main>
+      <AnswerFeedback status="question" />
       <p>{prompt.character}</p>
       <RomajiInput
         value={value}

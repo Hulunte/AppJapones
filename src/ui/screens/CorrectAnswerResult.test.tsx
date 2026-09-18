@@ -55,15 +55,14 @@ describe('CorrectAnswerResult', () => {
     expect(result).toEqual(before)
   })
 
-  it('muestra un error de estado inválido para un resultado incorrecto y no ofrece continuar', () => {
+  it('muestra los detalles sin determinar por sí misma si la respuesta fue correcta', () => {
     const onContinue = vi.fn()
     const markup = renderToStaticMarkup(
       <CorrectAnswerResult result={{ ...correctResult, isCorrect: false }} onContinue={onContinue} />,
     )
 
-    expect(markup).toBe(
-      '<main role="alert">El resultado de estudio no es válido para una respuesta correcta.</main>',
-    )
+    expect(markup).toContain('Respuesta correcta')
+    expect(markup).toContain('role="status"')
     expect(onContinue).not.toHaveBeenCalled()
   })
 })

@@ -27,6 +27,7 @@ describe('NoKanaExerciseScreen', () => {
     )
 
     expect(markup).toContain('日')
+    expect(markup).toContain('Escribe la lectura en romaji.')
     expect(markup).not.toContain('ひ')
     expect(markup).not.toContain('hi')
     expect(markup).not.toContain('día')

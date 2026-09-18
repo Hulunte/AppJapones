@@ -1563,10 +1563,57 @@
         - comprobar que un error mantenga la pantalla visible;
         - comprobar que no se repita después de guardar correctamente.
 
-- [ ] Implementar estados visuales claros de respuesta
-      Objetivo: diferenciar claramente pregunta, respuesta correcta y respuesta incorrecta.
-      Regla: no depender únicamente del color para comunicar el resultado.
-      Validación: revisión visual y prueba de accesibilidad.
+- [x] Implementar estados visuales claros de respuesta
+      Objetivo: comunicar pregunta, respuesta correcta e incorrecta sin depender únicamente del color.
+
+      Archivos obligatorios:
+        - `src/ui/components/AnswerFeedback.tsx`
+        - `src/ui/components/AnswerFeedback.test.tsx`
+        - actualizar `src/ui/screens/KanaExerciseScreen.tsx`
+        - actualizar `src/ui/screens/NoKanaExerciseScreen.tsx`
+        - actualizar `src/ui/screens/CorrectAnswerResult.tsx`
+        - actualizar `src/ui/screens/IncorrectAnswerResult.tsx`
+
+      Props obligatorias:
+
+      ```typescript
+      type AnswerFeedbackProps = {
+        status: "question" | "correct" | "incorrect";
+        message?: string;
+      };
+      ```
+
+      Textos exactos:
+        - `question`: `Escribe la lectura en romaji.`;
+        - `correct`: `Respuesta correcta`;
+        - `incorrect`: `Respuesta incorrecta`.
+
+      Reglas visuales:
+        - usar texto visible y no solo color;
+        - usar un icono acompañado de texto;
+        - `correct` debe mostrar `✓`;
+        - `incorrect` debe mostrar `!`;
+        - `question` no debe mostrar icono de resultado;
+        - el feedback debe tener `role="status"` para respuestas correctas;
+        - el feedback debe tener `role="alert"` para respuestas incorrectas;
+        - usar `aria-live="polite"` en correcto y `aria-live="assertive"` en incorrecto;
+        - mantener el mensaje visible hasta la navegación siguiente.
+
+      Integración:
+        - `KanaExerciseScreen` y `NoKanaExerciseScreen` muestran el estado `question`;
+        - `CorrectAnswerResult` usa `status="correct"`;
+        - `IncorrectAnswerResult` usa `status="incorrect"`;
+        - ningún componente debe determinar por sí mismo si la respuesta es correcta.
+
+      Criterios verificables:
+        - todos los estados contienen texto visible;
+        - los iconos tienen `aria-hidden="true"`;
+        - el contenido es navegable por teclado;
+        - el foco permanece en un elemento visible;
+        - no se comunica información únicamente mediante color;
+        - el contraste entre texto y fondo cumple WCAG AA;
+        - las pruebas comprueban roles, textos e iconos;
+        - ejecutar las pruebas de accesibilidad disponibles para estos componentes.
 
 - [ ] Optimizar el flujo para teclado móvil
       Objetivo: garantizar que el campo de romaji sea cómodo de utilizar en dispositivos móviles.
