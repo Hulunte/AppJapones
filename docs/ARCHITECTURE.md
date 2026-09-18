@@ -1,66 +1,168 @@
-# Arquitectura actual
+# Arquitectura base
 
-## Estado del proyecto
+## Propósito y límites
 
-El repositorio se encuentra en una fase inicial. No contiene código de
-aplicación ni una configuración de plataforma, por lo que no se han definido
-todavía framework, lenguaje, sistema de construcción ni gestor de dependencias.
-Esta documentación describe únicamente lo que existe y reserva ubicaciones
-conceptuales para las capas solicitadas; no crea una arquitectura ni introduce
-tecnologías nuevas.
+La aplicación es una PWA web mobile-first construida con TypeScript, React y
+Vite. Esta arquitectura separa los datos lingüísticos de kanji, el progreso
+local del usuario, las reglas de aprendizaje y la interfaz. Se mantiene dentro
+del stack definido en [TECH-STACK.md](TECH-STACK.md): no hay backend,
+autenticación, sincronización ni servicios externos.
 
-## Framework y lenguaje
+La lógica de aprendizaje es código TypeScript independiente de React y del
+DOM. Puede probarse con Vitest mediante datos y repositorios en memoria; React
+solo presenta los estados y eventos que expone el controlador de sesión.
 
-- **Framework:** no definido; no hay archivos de proyecto o dependencias de un
-  framework de aplicación.
-- **Lenguaje de la aplicación:** no definido; aún no hay código de aplicación.
-- **Automatización existente:** `ai-dev.ps1` es un script de PowerShell para el
-  flujo local de tareas y no forma parte de una aplicación.
+## Estructura definitiva
 
-## Estructura de carpetas
+```text
+src/
+  main.tsx                         Composición de adaptadores y montaje React.
+  domain/
+    kanji.ts                       Entidad Kanji y lectura objetivo.
+    progress.ts                    KanjiProgress, LearningState y AnswerRecord.
+    rules/                         Reglas puras de validación y normalización.
+    contracts.ts                   Puertos que consumen datos y aprendizaje.
+  data/
+    kanji/                         Conjunto estático validado de kanji.
+    indexeddb/                     Apertura, esquema y adaptadores IndexedDB.
+    repositories/                  Implementaciones de los contratos de dominio.
+  learning/
+    selection.ts                   Priorización de nuevos y repasos pendientes.
+    scheduling.ts                  Cálculo de intervalos y próximas revisiones.
+    transitions.ts                 Transiciones entre estados de aprendizaje.
+    study-session.ts               Orquestación de una sesión y fachada para UI.
+    types.ts                       StudyPrompt, StudyResult y comandos de sesión.
+  ui/
+    App.tsx                        Raíz visual de la aplicación.
+    navigation/                    Navegación y estado de pantalla de React.
+    screens/                       Pantallas de exposición, ejercicio y progreso.
+    components/                    Componentes visuales reutilizables.
+    hooks/                         Adaptadores React para StudySession.
+```
 
-La raíz del repositorio contiene actualmente:
+Las carpetas se materializarán con los archivos de las tareas que implementen
+cada responsabilidad. No se mezcla código de presentación en `domain/`,
+`data/` ni `learning/`.
 
-- `TASKS.md`: backlog y reglas del proyecto.
-- `ai-dev.ps1`: automatización local del flujo de tareas.
-- `docs/`: documentación del proyecto; contiene este archivo.
+## Dominio (`src/domain/`)
 
-No existen todavía carpetas de código fuente, pruebas, datos ni recursos de la
-aplicación.
+Contiene las entidades y las reglas que no dependen de almacenamiento ni UI:
 
-## Navegación
+- `Kanji`: identificador estable, carácter, lectura objetivo, significado en
+  español y metadatos de prioridad.
+- `KanjiProgress`: estado, contadores de aciertos y errores, rachas, fecha de
+  última revisión y de próxima revisión.
+- `AnswerRecord`: intento, respuesta normalizada, resultado, instante y estado
+  de aprendizaje asociado.
+- `LearningState`: `new`, `learningWithKana`, `learningWithoutRomaji` y
+  `review`.
+- Reglas puras para validar datos y normalizar/comparar romaji únicamente con
+  las equivalencias explícitas del modelo.
 
-No hay sistema de navegación definido ni pantallas implementadas. La elección
-del mecanismo de navegación queda pendiente de que se establezca el framework
-de la aplicación en una tarea posterior.
+`contracts.ts` define los puertos que aíslan el dominio y el motor de los
+detalles de datos:
 
-## Almacenamiento
+```ts
+export interface KanjiCatalog {
+  list(): Promise<readonly Kanji[]>
+  getById(kanjiId: string): Promise<Kanji | undefined>
+}
 
-No existe una capa de almacenamiento, base de datos, servicio remoto ni
-configuración de persistencia. El mecanismo para conservar los datos de kanji
-y el progreso del usuario no está definido todavía.
+export interface ProgressRepository {
+  getAll(): Promise<readonly KanjiProgress[]>
+  get(kanjiId: string): Promise<KanjiProgress | undefined>
+  save(progress: KanjiProgress): Promise<void>
+}
 
-## Pruebas
+export interface AnswerHistoryRepository {
+  append(record: AnswerRecord): Promise<void>
+}
+```
 
-No hay código de pruebas, configuración de runner, scripts de validación de la
-aplicación ni herramientas de lint o typecheck disponibles en el repositorio.
+Estas interfaces usan solo tipos de `domain/`; no contienen tipos de React,
+`IDBDatabase`, eventos de navegador ni componentes.
 
-## Configuración
+## Datos y persistencia (`src/data/`)
 
-No hay archivos de configuración de framework, compilación, dependencias,
-entorno o despliegue. La única automatización presente es `ai-dev.ps1`.
+`data/kanji/` contiene el catálogo estático empaquetado con la PWA. Sus datos
+se validan y se adaptan a `KanjiCatalog`; no se descargan durante el uso de la
+aplicación. `data/repositories/` implementa `KanjiCatalog`,
+`ProgressRepository` y `AnswerHistoryRepository`. `data/indexeddb/` concentra
+la API nativa de IndexedDB y es el único lugar que conoce transacciones,
+object stores o eventos `upgradeneeded`.
 
-## Ubicación prevista de las capas
+El progreso se persiste concretamente en IndexedDB con la base `app-japones`,
+versión inicial `1`:
 
-Las siguientes ubicaciones son reservas conceptuales para organizar el código
-cuando se defina el framework; no existen como carpetas todavía:
+| Object store | Clave | Registros | Índices |
+| --- | --- | --- | --- |
+| `kanjiProgress` | `kanjiId` | `KanjiProgress` serializado | `nextReviewAt`, `learningState` |
+| `answerHistory` | `id` autogenerado | `AnswerRecord` serializado | `kanjiId`, `answeredAt` |
+| `appSettings` | `key` | Preferencias locales no sensibles | Ninguno |
 
-| Capa | Ubicación prevista | Responsabilidad |
-| --- | --- | --- |
-| Dominio | `src/domain/` | Entidades y reglas independientes de la interfaz. |
-| Datos | `src/data/` | Fuente de kanji, validación y persistencia. |
-| Lógica de aprendizaje | `src/learning/` | Selección, repaso y transiciones de aprendizaje. |
-| Interfaz | `src/ui/` | Pantallas, componentes y navegación. |
+Al iniciar una sesión, el repositorio carga el catálogo estático y todos los
+progresos. Al registrar una respuesta o iniciar un kanji, una transacción
+`readwrite` guarda el `KanjiProgress` actualizado y, si hubo respuesta,
+agrega su `AnswerRecord`; así el avance queda disponible tras cerrar y volver
+a abrir la PWA. Las futuras migraciones incrementarán la versión y actualizarán
+el esquema dentro de `upgradeneeded`, preservando los datos compatibles.
 
-La nomenclatura y rutas definitivas deberán adaptarse al framework que se
-incorpore, sin mezclar la lógica de aprendizaje con componentes visuales.
+## Motor de aprendizaje (`src/learning/`)
+
+El motor recibe entidades de dominio y los contratos anteriores por inyección
+de dependencias. `selection.ts`, `scheduling.ts` y `transitions.ts` son
+funciones puras y deterministas: seleccionan el siguiente kanji, calculan el
+repaso y actualizan el estado a partir de la respuesta, el progreso y un
+`now` proporcionado por el llamador.
+
+`study-session.ts` coordina lectura, reglas y persistencia, y publica el único
+contrato que necesita la interfaz:
+
+```ts
+export interface StudySession {
+  start(now: Date): Promise<StudyPrompt | null>
+  submit(command: SubmitAnswerCommand, now: Date): Promise<StudyResult>
+  next(now: Date): Promise<StudyPrompt | null>
+}
+```
+
+`StudyPrompt` indica el kanji, el estado y qué ayudas puede mostrar; no es un
+componente. `StudyResult` contiene el resultado y la información permitida tras
+responder. `SubmitAnswerCommand` contiene `kanjiId` y el texto introducido. El
+motor usa `KanjiCatalog`, `ProgressRepository` y `AnswerHistoryRepository`,
+pero nunca importa desde `src/data/` ni `src/ui/`.
+
+## Interfaz (`src/ui/`)
+
+La UI implementa pantallas de primera exposición, ejercicio con kana,
+ejercicio sin ayudas, resultado y resumen de progreso. `navigation/` decide
+qué pantalla React renderizar; inicialmente puede ser un estado de navegación
+interno, sin añadir una librería de rutas. `components/` se limita a
+presentación y accesibilidad, mientras que `hooks/` transforma llamadas y
+estados de `StudySession` en estado de React.
+
+La UI solicita `start`, `submit` y `next` a `StudySession`; no consulta
+IndexedDB, no elige kanji, no programa repasos ni modifica contadores por su
+cuenta. Puede decidir el foco, el texto y la navegación visual, pero la
+selección y las transiciones permanecen en `learning/`.
+
+## Dirección de dependencias e integración
+
+```text
+domain  <---  data (implementa repositorios)
+   ^
+   |          learning (consume contratos y reglas de dominio)
+   +------------------+
+                      |
+                      v
+                    ui (consume StudySession)
+
+main.tsx compone: catálogo + repositorios IndexedDB -> StudySession -> App
+```
+
+`main.tsx` es el punto de composición: crea las implementaciones de `data/`,
+las inyecta en `StudySession` y pasa esa fachada a `ui/App.tsx`. Por tanto,
+`data/` no importa componentes, `learning/` no depende de implementaciones de
+datos ni de React y `ui/` no depende de IndexedDB. Este límite permite probar
+el motor con dobles de los repositorios y conservar la lógica de aprendizaje
+independiente de cualquier componente visual.

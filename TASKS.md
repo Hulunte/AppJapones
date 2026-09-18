@@ -29,7 +29,7 @@
       Contenido mínimo: justificación de la plataforma web mobile-first, versiones utilizadas, estructura inicial, comandos de desarrollo, build y pruebas, y esquema de persistencia en IndexedDB.
       Restricciones: - no introducir backend; - no introducir autenticación; - no usar servicios externos; - no usar otra plataforma o framework; - la aplicación debe funcionar sin conexión después de cargar sus recursos.
       Validación: comprobar que el proyecto pueda instalar dependencias, iniciar el servidor de desarrollo, ejecutar pruebas y generar un build de producción.
-- [ ] Definir la arquitectura base de la aplicación
+- [x] Definir la arquitectura base de la aplicación
       Objetivo: establecer una separación clara entre datos de kanji, progreso del usuario, motor de aprendizaje y UI.
       Entregable: actualizar `docs/ARCHITECTURE.md` con las carpetas e interfaces definitivas de cada capa.
       Contenido mínimo: - `src/domain/`: entidades y reglas de dominio. - `src/data/`: datos de kanji y persistencia. - `src/learning/`: selección, repasos y transiciones. - `src/ui/`: pantallas, componentes y navegación. - interfaces entre dominio, datos, aprendizaje e interfaz. - mecanismo concreto de persistencia del progreso.
