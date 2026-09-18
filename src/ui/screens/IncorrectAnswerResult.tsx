@@ -3,6 +3,7 @@ import type { StudyResult } from '../../learning/StudySession'
 export type IncorrectAnswerResultProps = {
   result: StudyResult
   onContinue: () => void
+  disabled?: boolean
 }
 
 function hasIncorrectAnswerDetails(
@@ -26,7 +27,7 @@ function hasIncorrectAnswerDetails(
 }
 
 /** Muestra un error ya persistido, sin volver a registrar ni avanzar la sesión. */
-export function IncorrectAnswerResult({ result, onContinue }: IncorrectAnswerResultProps) {
+export function IncorrectAnswerResult({ result, onContinue, disabled = false }: IncorrectAnswerResultProps) {
   if (!hasIncorrectAnswerDetails(result)) {
     return <main role="alert">El resultado de estudio no es válido para una respuesta incorrecta.</main>
   }
@@ -39,7 +40,7 @@ export function IncorrectAnswerResult({ result, onContinue }: IncorrectAnswerRes
       <p>{result.correctReading}</p>
       <p>{result.meaningEs}</p>
       <p>{new Date(result.nextReviewAt).toLocaleString('es-ES')}</p>
-      <button type="button" onClick={onContinue}>Continuar</button>
+      <button type="button" onClick={onContinue} disabled={disabled}>Continuar</button>
     </main>
   )
 }

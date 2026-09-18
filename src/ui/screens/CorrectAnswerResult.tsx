@@ -3,6 +3,7 @@ import type { StudyResult } from '../../learning/StudySession'
 export type CorrectAnswerResultProps = {
   result: StudyResult
   onContinue: () => void
+  disabled?: boolean
 }
 
 function hasCorrectAnswerDetails(
@@ -21,7 +22,7 @@ function hasCorrectAnswerDetails(
 }
 
 /** Muestra un resultado correcto que ya ha sido resuelto y persistido por la sesión. */
-export function CorrectAnswerResult({ result, onContinue }: CorrectAnswerResultProps) {
+export function CorrectAnswerResult({ result, onContinue, disabled = false }: CorrectAnswerResultProps) {
   if (!hasCorrectAnswerDetails(result)) {
     return <main role="alert">El resultado de estudio no es válido para una respuesta correcta.</main>
   }
@@ -32,7 +33,7 @@ export function CorrectAnswerResult({ result, onContinue }: CorrectAnswerResultP
       <p>{result.character}</p>
       <p>{result.targetReading.romaji}</p>
       <p>{result.meaningEs}</p>
-      <button type="button" onClick={onContinue}>Continuar</button>
+      <button type="button" onClick={onContinue} disabled={disabled}>Continuar</button>
     </main>
   )
 }

@@ -1159,10 +1159,53 @@
         - comprobar que no se muestre antes de persistir;
         - comprobar resultados inválidos y errores de persistencia.
 
-- [ ] Permitir continuar después del resultado
-      Objetivo: proporcionar una transición clara al siguiente ejercicio.
-      Regla: el siguiente kanji debe ser seleccionado nuevamente por el motor de aprendizaje y no por la UI.
-      Validación: prueba de integración del flujo completo pregunta → respuesta → resultado → siguiente kanji.
+- [x] Permitir continuar después del resultado
+      Objetivo: conectar las pantallas de resultado con la sesión de estudio y seleccionar el siguiente ejercicio.
+
+      Archivos obligatorios:
+        - `src/ui/flows/StudyFlow.tsx`
+        - `src/ui/flows/StudyFlow.test.tsx`
+        - `src/ui/screens/StudyCompleteScreen.tsx`
+        - `src/ui/screens/StudyCompleteScreen.test.tsx`
+
+      Props de `StudyFlow`:
+
+      ```typescript
+      type StudyFlowProps = {
+        session: StudySession;
+      };
+      ```
+
+      Flujo exacto:
+        1. `StudyFlow` obtiene el primer prompt mediante `session.start(now)`.
+        2. Renderiza la pantalla correspondiente al estado del prompt.
+        3. Después de una respuesta, renderiza la pantalla de resultado correcta o incorrecta.
+        4. El botón `Continuar` de la pantalla de resultado llama a `session.next(now)`.
+        5. Si `session.next(now)` devuelve un `StudyPrompt`, renderiza el siguiente ejercicio.
+        6. Si devuelve `null`, renderiza `StudyCompleteScreen`.
+        7. `StudyFlow` es el único contenedor que decide entre ejercicio, resultado y finalización.
+        8. La UI no selecciona kanji ni modifica progreso directamente.
+
+      Reglas:
+        - `onContinue` no debe registrar otra respuesta;
+        - `session.next()` debe ejecutarse una sola vez por clic;
+        - mientras `next()` esté pendiente, deshabilitar el botón;
+        - si `next()` falla, mostrar un mensaje accesible con `role="alert"` y permitir reintento;
+        - si no hay siguiente ejercicio, no mostrar una pantalla vacía ni volver al ejercicio anterior.
+
+      `StudyCompleteScreen`:
+        - mostrar exactamente `No hay más ejercicios pendientes.`;
+        - mostrar un botón accesible `Volver al resumen`;
+        - recibir `onBackToSummary: () => void`;
+        - al pulsarlo, ejecutar `onBackToSummary()` una sola vez.
+
+      Validación:
+        - comprobar transición resultado → siguiente ejercicio;
+        - comprobar que `session.next()` se invoque una sola vez;
+        - comprobar estado de carga;
+        - comprobar error y reintento;
+        - comprobar `session.next() === null`;
+        - comprobar renderizado de `StudyCompleteScreen` y su callback.
 
 ## Fase 8: sesión de estudio
 
