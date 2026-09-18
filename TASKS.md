@@ -1459,9 +1459,53 @@
         - comprobar que la pantalla no calcule el contador localmente;
         - comprobar manejo de carga y error.
 
-- [ ] Crear indicador de repasos pendientes
-      Objetivo: mostrar cuántos kanji requieren repaso actualmente.
-      Validación: comprobar que el contador cambie correctamente al llegar y completar repasos.
+- [x] Crear indicador de repasos pendientes
+      Objetivo: mostrar y actualizar el número real de repasos pendientes.
+
+      Archivos obligatorios:
+        - `src/ui/components/PendingReviewsIndicator.tsx`
+        - `src/ui/components/PendingReviewsIndicator.test.tsx`
+        - actualizar `src/ui/screens/ProgressScreen.tsx`
+        - actualizar `src/ui/screens/ProgressScreen.test.tsx`
+        - actualizar `src/ui/flows/ProgressFlow.tsx`
+        - actualizar `src/ui/flows/ProgressFlow.test.tsx`
+
+      Props obligatorias:
+
+      ```typescript
+      type PendingReviewsIndicatorProps = {
+        count: number;
+      };
+      ```
+
+      Ubicación:
+        - mostrar `PendingReviewsIndicator` dentro de `ProgressScreen`;
+        - el indicador debe mostrar `pendingReviewsCount` recibido en props;
+        - no debe calcular el valor por sí mismo.
+
+      Flujo de carga:
+        1. `ProgressFlow` solicita `getProgressSummary()` al montarse.
+        2. Pasa `summary.pendingReviewsCount` a `ProgressScreen`.
+        3. `ProgressScreen` pasa ese valor a `PendingReviewsIndicator`.
+        4. Al volver de una sesión, `ProgressFlow` vuelve a solicitar el resumen.
+        5. Un repaso vence cuando `nextReviewAt <= now`; el valor se recalcula al cargar o actualizar el flujo.
+        6. Al completar un repaso, el flujo vuelve a cargar el resumen para reflejar el nuevo valor.
+
+      Reglas:
+        - mostrar exactamente `Repasos pendientes: {count}`;
+        - usar datos reales de `getProgressSummary()`;
+        - no usar temporizadores ni valores simulados;
+        - no acceder a IndexedDB desde el componente;
+        - mostrar estado de carga y error mediante `ProgressFlow`;
+        - el valor debe actualizarse al volver de `StudyFlow`.
+
+      Validación:
+        - comprobar renderizado con `0`, `1` y varios repasos;
+        - comprobar carga inicial;
+        - comprobar actualización cuando un repaso vence;
+        - comprobar actualización después de completar un repaso;
+        - comprobar que el componente no calcule ni modifique el contador;
+        - comprobar manejo de carga y error.
 
 ## Fase 10: experiencia de usuario
 
