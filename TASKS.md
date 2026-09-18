@@ -994,10 +994,55 @@
 
 ## Fase 7: ejercicio sin ayudas
 
-- [ ] Crear ejercicio de kanji sin kana
-      Objetivo: mostrar únicamente el kanji durante la pregunta y solicitar al usuario la lectura en romaji.
-      Regla: no mostrar kana, romaji ni significado antes de responder.
-      Validación: prueba de integración que compruebe que las ayudas permanezcan ocultas durante la pregunta.
+- [x] Crear ejercicio de kanji sin kana
+      Objetivo: implementar la pantalla React para el estado `"no-kana"` y conectarla con `StudySession`.
+      Comportamiento cuando `onSubmit` rechaza: - capturar el error sin propagarlo al árbol React; - mostrar un mensaje visible y accesible con `role="alert"`; - el mensaje debe indicar: `No se pudo registrar la respuesta. Inténtalo de nuevo.`; - conservar el texto escrito en el campo; - mantener el campo habilitado para permitir reintento; - no limpiar ni modificar la respuesta introducida; - no llamar a `onResult`; - no navegar ni seleccionar otro kanji; - permitir volver a enviar después de mostrar el error; - retirar el mensaje de error después de un envío exitoso.
+      Archivos obligatorios: - `src/ui/screens/NoKanaExerciseScreen.tsx` - `src/ui/screens/NoKanaExerciseScreen.test.tsx`
+      Comportamiento cuando `prompt.state` no sea `"no-kana"`: - no renderizar el campo de respuesta; - no renderizar el botón de envío; - no llamar a `onSubmit` ni a `onResult`; - mostrar un contenedor con `role="alert"`; - mostrar exactamente el mensaje:
+      `Este ejercicio no está disponible para el estado de aprendizaje actual.`; - no lanzar excepciones; - no modificar el `prompt`; - dejar que el contenedor de navegación decida el destino posterior.
+      Props obligatorias:
+
+      ```typescript
+      type NoKanaExerciseScreenProps = {
+        prompt: StudyPrompt;
+        onSubmit: (
+          command: SubmitAnswerCommand
+        ) => Promise<StudyResult>;
+        onResult: (result: StudyResult) => void;
+      };
+      ```
+
+      Reglas del `prompt`:
+        - `prompt.state` debe ser `"no-kana"` o la pantalla debe mostrar un error;
+        - mostrar `prompt.character`;
+        - ocultar `prompt.targetReading.kana`;
+        - ocultar `prompt.targetReading.romaji`;
+        - ocultar `prompt.meaningEs`.
+
+      Flujo exacto:
+        1. El contenedor obtiene un `StudyPrompt` mediante `StudySession.next()`.
+        2. La navegación renderiza `NoKanaExerciseScreen` cuando `prompt.state === "no-kana"`.
+        3. El usuario introduce el romaji.
+        4. La pantalla crea `SubmitAnswerCommand` con `prompt.kanjiId` y la respuesta escrita.
+        5. La pantalla llama `onSubmit(command)`.
+        6. `onSubmit` delega en `StudySession.submit(command, now)`.
+        7. Cuando la promesa termina, la pantalla pasa el resultado a `onResult(result)`.
+        8. La navegación posterior decidirá si muestra resultado correcto o incorrecto.
+
+      Límites:
+        - no validar la respuesta directamente;
+        - no modificar `KanjiProgress`;
+        - no acceder a IndexedDB;
+        - no seleccionar el siguiente kanji;
+        - no implementar todavía las pantallas de resultado.
+
+      Validación:
+        - comprobar que solo se muestre el kanji antes de responder;
+        - comprobar que se genere el comando correcto;
+        - comprobar que `onSubmit` reciba el `kanjiId` y la respuesta;
+        - comprobar que `onResult` reciba el `StudyResult`;
+        - comprobar que un prompt de estado diferente de `"no-kana"` no se renderice como ejercicio;
+        - comprobar manejo de rechazo de `onSubmit`.
 
 - [ ] Implementar resultado correcto
       Objetivo: después de una respuesta correcta, mostrar la lectura en romaji y el significado en español.
