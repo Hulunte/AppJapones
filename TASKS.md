@@ -734,10 +734,48 @@
         - comprobar que el clic en `Continuar` invoque `onContinue` una vez;
         - comprobar que el componente no modifique el objeto `Kanji` recibido.
 
-- [ ] Implementar navegación desde primera exposición al ejercicio
-      Objetivo: permitir que el usuario avance desde la explicación inicial hacia la fase de recuperación con ayuda.
-      Regla: el kanji debe quedar registrado como iniciado.
-      Validación: comprobar que al avanzar se actualice correctamente el estado del progreso.
+- [x] Implementar navegación desde primera exposición al ejercicio con kana
+      Objetivo: conectar la pantalla de primera exposición con la transición de dominio y el destino del ejercicio con kana.
+
+      Archivos obligatorios:
+        - `src/ui/flows/FirstExposureFlow.tsx`
+        - `src/ui/flows/FirstExposureFlow.test.tsx`
+
+      Props obligatorias:
+
+      ```typescript
+      type FirstExposureFlowProps = {
+        kanji: Kanji;
+        repository: ProgressRepository;
+        onStartKanaExercise: (kanjiId: string) => void;
+      };
+      ```
+
+      Flujo exacto al pulsar «Continuar»:
+        1. `FirstExposureFlow` recibe el `Kanji` y el `ProgressRepository`.
+        2. Renderiza `FirstExposureScreen`.
+        3. Al pulsar «Continuar», invoca:
+           `startFirstExposure(kanji.id, Date.now(), repository)`.
+        4. Solo si la promesa termina correctamente, invoca:
+           `onStartKanaExercise(kanji.id)`.
+        5. El callback `onStartKanaExercise` representa el destino del ejercicio con kana.
+        6. Esta tarea no implementa todavía `KanaExerciseScreen`.
+
+      Reglas:
+        - no navegar antes de persistir la transición;
+        - no modificar directamente `KanjiProgress` desde la UI;
+        - no acceder directamente a IndexedDB;
+        - si la transición falla, no invocar `onStartKanaExercise`;
+        - mostrar un estado de error accesible si la transición falla;
+        - el kanji debe quedar en estado `"kana"` después de continuar correctamente.
+
+      Validación:
+        - comprobar que se renderice `FirstExposureScreen`;
+        - comprobar que «Continuar» invoque `startFirstExposure`;
+        - comprobar que el repositorio reciba el progreso actualizado;
+        - comprobar que `onStartKanaExercise` se invoque solo después de guardar;
+        - comprobar que no se invoque cuando la transición falla;
+        - comprobar que el error se muestre sin navegar.
 
 ## Fase 6: ejercicio con kana
 
