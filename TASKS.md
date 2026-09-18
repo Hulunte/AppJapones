@@ -1358,10 +1358,78 @@
 
 ## Fase 9: progreso del usuario
 
-- [ ] Crear resumen de progreso
-      Ubicación: `src/ui/screens/ProgressScreen.tsx`.
-      Contenido mínimo: kanji dominados, kanji en aprendizaje, repasos pendientes y errores totales.
-      Validación: prueba de integración usando datos reales de IndexedDB.
+- [x] Crear resumen de progreso
+      Objetivo: calcular y mostrar un resumen basado exclusivamente en datos persistidos.
+
+      Archivos obligatorios:
+        - `src/learning/getProgressSummary.ts`
+        - `src/learning/getProgressSummary.test.ts`
+        - `src/ui/screens/ProgressScreen.tsx`
+        - `src/ui/screens/ProgressScreen.test.tsx`
+        - actualizar `src/data/repositories/AnswerHistoryRepository.ts`
+
+      Contrato de datos:
+
+      ```typescript
+      type ProgressSummary = {
+        masteredCount: number;
+        learningCount: number;
+        pendingReviewsCount: number;
+        totalErrors: number;
+      };
+      ```
+
+      Definiciones exactas:
+        - `masteredCount`: cantidad de progresos con `state === "review"`;
+        - `learningCount`: cantidad de progresos con `state === "new"`, `"kana"` o `"no-kana"`;
+        - `pendingReviewsCount`: cantidad de progresos con `nextReviewAt !== null` y `nextReviewAt <= now`;
+        - `totalErrors`: suma de `incorrectCount` de todos los progresos;
+        - no contar valores simulados ni datos del estado visual de React.
+
+      API obligatoria:
+
+      ```typescript
+      getProgressSummary(
+        progressRepository: ProgressRepository,
+        answerHistoryRepository: AnswerHistoryRepository,
+        now: number
+      ): Promise<ProgressSummary>
+      ```
+
+      Contrato adicional:
+
+      ```typescript
+      interface AnswerHistoryRepository {
+        append(record: AnswerRecord): Promise<void>;
+        getAll(): Promise<readonly AnswerRecord[]>;
+      }
+      ```
+
+      Reglas:
+        - obtener progresos mediante `ProgressRepository.getAll()`;
+        - obtener historial mediante `AnswerHistoryRepository.getAll()`;
+        - calcular `totalErrors` desde `KanjiProgress.incorrectCount`;
+        - no sumar dos veces errores del historial;
+        - rechazar timestamps `now` inválidos;
+        - devolver ceros cuando no existan registros;
+        - no modificar ningún registro recibido.
+
+      Integración de UI:
+        - `ProgressScreen` recibe `summary: ProgressSummary` como prop;
+        - no consulta IndexedDB;
+        - muestra exactamente los cuatro contadores;
+        - el contenedor de navegación llama a `getProgressSummary()` antes de renderizar;
+        - mostrar un estado accesible de carga y un `role="alert"` si la carga falla.
+
+      Validación:
+        - probar colección vacía;
+        - probar cada estado de aprendizaje;
+        - probar repasos pendientes y futuros;
+        - probar suma de errores;
+        - probar `now` inválido;
+        - comprobar que los repositorios se consulten;
+        - comprobar renderizado de los cuatro contadores;
+        - comprobar carga y error de la pantalla.
 
 - [ ] Crear contador de kanji dominados
       Objetivo: mostrar cuántos kanji han alcanzado el estado de dominio definido por el motor.

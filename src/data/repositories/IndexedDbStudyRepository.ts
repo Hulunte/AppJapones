@@ -37,6 +37,19 @@ export class IndexedDbStudyRepository implements AnswerHistoryRepository {
     }
   }
 
+  public async getAll(): Promise<readonly AnswerRecord[]> {
+    const database = await this.openDatabase()
+    try {
+      const transaction = database.transaction(answerHistoryStore, 'readonly')
+      const values = await requestResult(transaction.objectStore(answerHistoryStore).getAll())
+      await transactionComplete(transaction)
+
+      return Object.freeze(values.map(deserializeAnswerRecord))
+    } finally {
+      database.close()
+    }
+  }
+
   public async saveAnswerAndProgress(record: AnswerRecord, progress: KanjiProgress): Promise<void> {
     const answer = deserializeAnswerRecord(record)
     const serializedProgress = serializeProgress(progress)
