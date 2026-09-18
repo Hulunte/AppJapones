@@ -693,9 +693,46 @@
 
 ## Fase 5: primera exposición del kanji
 
-- [ ] Crear pantalla de primera exposición
-      Ubicación: `src/ui/screens/FirstExposureScreen.tsx`.
-      Validación: prueba de integración que compruebe kanji, kana, romaji, significado y botón de continuar.
+- [x] Crear pantalla de primera exposición
+      Objetivo: mostrar un kanji nuevo con todas sus ayudas antes de exigir una respuesta.
+
+      Archivo:
+        - `src/ui/screens/FirstExposureScreen.tsx`
+        - `src/ui/screens/FirstExposureScreen.test.tsx`
+
+      Contrato de props:
+
+      ```typescript
+      type FirstExposureScreenProps = {
+        kanji: Kanji;
+        onContinue: () => void;
+      };
+      ```
+
+      Reglas de datos:
+        - el componente recibe el `Kanji` ya cargado como prop;
+        - no consulta IndexedDB;
+        - no selecciona kanji;
+        - no modifica `KanjiProgress`;
+        - `kanji.character` se muestra como carácter principal;
+        - `kanji.targetReading.kana` se muestra como lectura kana;
+        - `kanji.targetReading.romaji` se muestra como lectura romaji;
+        - `kanji.meaningEs.text` se muestra como significado en español.
+
+      Botón «Continuar»:
+        - debe ser un botón accesible con texto visible `Continuar`;
+        - al pulsarlo debe ejecutar exactamente `onContinue()`;
+        - no debe seleccionar otro kanji;
+        - no debe escribir directamente en IndexedDB;
+        - el contenedor o controlador superior será responsable de llamar a `startFirstExposure` y decidir la pantalla de destino;
+        - esta tarea no implementa navegación global.
+
+      Validación:
+        - renderizar los cuatro datos del kanji;
+        - comprobar que no aparezca un campo de respuesta;
+        - comprobar que el significado sea visible;
+        - comprobar que el clic en `Continuar` invoque `onContinue` una vez;
+        - comprobar que el componente no modifique el objeto `Kanji` recibido.
 
 - [ ] Implementar navegación desde primera exposición al ejercicio
       Objetivo: permitir que el usuario avance desde la explicación inicial hacia la fase de recuperación con ayuda.
