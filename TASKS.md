@@ -466,10 +466,85 @@
 
 ## Fase 4: motor de repasos adaptativos
 
-- [ ] Crear el registro de resultado de una respuesta
-      Objetivo: registrar cada intento de respuesta de un kanji.
-      Contenido: kanji, respuesta introducida, resultado correcto/incorrecto, fecha/hora y estado de aprendizaje correspondiente.
-      Validación: cada intento debe generar un registro consistente y comprobable.
+- [x] Crear el registro de resultado de una respuesta
+      Objetivo: registrar cada intento de respuesta y persistirlo atómicamente junto con el progreso actualizado.
+
+      Archivos obligatorios:
+        - `src/domain/answers/AnswerRecord.ts`
+        - `src/domain/answers/AnswerRecord.test.ts`
+        - `src/data/repositories/AnswerHistoryRepository.ts`
+        - `src/data/repositories/IndexedDbStudyRepository.ts`
+        - `src/data/repositories/IndexedDbStudyRepository.test.ts`
+
+      Esquema obligatorio de `AnswerRecord`:
+
+      ```typescript
+      type AnswerRecord = {
+        id: string;
+        kanjiId: string;
+        submittedAnswer: string;
+        isCorrect: boolean;
+        answeredAt: number;
+        learningState: "new" | "kana" | "no-kana" | "review";
+      };
+      ```
+
+      Reglas de validación:
+        - `id` y `kanjiId` son cadenas no vacías;
+        - `submittedAnswer` se almacena con `trim`, pero puede ser vacío;
+        - `isCorrect` debe ser booleano;
+        - `answeredAt` debe ser un timestamp Unix en milisegundos mayor que `0`;
+        - `learningState` debe ser uno de los cuatro estados definidos;
+        - `id` debe ser único dentro de `answerHistory`.
+
+      API obligatoria:
+
+      ```typescript
+      createAnswerRecord(input: {
+        id: string;
+        kanjiId: string;
+        submittedAnswer: string;
+        isCorrect: boolean;
+        answeredAt: number;
+        learningState: LearningState;
+      }): AnswerRecord
+      ```
+
+      Contrato de persistencia:
+
+      ```typescript
+      interface AnswerHistoryRepository {
+        append(record: AnswerRecord): Promise<void>;
+      }
+
+      interface IndexedDbStudyRepository {
+        saveAnswerAndProgress(
+          record: AnswerRecord,
+          progress: KanjiProgress
+        ): Promise<void>;
+      }
+      ```
+
+      Reglas de atomicidad:
+        - `saveAnswerAndProgress()` debe usar una única transacción IndexedDB;
+        - la transacción debe escribir simultáneamente en `answerHistory` y `kanjiProgress`;
+        - si falla cualquiera de las dos escrituras, ninguna debe quedar persistida;
+        - no utilizar dos operaciones independientes que puedan producir estado parcial;
+        - la clave de `answerHistory` es `id`;
+        - la clave de `kanjiProgress` es `kanjiId`.
+
+      Alcance:
+        - esta tarea registra y persiste respuestas;
+        - no implementa todavía el algoritmo de intervalos;
+        - no selecciona el siguiente kanji;
+        - no crea componentes React.
+
+      Validación:
+        - probar creación y validación de `AnswerRecord`;
+        - probar `append()` con un registro válido;
+        - probar escritura atómica de respuesta y progreso;
+        - simular fallo en una escritura y comprobar que ninguna de las dos quede persistida;
+        - comprobar rechazo de campos inválidos y estados no permitidos.
 
 - [ ] Implementar incremento de dificultad después de un error
       Objetivo: hacer que un kanji respondido incorrectamente vuelva a aparecer con mayor frecuencia.
