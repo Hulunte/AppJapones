@@ -943,9 +943,54 @@
         - probar foco automático;
         - probar que el componente no modifique ni normalice el texto.
 
-- [ ] Implementar validación de respuesta
-      Objetivo: comparar la respuesta del usuario con la lectura objetivo utilizando la normalización definida.
-      Validación: respuestas válidas deben producir estado correcto y respuestas inválidas deben producir estado incorrecto.
+- [x] Implementar validación de respuesta
+      Objetivo: comparar una respuesta de romaji con `TargetReading` y devolver un resultado explícito sin efectos secundarios.
+
+      Archivos obligatorios:
+        - `src/learning/evaluateAnswer.ts`
+        - `src/learning/evaluateAnswer.test.ts`
+
+      API obligatoria:
+
+      ```typescript
+      type AnswerEvaluation = {
+        isCorrect: boolean;
+        normalizedAnswer: string;
+      };
+
+      evaluateAnswer(
+        answer: string,
+        targetReading: TargetReading
+      ): AnswerEvaluation;
+      ```
+
+      Definición exacta:
+        - normalizar aplicando `trim` y minúsculas;
+        - devolver `isCorrect: true` si coincide con `targetReading.romaji`;
+        - devolver `isCorrect: true` si coincide con un elemento de `acceptedEquivalents`;
+        - devolver `isCorrect: false` en cualquier otro caso;
+        - una respuesta vacía es incorrecta;
+        - no aceptar aproximaciones ni correcciones automáticas.
+
+      Efectos:
+        - esta función no modifica progreso;
+        - no escribe en IndexedDB;
+        - no cambia estados de aprendizaje;
+        - no navega ni modifica componentes React;
+        - el resultado será consumido posteriormente por `StudySession.submit()`.
+
+      Punto de integración:
+        - `KanaExerciseScreen` entrega el texto al controlador de sesión;
+        - `StudySession.submit()` invoca `evaluateAnswer`;
+        - las tareas de resultado correcto e incorrecto aplicarán posteriormente los efectos sobre progreso y persistencia.
+
+      Validación:
+        - probar coincidencia con `romaji`;
+        - probar coincidencia con cada equivalencia explícita;
+        - probar mayúsculas y espacios laterales;
+        - probar respuesta vacía;
+        - probar respuesta incorrecta;
+        - comprobar que no haya mutaciones ni efectos secundarios.
 
 ## Fase 7: ejercicio sin ayudas
 
