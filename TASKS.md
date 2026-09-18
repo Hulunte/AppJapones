@@ -1352,7 +1352,7 @@
         - probar llamadas posteriores a `start`, `submit` y `next`;
         - comprobar navegación a `StudyCompleteScreen`.
 
-- [ ] Implementar recuperación de sesión
+- [x] Implementar recuperación de sesión
       Objetivo: permitir que la aplicación continúe utilizando el progreso persistido después de cerrarse y volver a abrirse.
       Validación: guardar progreso, reiniciar la aplicación y comprobar que el estado anterior continúe disponible.
 

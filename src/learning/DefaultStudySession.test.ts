@@ -88,6 +88,48 @@ describe('DefaultStudySession', () => {
     await expect(result).resolves.toMatchObject({ isCorrect: false, nextState: 'kana' })
   })
 
+  it('recupera el progreso persistido al crear una sesión después de reiniciar la aplicación', async () => {
+    const kanji = createKanji()
+    const persistedProgress = new Map<string, KanjiProgress>([
+      [kanji.id, dueProgress(kanji.id, 'kana')],
+    ])
+    const catalog: KanjiCatalog = {
+      list: vi.fn(async () => [kanji]),
+      getById: vi.fn(async (id: string) => id === kanji.id ? kanji : undefined),
+    }
+    const progressRepository: ProgressRepository = {
+      getAll: vi.fn(async () => [...persistedProgress.values()]),
+      get: vi.fn(async (id: string) => persistedProgress.get(id)),
+      save: vi.fn(async (progress: KanjiProgress) => { persistedProgress.set(progress.kanjiId, progress) }),
+    }
+    const studyRepository = {
+      saveAnswerAndProgress: vi.fn(async (_record: unknown, progress: KanjiProgress) => {
+        persistedProgress.set(progress.kanjiId, progress)
+      }),
+    } as unknown as IndexedDbStudyRepository
+    const dependencies = {
+      catalog,
+      progressRepository,
+      studyRepository,
+      reviewEngine: createReviewEngine(),
+      answerIdGenerator: defaultAnswerIdGenerator,
+    }
+
+    const firstSession = new DefaultStudySession(dependencies)
+    await firstSession.start(NOW)
+    const savedResult = await firstSession.submit({ kanjiId: kanji.id, answer: 'hi' }, NOW)
+
+    const restartedSession = new DefaultStudySession(dependencies)
+    const recoveredPrompt = await restartedSession.start(new Date(savedResult.nextReviewAt))
+
+    expect(persistedProgress.get(kanji.id)).toMatchObject({
+      state: 'kana', correctCount: 1, correctStreak: 1, nextReviewAt: savedResult.nextReviewAt,
+    })
+    expect(recoveredPrompt).toMatchObject({
+      kanjiId: kanji.id, state: 'kana', showKana: true, showRomaji: false, showMeaning: false,
+    })
+  })
+
   it('rechaza prompt ausente, kanji incorrecto y fechas inválidas sin persistir ni generar IDs', async () => {
     const kanji = createKanji()
     const { session, studyRepository, answerIdGenerator, catalog } = createSession([kanji])
