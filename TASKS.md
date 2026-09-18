@@ -844,7 +844,7 @@
         - comprobar que `SubmitAnswerCommand` contenga `kanjiId` y `answer`;
         - comprobar que el contrato `StudySession` exponga exactamente `start`, `submit` y `next`.
 
-- [ ] Crear ejercicio de kanji con ayuda de kana
+- [x] Crear ejercicio de kanji con ayuda de kana
       Objetivo: implementar la pantalla React del estado `"kana"` utilizando el contrato `StudyPrompt`.
       Dependencia: completar primero la tarea "Crear el contrato de sesión de estudio".
       Ubicación: `src/ui/screens/KanaExerciseScreen.tsx`.
