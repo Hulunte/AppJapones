@@ -274,10 +274,94 @@
 
 ## Fase 3: progreso individual del usuario
 
-- [ ] Crear el modelo de progreso de kanji
-      Objetivo: almacenar el progreso independiente del usuario para cada unidad de kanji.
-      Contenido mínimo: estado, cantidad de respuestas correctas, cantidad de errores, aciertos consecutivos, errores consecutivos, última revisión y próxima revisión.
-      Validación: crear pruebas de creación, actualización y persistencia del progreso.
+- [x] Crear el modelo de progreso de kanji
+      Objetivo: crear el modelo inmutable que representa el progreso de una unidad de kanji y su repositorio persistente.
+
+      Archivos obligatorios:
+        - `src/domain/progress/KanjiProgress.ts`
+        - `src/domain/progress/KanjiProgress.test.ts`
+        - `src/data/repositories/ProgressRepository.ts`
+        - `src/data/repositories/IndexedDbProgressRepository.ts`
+        - `src/data/repositories/IndexedDbProgressRepository.test.ts`
+
+      Tipo obligatorio:
+
+      ```typescript
+      type KanjiProgress = {
+        kanjiId: string;
+        state: "new" | "kana" | "no-kana" | "review";
+        correctCount: number;
+        incorrectCount: number;
+        correctStreak: number;
+        incorrectStreak: number;
+        lastReviewedAt: number | null;
+        nextReviewAt: number | null;
+      };
+      ```
+
+      Formato de fechas:
+        - utilizar timestamps Unix en milisegundos (`number`);
+        - `null` significa que el kanji todavía no ha sido revisado;
+        - no utilizar fechas formateadas como texto dentro del modelo.
+
+      Valores iniciales:
+        - `state: "new"`;
+        - `correctCount: 0`;
+        - `incorrectCount: 0`;
+        - `correctStreak: 0`;
+        - `incorrectStreak: 0`;
+        - `lastReviewedAt: null`;
+        - `nextReviewAt: null`.
+
+      API del modelo:
+        - `createInitialProgress(kanjiId: string): KanjiProgress`;
+        - `serializeProgress(progress: KanjiProgress): unknown`;
+        - `deserializeProgress(input: unknown): KanjiProgress`.
+
+      Reglas del modelo:
+        - `kanjiId` no puede estar vacío;
+        - los contadores deben ser enteros mayores o iguales a `0`;
+        - las rachas deben ser enteros mayores o iguales a `0`;
+        - `nextReviewAt` no puede ser menor que `lastReviewedAt` cuando ambos no sean `null`;
+        - las operaciones deben devolver nuevos objetos;
+        - no se debe mutar el objeto original;
+        - no implementar todavía el algoritmo de intervalos ni las transiciones de aprendizaje;
+        - esas reglas pertenecen a tareas posteriores.
+
+      Contrato único de `ProgressRepository`:
+
+      ```typescript
+      interface ProgressRepository {
+        getAll(): Promise<readonly KanjiProgress[]>;
+        get(kanjiId: string): Promise<KanjiProgress | undefined>;
+        save(progress: KanjiProgress): Promise<void>;
+      }
+      ```
+
+      Reglas del repositorio:
+        - `getAll()` devuelve siempre un arreglo de solo lectura;
+        - `get()` devuelve `undefined` cuando no existe el registro;
+        - `get()` nunca devuelve `null`;
+        - `save()` crea o reemplaza el registro usando `kanjiId` como clave;
+        - no existe `delete()`;
+        - no existe `list()`;
+        - la implementación concreta debe estar en `src/data/repositories/IndexedDbProgressRepository.ts`;
+        - utilizar la base IndexedDB `app-japones`;
+        - utilizar la versión y el object store `kanjiProgress` definidos en `docs/TECH-STACK.md`;
+        - el dominio no puede importar APIs de IndexedDB;
+        - el repositorio debe serializar y deserializar mediante las funciones del modelo.
+
+      Validación:
+        - probar la creación con valores iniciales;
+        - probar validación de `kanjiId`, contadores, rachas y timestamps;
+        - probar serialización y deserialización;
+        - probar `getAll()` con el store vacío;
+        - probar `getAll()` con varios registros;
+        - probar `get()` para un registro existente;
+        - probar `get()` para un registro inexistente y comprobar que devuelve `undefined`;
+        - probar `save()` y posterior lectura;
+        - comprobar que la implementación coincide exactamente con `ProgressRepository`;
+        - comprobar que ningún método muta el objeto original.
 
 - [ ] Definir los estados de aprendizaje
       Objetivo: implementar las transiciones entre `"new"`, `"kana"`, `"no-kana"` y `"review"`.
