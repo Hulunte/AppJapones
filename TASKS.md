@@ -1209,77 +1209,77 @@
 
 ## Fase 8: sesión de estudio
 
-- - [ ] Implementar el controlador de sesión de estudio
-        Objetivo: implementar `StudySession` y coordinar selección, evaluación, transiciones y persistencia.
+- [x] Implementar el controlador de sesión de estudio
+      Objetivo: implementar `StudySession` y coordinar selección, evaluación, transiciones y persistencia.
 
-    Archivos obligatorios: - `src/learning/DefaultStudySession.ts` - `src/learning/DefaultStudySession.test.ts`
+  Archivos obligatorios: - `src/learning/DefaultStudySession.ts` - `src/learning/DefaultStudySession.test.ts`
 
-    Contrato de `KanjiCatalog`:
+  Contrato de `KanjiCatalog`:
 
-    ```typescript
-    interface KanjiCatalog {
-      list(): Promise<readonly Kanji[]>;
-      getById(kanjiId: string): Promise<Kanji | undefined>;
-    }
-    ```
+  ```typescript
+  interface KanjiCatalog {
+    list(): Promise<readonly Kanji[]>;
+    getById(kanjiId: string): Promise<Kanji | undefined>;
+  }
+  ```
 
-    Contrato de generación de IDs:
+  Contrato de generación de IDs:
 
-    ```typescript
-    interface AnswerIdGenerator {
-      next(input: {
-        kanjiId: string;
-        answeredAt: number;
-        sequence: number;
-      }): string;
-    }
-    ```
+  ```typescript
+  interface AnswerIdGenerator {
+    next(input: {
+      kanjiId: string;
+      answeredAt: number;
+      sequence: number;
+    }): string;
+  }
+  ```
 
-    Dependencias definitivas:
+  Dependencias definitivas:
 
-    ```typescript
-    type StudySessionDependencies = {
-      catalog: KanjiCatalog;
-      progressRepository: ProgressRepository;
-      studyRepository: IndexedDbStudyRepository;
-      reviewEngine: ReviewEngine;
-      answerIdGenerator: AnswerIdGenerator;
-    };
-    ```
+  ```typescript
+  type StudySessionDependencies = {
+    catalog: KanjiCatalog;
+    progressRepository: ProgressRepository;
+    studyRepository: IndexedDbStudyRepository;
+    reviewEngine: ReviewEngine;
+    answerIdGenerator: AnswerIdGenerator;
+  };
+  ```
 
-    Implementación obligatoria:
+  Implementación obligatoria:
 
-    ```typescript
-    class DefaultStudySession implements StudySession {
-      constructor(dependencies: StudySessionDependencies);
+  ```typescript
+  class DefaultStudySession implements StudySession {
+    constructor(dependencies: StudySessionDependencies);
 
-      start(now: Date): Promise<StudyPrompt | null>;
-      submit(command: SubmitAnswerCommand, now: Date): Promise<StudyResult>;
-      next(now: Date): Promise<StudyPrompt | null>;
-    }
-    ```
+    start(now: Date): Promise<StudyPrompt | null>;
+    submit(command: SubmitAnswerCommand, now: Date): Promise<StudyResult>;
+    next(now: Date): Promise<StudyPrompt | null>;
+  }
+  ```
 
-    Reglas del catálogo: - `start()` y `next()` deben usar `catalog.list()`; - `getById()` se usa para validar el `kanjiId` recibido; - no acceder directamente a `kanji.initial.json`; - `list()` devuelve entidades `Kanji` ya validadas.
+  Reglas del catálogo: - `start()` y `next()` deben usar `catalog.list()`; - `getById()` se usa para validar el `kanjiId` recibido; - no acceder directamente a `kanji.initial.json`; - `list()` devuelve entidades `Kanji` ya validadas.
 
-    Reglas de `start()`: - aceptar únicamente una fecha `Date` válida; - cargar catálogo y progreso; - seleccionar mediante `reviewEngine.selectNext()`; - devolver `null` si no hay candidatos; - conservar el prompt activo; - no crear respuestas ni modificar contadores; - un kanji `"new"` muestra todas las ayudas.
+  Reglas de `start()`: - aceptar únicamente una fecha `Date` válida; - cargar catálogo y progreso; - seleccionar mediante `reviewEngine.selectNext()`; - devolver `null` si no hay candidatos; - conservar el prompt activo; - no crear respuestas ni modificar contadores; - un kanji `"new"` muestra todas las ayudas.
 
-    Reglas de `submit()`: - exigir prompt activo; - exigir que `command.kanjiId` coincida con el prompt activo; - evaluar mediante `evaluateAnswer`; - actualizar estado mediante `LearningStateTransitions`; - calcular intervalo mediante `reviewEngine.schedule()`; - generar el ID con `answerIdGenerator.next(...)`; - incrementar `sequence` en cada respuesta; - crear `AnswerRecord`; - persistir respuesta y progreso con una única transacción; - resolver `StudyResult` solo después de persistir; - no seleccionar el siguiente kanji; - rechazar comandos inválidos sin modificar progreso.
+  Reglas de `submit()`: - exigir prompt activo; - exigir que `command.kanjiId` coincida con el prompt activo; - evaluar mediante `evaluateAnswer`; - actualizar estado mediante `LearningStateTransitions`; - calcular intervalo mediante `reviewEngine.schedule()`; - generar el ID con `answerIdGenerator.next(...)`; - incrementar `sequence` en cada respuesta; - crear `AnswerRecord`; - persistir respuesta y progreso con una única transacción; - resolver `StudyResult` solo después de persistir; - no seleccionar el siguiente kanji; - rechazar comandos inválidos sin modificar progreso.
 
-    Reglas de `next()`: - aceptar solo fechas válidas; - seleccionar mediante `reviewEngine.selectNext()`; - devolver `null` si no hay candidatos; - actualizar el prompt activo.
+  Reglas de `next()`: - aceptar solo fechas válidas; - seleccionar mediante `reviewEngine.selectNext()`; - devolver `null` si no hay candidatos; - actualizar el prompt activo.
 
-    Ayudas obligatorias:
+  Ayudas obligatorias:
 
         - `"new"`: `showKana: true`, `showRomaji: true`, `showMeaning: true`;
         - `"kana"`: `showKana: true`, `showRomaji: false`, `showMeaning: false`;
         - `"no-kana"`: `showKana: false`, `showRomaji: false`, `showMeaning: false`;
         - `"review"`: `showKana: false`, `showRomaji: false`, `showMeaning: false`.
 
-    Reglas de IDs: - no usar `Math.random()`; - no generar IDs en la UI; - el formato por defecto debe ser:
-    `answer-{kanjiId}-{answeredAt}-{sequence}`; - `sequence` es único y aumenta en cada respuesta de la sesión.
+  Reglas de IDs: - no usar `Math.random()`; - no generar IDs en la UI; - el formato por defecto debe ser:
+  `answer-{kanjiId}-{answeredAt}-{sequence}`; - `sequence` es único y aumenta en cada respuesta de la sesión.
 
-    Límites: - no importar React; - no acceder directamente a IndexedDB; - no duplicar algoritmos de selección o intervalos; - `StudyFlow` será el consumidor de la UI.
+  Límites: - no importar React; - no acceder directamente a IndexedDB; - no duplicar algoritmos de selección o intervalos; - `StudyFlow` será el consumidor de la UI.
 
-    Validación: - probar `start()` con catálogo vacío, kanji nuevo y repaso pendiente; - probar `submit()` correcto e incorrecto; - comprobar ayudas para los cuatro estados; - comprobar generación determinista de IDs; - comprobar persistencia atómica; - probar `kanjiId` incorrecto y fechas inválidas; - probar `next()` sin candidatos; - comprobar que no se muten entradas ni se use `Math.random()`.
+  Validación: - probar `start()` con catálogo vacío, kanji nuevo y repaso pendiente; - probar `submit()` correcto e incorrecto; - comprobar ayudas para los cuatro estados; - comprobar generación determinista de IDs; - comprobar persistencia atómica; - probar `kanjiId` incorrecto y fechas inválidas; - probar `next()` sin candidatos; - comprobar que no se muten entradas ni se use `Math.random()`.
 
 - [x] Implementar inicio de sesión
       Objetivo: iniciar una sesión utilizando el motor de selección existente.

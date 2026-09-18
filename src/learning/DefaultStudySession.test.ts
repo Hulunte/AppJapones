@@ -1,0 +1,161 @@
+import { describe, expect, it, vi } from 'vitest'
+import { Kanji } from '../domain/kanji/Kanji'
+import { createInitialProgress, type KanjiProgress } from '../domain/progress/KanjiProgress'
+import type { IndexedDbStudyRepository } from '../data/repositories/IndexedDbStudyRepository'
+import type { ProgressRepository } from '../data/repositories/ProgressRepository'
+import { createReviewEngine } from './ReviewEngine'
+import {
+  DefaultStudySession,
+  defaultAnswerIdGenerator,
+  type KanjiCatalog,
+} from './DefaultStudySession'
+
+const NOW = new Date(1_700_000_000_000)
+
+describe('DefaultStudySession', () => {
+  it('inicia sin prompt cuando el catálogo está vacío', async () => {
+    const { session, catalog, progressRepository } = createSession([])
+
+    await expect(session.start(NOW)).resolves.toBeNull()
+    expect(catalog.list).toHaveBeenCalledOnce()
+    expect(progressRepository.getAll).toHaveBeenCalledOnce()
+  })
+
+  it('selecciona un kanji nuevo y muestra todas sus ayudas sin modificar entradas', async () => {
+    const kanji = createKanji()
+    const source = [kanji]
+    const { session, reviewEngine } = createSession(source)
+    const before = structuredClone(source.map((item) => item.toJSON()))
+
+    await expect(session.start(NOW)).resolves.toMatchObject({
+      kanjiId: kanji.id, state: 'new', showKana: true, showRomaji: true, showMeaning: true,
+      targetReading: { kana: 'ひ', romaji: 'hi' }, meaningEs: 'día',
+    })
+    expect(source.map((item) => item.toJSON())).toEqual(before)
+    expect(reviewEngine.selectNext).toHaveBeenCalledOnce()
+  })
+
+  it('selecciona un repaso pendiente', async () => {
+    const kanji = createKanji()
+    const progress = { ...createInitialProgress(kanji.id), state: 'review' as const, lastReviewedAt: 1, nextReviewAt: NOW.getTime() }
+    const { session } = createSession([kanji], [progress])
+
+    await expect(session.start(NOW)).resolves.toMatchObject({ kanjiId: kanji.id, state: 'review' })
+  })
+
+  it.each([
+    ['new', true, true, true],
+    ['kana', true, false, false],
+    ['no-kana', false, false, false],
+    ['review', false, false, false],
+  ] as const)('aplica las ayudas de %s', async (state, showKana, showRomaji, showMeaning) => {
+    const kanji = createKanji()
+    const progress = dueProgress(kanji.id, state)
+    const { session } = createSession([kanji], [progress])
+
+    await expect(session.start(NOW)).resolves.toMatchObject({ state, showKana, showRomaji, showMeaning })
+  })
+
+  it('evalúa, programa y persiste atómicamente una respuesta correcta con ID determinista', async () => {
+    const kanji = createKanji()
+    const { session, studyRepository, answerIdGenerator } = createSession([kanji], [dueProgress(kanji.id, 'kana')])
+    await session.start(NOW)
+
+    await expect(session.submit({ kanjiId: kanji.id, answer: ' HI ' }, NOW)).resolves.toMatchObject({
+      kanjiId: kanji.id, isCorrect: true, nextState: 'kana', nextReviewAt: NOW.getTime() + 2 * 86_400_000,
+    })
+    expect(answerIdGenerator.next).toHaveBeenCalledWith({ kanjiId: kanji.id, answeredAt: NOW.getTime(), sequence: 1 })
+    expect(studyRepository.saveAnswerAndProgress).toHaveBeenCalledWith(
+      expect.objectContaining({ id: `answer-${kanji.id}-${NOW.getTime()}-1`, isCorrect: true }),
+      expect.objectContaining({ correctCount: 1, nextReviewAt: NOW.getTime() + 2 * 86_400_000 }),
+    )
+  })
+
+  it('persiste un error y no resuelve el resultado antes de completar la transacción', async () => {
+    const kanji = createKanji()
+    let finish: () => void = () => undefined
+    const saveAnswerAndProgress = vi.fn(() => new Promise<void>((resolve) => { finish = resolve }))
+    const { session } = createSession([kanji], [dueProgress(kanji.id, 'kana')], saveAnswerAndProgress)
+    await session.start(NOW)
+    const result = session.submit({ kanjiId: kanji.id, answer: 'mal' }, NOW)
+    await vi.waitFor(() => expect(saveAnswerAndProgress).toHaveBeenCalledWith(
+      expect.objectContaining({ isCorrect: false }),
+      expect.objectContaining({ nextReviewAt: NOW.getTime() + 86_400_000 }),
+    ))
+    await expect(Promise.race([result.then(() => 'resolved'), Promise.resolve('pending')])).resolves.toBe('pending')
+    finish()
+    await expect(result).resolves.toMatchObject({ isCorrect: false, nextState: 'kana' })
+  })
+
+  it('rechaza prompt ausente, kanji incorrecto y fechas inválidas sin persistir ni generar IDs', async () => {
+    const kanji = createKanji()
+    const { session, studyRepository, answerIdGenerator, catalog } = createSession([kanji])
+
+    await expect(session.submit({ kanjiId: kanji.id, answer: 'hi' }, NOW)).rejects.toThrow('prompt activo')
+    await session.start(NOW)
+    await expect(session.submit({ kanjiId: 'otro', answer: 'hi' }, NOW)).rejects.toThrow('no coincide')
+    await expect(session.submit({ kanjiId: kanji.id, answer: 'hi' }, new Date('invalid'))).rejects.toThrow(TypeError)
+    await expect(session.next(new Date('invalid'))).rejects.toThrow(TypeError)
+    expect(studyRepository.saveAnswerAndProgress).not.toHaveBeenCalled()
+    expect(answerIdGenerator.next).not.toHaveBeenCalled()
+    expect(catalog.getById).not.toHaveBeenCalled()
+  })
+
+  it('valida el kanji recibido con el catálogo antes de persistir', async () => {
+    const kanji = createKanji()
+    const { session, catalog, studyRepository } = createSession([kanji])
+    await session.start(NOW)
+    vi.mocked(catalog.getById).mockResolvedValueOnce(undefined)
+
+    await expect(session.submit({ kanjiId: kanji.id, answer: 'hi' }, NOW)).rejects.toThrow('No se encontró')
+    expect(studyRepository.saveAnswerAndProgress).not.toHaveBeenCalled()
+  })
+
+  it('usa catalog.list en next y devuelve null sin candidatos', async () => {
+    const kanji = createKanji()
+    const { session, catalog } = createSession([kanji])
+    await session.start(NOW)
+    vi.mocked(catalog.list).mockResolvedValueOnce([])
+
+    await expect(session.next(NOW)).resolves.toBeNull()
+    expect(catalog.list).toHaveBeenCalledTimes(2)
+  })
+
+  it('no usa Math.random', async () => {
+    const random = vi.spyOn(Math, 'random')
+    const { session } = createSession([createKanji()])
+    await session.start(NOW)
+    expect(random).not.toHaveBeenCalled()
+    random.mockRestore()
+  })
+})
+
+function createSession(
+  kanji: readonly Kanji[],
+  progress: readonly KanjiProgress[] = [],
+  saveAnswerAndProgress = vi.fn(async () => undefined),
+) {
+  const catalog: KanjiCatalog = { list: vi.fn(async () => kanji), getById: vi.fn(async (id: string) => kanji.find((item) => item.id === id)) }
+  const progressRepository: ProgressRepository = { getAll: vi.fn(async () => progress), get: vi.fn(async (id: string) => progress.find((item) => item.kanjiId === id)), save: vi.fn(async () => undefined) }
+  const studyRepository = { saveAnswerAndProgress } as unknown as IndexedDbStudyRepository
+  const baseReviewEngine = createReviewEngine()
+  const reviewEngine = {
+    selectNext: vi.fn(baseReviewEngine.selectNext),
+    schedule: vi.fn(baseReviewEngine.schedule),
+  }
+  const answerIdGenerator = { next: vi.fn(defaultAnswerIdGenerator.next) }
+  return { session: new DefaultStudySession({ catalog, progressRepository, studyRepository, reviewEngine, answerIdGenerator }), catalog, progressRepository, studyRepository, reviewEngine, answerIdGenerator }
+}
+
+function createKanji(id = 'nich-hi'): Kanji {
+  return new Kanji({ id, character: '日', targetReading: { kana: 'ひ', romaji: 'hi', acceptedEquivalents: [] }, meaningEs: { text: 'día' }, learningOrder: 1, priority: 50 })
+}
+
+function dueProgress(kanjiId: string, state: KanjiProgress['state']): KanjiProgress {
+  return {
+    ...createInitialProgress(kanjiId),
+    state,
+    lastReviewedAt: NOW.getTime() - 86_400_000,
+    nextReviewAt: NOW.getTime(),
+  }
+}
