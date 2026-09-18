@@ -87,8 +87,8 @@ describe('StudySession contract', () => {
     expect(command).toEqual({ kanjiId: 'nich-hi', answer: '  hi  ' })
   })
 
-  it('expone exactamente start, submit y next', async () => {
-    type _SessionMethods = Expect<Equal<keyof StudySession, 'start' | 'submit' | 'next'>>
+  it('expone exactamente start, submit, next y end', async () => {
+    type _SessionMethods = Expect<Equal<keyof StudySession, 'start' | 'submit' | 'next' | 'end'>>
     const session: StudySession = {
       async start(_now: Date): Promise<StudyPrompt | null> {
         return null
@@ -99,9 +99,12 @@ describe('StudySession contract', () => {
       async next(_now: Date): Promise<StudyPrompt | null> {
         return null
       },
+      async end(now: Date) {
+        return { state: 'completed' as const, completedAt: now.getTime(), activeKanjiId: null }
+      },
     }
 
-    expect(Object.keys(session)).toEqual(['start', 'submit', 'next'])
+    expect(Object.keys(session)).toEqual(['start', 'submit', 'next', 'end'])
     await expect(session.start(new Date())).resolves.toBeNull()
   })
 

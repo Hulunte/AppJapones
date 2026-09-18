@@ -1285,10 +1285,72 @@
       Objetivo: iniciar una sesión utilizando el motor de selección existente.
       Validación: la sesión debe comenzar con un kanji válido según las reglas de prioridad.
 
-- [ ] Implementar finalización de sesión
-      Objetivo: finalizar una sesión sin perder los resultados registrados.
-      Regla: el progreso debe persistir incluso si la sesión termina antes de completar todos los ejercicios.
-      Validación: prueba de finalización prematura y recuperación del progreso.
+- [x] Implementar finalización de sesión
+      Objetivo: permitir finalizar explícitamente una sesión y representar su estado terminado.
+
+      Archivos obligatorios:
+        - actualizar `src/learning/StudySession.ts`
+        - actualizar `src/learning/DefaultStudySession.ts`
+        - actualizar `src/learning/DefaultStudySession.test.ts`
+        - actualizar `src/ui/flows/StudyFlow.tsx`
+        - actualizar `src/ui/flows/StudyFlow.test.tsx`
+
+      API obligatoria:
+
+      ```typescript
+      type StudySessionState = "idle" | "active" | "completed";
+
+      type StudyCompletion = {
+        state: "completed";
+        completedAt: number;
+        activeKanjiId: string | null;
+      };
+
+      interface StudySession {
+        start(now: Date): Promise<StudyPrompt | null>;
+        submit(
+          command: SubmitAnswerCommand,
+          now: Date
+        ): Promise<StudyResult>;
+        next(now: Date): Promise<StudyPrompt | null>;
+        end(now: Date): Promise<StudyCompletion>;
+      }
+      ```
+
+      Flujo exacto:
+        1. `StudyFlow` muestra un botón accesible `Finalizar sesión`.
+        2. Al pulsarlo, llama `session.end(new Date())`.
+        3. `end()` debe aceptar únicamente una fecha válida.
+        4. Debe cambiar el estado interno a `"completed"`.
+        5. Debe limpiar el ejercicio activo sin borrar datos persistidos.
+        6. Debe devolver `StudyCompletion`.
+        7. `StudyFlow` debe navegar a `StudyCompleteScreen`.
+        8. No debe iniciar otro ejercicio después de finalizar.
+
+      Ejercicio activo:
+        - si existe un prompt activo sin respuesta, se descarta solo de la memoria de la sesión;
+        - no se crea `AnswerRecord`;
+        - no se incrementan contadores;
+        - no se modifica el progreso;
+        - los resultados ya persistidos se conservan;
+        - si existe una operación `submit()` pendiente, `end()` debe rechazar con `StudySessionBusyError`.
+
+      Reglas posteriores:
+        - `start()`, `submit()` y `next()` deben rechazar después de `end()`;
+        - el rechazo debe ser `StudySessionCompletedError`;
+        - llamar `end()` dos veces debe devolver el mismo estado final sin duplicar efectos;
+        - la navegación debe mostrar la pantalla final y no una pantalla de ejercicio.
+
+      Validación:
+        - finalizar una sesión activa;
+        - finalizar una sesión sin ejercicio activo;
+        - finalizar con ejercicio sin responder;
+        - comprobar que no se cree un `AnswerRecord`;
+        - comprobar que el progreso no cambie;
+        - comprobar que los resultados anteriores permanezcan;
+        - probar `StudySessionBusyError`;
+        - probar llamadas posteriores a `start`, `submit` y `next`;
+        - comprobar navegación a `StudyCompleteScreen`.
 
 - [ ] Implementar recuperación de sesión
       Objetivo: permitir que la aplicación continúe utilizando el progreso persistido después de cerrarse y volver a abrirse.

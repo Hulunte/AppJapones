@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { StudyPrompt, StudySession } from '../../learning/StudySession'
-import { createNextExerciseHandler } from './StudyFlow'
+import { createEndSessionHandler, createNextExerciseHandler } from './StudyFlow'
 
 const nextPrompt: StudyPrompt = {
   kanjiId: 'nichi',
@@ -13,7 +13,7 @@ const nextPrompt: StudyPrompt = {
 }
 
 function createSession(next: StudySession['next']): StudySession {
-  return { start: vi.fn(), submit: vi.fn(), next }
+  return { start: vi.fn(), submit: vi.fn(), next, end: vi.fn() }
 }
 
 describe('StudyFlow', () => {
@@ -79,5 +79,37 @@ describe('StudyFlow', () => {
     await handler()
 
     expect(onComplete).toHaveBeenCalledOnce()
+  })
+
+  it('finaliza explícitamente y navega a la pantalla final sin cargar otro ejercicio', async () => {
+    const session = createSession(vi.fn())
+    vi.mocked(session.end).mockResolvedValue({ state: 'completed', completedAt: 1, activeKanjiId: 'nichi' })
+    const onComplete = vi.fn()
+    const handler = createEndSessionHandler({
+      session, now: () => new Date(1), onComplete, onError: vi.fn(), onPendingChange: vi.fn(),
+    })
+
+    await handler()
+
+    expect(session.end).toHaveBeenCalledWith(new Date(1))
+    expect(session.next).not.toHaveBeenCalled()
+    expect(onComplete).toHaveBeenCalledOnce()
+  })
+
+  it('evita finalizar dos veces mientras end está pendiente', async () => {
+    let finish: () => void = () => undefined
+    const session = createSession(vi.fn())
+    vi.mocked(session.end).mockImplementation(() => new Promise((resolve) => { finish = () => resolve({ state: 'completed', completedAt: 1, activeKanjiId: null }) }))
+    const onPendingChange = vi.fn()
+    const handler = createEndSessionHandler({
+      session, now: () => new Date(1), onComplete: vi.fn(), onError: vi.fn(), onPendingChange,
+    })
+
+    const first = handler()
+    const second = handler()
+    expect(session.end).toHaveBeenCalledOnce()
+    finish()
+    await Promise.all([first, second])
+    expect(onPendingChange).toHaveBeenLastCalledWith(false)
   })
 })

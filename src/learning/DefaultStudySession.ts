@@ -10,10 +10,13 @@ import type { ProgressRepository } from '../data/repositories/ProgressRepository
 import { applyLearningEvent } from './LearningStateTransitions'
 import type { ReviewEngine } from './ReviewEngine'
 import { evaluateAnswer } from './evaluateAnswer'
+import { StudySessionBusyError, StudySessionCompletedError } from './StudySession'
 import type {
   StudyPrompt,
+  StudyCompletion,
   StudyResult,
   StudySession,
+  StudySessionState,
   StudyState,
   SubmitAnswerCommand,
 } from './StudySession'
@@ -40,12 +43,15 @@ export type StudySessionDependencies = {
 
 /** Generador determinista de IDs para los consumidores que no necesiten uno propio. */
 export const defaultAnswerIdGenerator: AnswerIdGenerator = Object.freeze({
-  next: ({ kanjiId, answeredAt, sequence }) => `answer-${kanjiId}-${answeredAt}-${sequence}`,
+  next: ({ kanjiId, answeredAt, sequence }: { kanjiId: string; answeredAt: number; sequence: number }) => `answer-${kanjiId}-${answeredAt}-${sequence}`,
 })
 
 /** Coordina una sesión sin contener reglas de selección, evaluación o intervalos. */
 export class DefaultStudySession implements StudySession {
   private activePrompt: StudyPrompt | null = null
+  private state: StudySessionState = 'idle'
+  private completion: StudyCompletion | null = null
+  private isSubmitting = false
   private selectionSequence = 0
   private answerSequence = 0
   private readonly selections: SessionSelection[] = []
@@ -54,11 +60,14 @@ export class DefaultStudySession implements StudySession {
   public constructor(private readonly dependencies: StudySessionDependencies) {}
 
   public async start(now: Date): Promise<StudyPrompt | null> {
+    this.ensureNotCompleted()
     const timestamp = validTimestamp(now)
+    this.state = 'active'
     return this.selectPrompt(timestamp)
   }
 
   public async submit(command: SubmitAnswerCommand, now: Date): Promise<StudyResult> {
+    this.ensureNotCompleted()
     const answeredAt = validTimestamp(now)
     const activePrompt = this.activePrompt
     validateCommand(command)
@@ -71,67 +80,94 @@ export class DefaultStudySession implements StudySession {
       throw new Error('El kanji de la respuesta no coincide con el prompt activo.')
     }
 
-    const kanji = await this.dependencies.catalog.getById(command.kanjiId)
-    if (!kanji || kanji.id !== activePrompt.kanjiId) {
-      throw new Error('No se encontró el kanji de la respuesta.')
-    }
+    this.isSubmitting = true
+    try {
+      const kanji = await this.dependencies.catalog.getById(command.kanjiId)
+      if (!kanji || kanji.id !== activePrompt.kanjiId) {
+        throw new Error('No se encontró el kanji de la respuesta.')
+      }
 
-    const currentProgress = await this.dependencies.progressRepository.get(kanji.id)
-      ?? createInitialProgress(kanji.id)
-    const evaluation = evaluateAnswer(command.answer, kanji.targetReading)
-    const transitioned = applyLearningEvent(
-      currentProgress,
-      evaluation.isCorrect ? 'correct-answer' : 'incorrect-answer',
-    )
-    const intervalDays = this.dependencies.reviewEngine.schedule(
-      currentIntervalDays(currentProgress),
-      evaluation.isCorrect ? 'correct' : 'incorrect',
-    )
-    const updatedProgress = serializeProgress({
-      ...transitioned,
-      lastReviewedAt: answeredAt,
-      nextReviewAt: answeredAt + intervalDays * DAY_IN_MS,
-    }) as KanjiProgress
-    const sequence = this.answerSequence + 1
-    const record = createAnswerRecord({
-      id: this.dependencies.answerIdGenerator.next({
+      const currentProgress = await this.dependencies.progressRepository.get(kanji.id)
+        ?? createInitialProgress(kanji.id)
+      const evaluation = evaluateAnswer(command.answer, kanji.targetReading)
+      const transitioned = applyLearningEvent(
+        currentProgress,
+        evaluation.isCorrect ? 'correct-answer' : 'incorrect-answer',
+      )
+      const intervalDays = this.dependencies.reviewEngine.schedule(
+        currentIntervalDays(currentProgress),
+        evaluation.isCorrect ? 'correct' : 'incorrect',
+      )
+      const updatedProgress = serializeProgress({
+        ...transitioned,
+        lastReviewedAt: answeredAt,
+        nextReviewAt: answeredAt + intervalDays * DAY_IN_MS,
+      }) as KanjiProgress
+      const sequence = this.answerSequence + 1
+      const record = createAnswerRecord({
+        id: this.dependencies.answerIdGenerator.next({
+          kanjiId: kanji.id,
+          answeredAt,
+          sequence,
+        }),
         kanjiId: kanji.id,
+        submittedAnswer: command.answer,
+        isCorrect: evaluation.isCorrect,
+        answeredAt,
+        learningState: currentProgress.state,
+      })
+
+      await this.dependencies.studyRepository.saveAnswerAndProgress(record, updatedProgress)
+
+      this.answerSequence = sequence
+      this.answers.push({
+        kanjiId: kanji.id,
+        isCorrect: evaluation.isCorrect,
         answeredAt,
         sequence,
-      }),
-      kanjiId: kanji.id,
-      submittedAnswer: command.answer,
-      isCorrect: evaluation.isCorrect,
-      answeredAt,
-      learningState: currentProgress.state,
-    })
+      })
+      this.activePrompt = null
 
-    await this.dependencies.studyRepository.saveAnswerAndProgress(record, updatedProgress)
-
-    this.answerSequence = sequence
-    this.answers.push({
-      kanjiId: kanji.id,
-      isCorrect: evaluation.isCorrect,
-      answeredAt,
-      sequence,
-    })
-
-    return {
-      kanjiId: kanji.id,
-      character: kanji.character,
-      submittedAnswer: command.answer,
-      correctReading: kanji.targetReading.romaji,
-      meaningEs: kanji.meaningEs.text,
-      isCorrect: evaluation.isCorrect,
-      nextState: updatedProgress.state,
-      nextReviewAt: updatedProgress.nextReviewAt ?? answeredAt,
-      targetReading: { romaji: kanji.targetReading.romaji },
+      return {
+        kanjiId: kanji.id,
+        character: kanji.character,
+        submittedAnswer: command.answer,
+        correctReading: kanji.targetReading.romaji,
+        meaningEs: kanji.meaningEs.text,
+        isCorrect: evaluation.isCorrect,
+        nextState: updatedProgress.state,
+        nextReviewAt: updatedProgress.nextReviewAt ?? answeredAt,
+        targetReading: { romaji: kanji.targetReading.romaji },
+      }
+    } finally {
+      this.isSubmitting = false
     }
   }
 
   public async next(now: Date): Promise<StudyPrompt | null> {
+    this.ensureNotCompleted()
     const timestamp = validTimestamp(now)
+    this.state = 'active'
     return this.selectPrompt(timestamp)
+  }
+
+  public async end(now: Date): Promise<StudyCompletion> {
+    const completedAt = validTimestamp(now)
+    if (this.completion !== null) {
+      return this.completion
+    }
+    if (this.isSubmitting) {
+      throw new StudySessionBusyError()
+    }
+
+    this.completion = {
+      state: 'completed',
+      completedAt,
+      activeKanjiId: this.activePrompt?.kanjiId ?? null,
+    }
+    this.activePrompt = null
+    this.state = 'completed'
+    return this.completion
   }
 
   private async selectPrompt(now: number): Promise<StudyPrompt | null> {
@@ -147,7 +183,7 @@ export class DefaultStudySession implements StudySession {
       now,
     )
 
-    if (!selected) {
+    if (this.state === 'completed' || !selected) {
       this.activePrompt = null
       return null
     }
@@ -159,6 +195,12 @@ export class DefaultStudySession implements StudySession {
     this.selections.push({ kanjiId: selected.id, selectedAt: now, sequence: this.selectionSequence })
     this.activePrompt = prompt
     return prompt
+  }
+
+  private ensureNotCompleted(): void {
+    if (this.state === 'completed') {
+      throw new StudySessionCompletedError()
+    }
   }
 }
 

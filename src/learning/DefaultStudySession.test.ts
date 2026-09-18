@@ -9,6 +9,7 @@ import {
   defaultAnswerIdGenerator,
   type KanjiCatalog,
 } from './DefaultStudySession'
+import { StudySessionBusyError, StudySessionCompletedError } from './StudySession'
 
 const NOW = new Date(1_700_000_000_000)
 
@@ -119,6 +120,74 @@ describe('DefaultStudySession', () => {
 
     await expect(session.next(NOW)).resolves.toBeNull()
     expect(catalog.list).toHaveBeenCalledTimes(2)
+  })
+
+  it('finaliza una sesión activa y descarta sólo el prompt sin responder', async () => {
+    const kanji = createKanji()
+    const progress = dueProgress(kanji.id, 'kana')
+    const beforeProgress = structuredClone(progress)
+    const { session, studyRepository, answerIdGenerator, progressRepository } = createSession([kanji], [progress])
+    await session.start(NOW)
+
+    await expect(session.end(new Date(NOW.getTime() + 1))).resolves.toEqual({
+      state: 'completed', completedAt: NOW.getTime() + 1, activeKanjiId: kanji.id,
+    })
+    expect(studyRepository.saveAnswerAndProgress).not.toHaveBeenCalled()
+    expect(answerIdGenerator.next).not.toHaveBeenCalled()
+    expect(progress).toEqual(beforeProgress)
+    expect(progressRepository.save).not.toHaveBeenCalled()
+  })
+
+  it('finaliza sin ejercicio activo y conserva los resultados ya persistidos', async () => {
+    const kanji = createKanji()
+    const { session, studyRepository } = createSession([kanji], [dueProgress(kanji.id, 'kana')])
+    await session.start(NOW)
+    await session.submit({ kanjiId: kanji.id, answer: 'hi' }, NOW)
+
+    await expect(session.end(new Date(NOW.getTime() + 2))).resolves.toEqual({
+      state: 'completed', completedAt: NOW.getTime() + 2, activeKanjiId: null,
+    })
+    expect(studyRepository.saveAnswerAndProgress).toHaveBeenCalledOnce()
+  })
+
+  it('finaliza una sesión sin prompt y devuelve el mismo resultado al repetir end', async () => {
+    const { session, studyRepository } = createSession([])
+    const first = await session.end(NOW)
+    const second = await session.end(new Date(NOW.getTime() + 1))
+
+    expect(first).toEqual({ state: 'completed', completedAt: NOW.getTime(), activeKanjiId: null })
+    expect(second).toBe(first)
+    expect(studyRepository.saveAnswerAndProgress).not.toHaveBeenCalled()
+  })
+
+  it('rechaza end mientras submit está pendiente sin descartar el prompt', async () => {
+    const kanji = createKanji()
+    let finish: () => void = () => undefined
+    const saveAnswerAndProgress = vi.fn(() => new Promise<void>((resolve) => { finish = resolve }))
+    const { session } = createSession([kanji], [dueProgress(kanji.id, 'kana')], saveAnswerAndProgress)
+    await session.start(NOW)
+    const pendingSubmit = session.submit({ kanjiId: kanji.id, answer: 'hi' }, NOW)
+    await vi.waitFor(() => expect(saveAnswerAndProgress).toHaveBeenCalledOnce())
+
+    await expect(session.end(new Date(NOW.getTime() + 1))).rejects.toBeInstanceOf(StudySessionBusyError)
+    finish()
+    await pendingSubmit
+  })
+
+  it('rechaza start, submit y next después de finalizar', async () => {
+    const kanji = createKanji()
+    const { session } = createSession([kanji])
+    await session.end(NOW)
+
+    await expect(session.start(NOW)).rejects.toBeInstanceOf(StudySessionCompletedError)
+    await expect(session.submit({ kanjiId: kanji.id, answer: 'hi' }, NOW)).rejects.toBeInstanceOf(StudySessionCompletedError)
+    await expect(session.next(NOW)).rejects.toBeInstanceOf(StudySessionCompletedError)
+  })
+
+  it('rechaza fechas inválidas al finalizar', async () => {
+    const { session } = createSession([])
+
+    await expect(session.end(new Date('invalid'))).rejects.toThrow(TypeError)
   })
 
   it('no usa Math.random', async () => {

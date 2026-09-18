@@ -9,6 +9,30 @@ import { selectNextKanji } from './selectNextKanji'
 /** Estados posibles de una unidad dentro de una sesión de estudio. */
 export type StudyState = 'new' | 'kana' | 'no-kana' | 'review'
 
+/** Ciclo de vida de una sesión de estudio. */
+export type StudySessionState = 'idle' | 'active' | 'completed'
+
+/** Información inmutable del momento en que la sesión fue finalizada. */
+export type StudyCompletion = {
+  state: 'completed'
+  completedAt: number
+  activeKanjiId: string | null
+}
+
+export class StudySessionBusyError extends Error {
+  public constructor() {
+    super('No se puede finalizar la sesión mientras se está guardando una respuesta.')
+    this.name = 'StudySessionBusyError'
+  }
+}
+
+export class StudySessionCompletedError extends Error {
+  public constructor() {
+    super('La sesión de estudio ya fue finalizada.')
+    this.name = 'StudySessionCompletedError'
+  }
+}
+
 /** Información que el motor entrega a la interfaz para un ejercicio. */
 export type StudyPrompt = {
   kanjiId: string
@@ -54,6 +78,7 @@ export interface StudySession {
   start(now: Date): Promise<StudyPrompt | null>
   submit(command: SubmitAnswerCommand, now: Date): Promise<StudyResult>
   next(now: Date): Promise<StudyPrompt | null>
+  end(now: Date): Promise<StudyCompletion>
 }
 
 /** Dependencia mínima que garantiza que respuesta y progreso se guarden juntos. */
@@ -73,9 +98,16 @@ export type CreateStudySessionOptions = {
  * de que la transacción de persistencia haya terminado correctamente.
  */
 export function createStudySession(options: CreateStudySessionOptions): StudySession {
+  let completion: StudyCompletion | null = null
+  let state: StudySessionState = 'idle'
+  let activePrompt: StudyPrompt | null = null
+  let isSubmitting = false
+
   return {
     async start(now: Date): Promise<StudyPrompt | null> {
+      throwIfCompleted(completion)
       const timestamp = getValidTimestamp(now)
+      state = 'active'
       const progress = await Promise.all(options.kanji.map(async (kanji) => options.getProgress(kanji.id)))
       const selectedKanji = selectNextKanji(
         options.kanji,
@@ -84,63 +116,95 @@ export function createStudySession(options: CreateStudySessionOptions): StudySes
       )
 
       if (!selectedKanji) {
+        activePrompt = null
         return null
       }
 
       const selectedProgress = progress[options.kanji.indexOf(selectedKanji)]
         ?? createInitialProgress(selectedKanji.id)
 
-      return createStudyPrompt(selectedKanji, selectedProgress.state)
+      activePrompt = createStudyPrompt(selectedKanji, selectedProgress.state)
+      return activePrompt
     },
 
     async submit(command: SubmitAnswerCommand, now: Date): Promise<StudyResult> {
-      const kanji = options.kanji.find((item) => item.id === command.kanjiId)
-      if (!kanji) {
-        throw new Error('No se encontró el kanji de la respuesta.')
-      }
+      throwIfCompleted(completion)
+      isSubmitting = true
+      try {
+        const kanji = options.kanji.find((item) => item.id === command.kanjiId)
+        if (!kanji) {
+          throw new Error('No se encontró el kanji de la respuesta.')
+        }
 
-      const answeredAt = now.getTime()
-      if (!Number.isInteger(answeredAt) || answeredAt <= 0) {
-        throw new TypeError('now debe ser una fecha válida posterior al inicio de Unix.')
-      }
+        const answeredAt = now.getTime()
+        if (!Number.isInteger(answeredAt) || answeredAt <= 0) {
+          throw new TypeError('now debe ser una fecha válida posterior al inicio de Unix.')
+        }
 
-      const evaluation = evaluateAnswer(command.answer, kanji.targetReading)
-      const currentProgress = await options.getProgress(kanji.id) ?? createInitialProgress(kanji.id)
-      const updatedProgress = scheduleReview(
-        applyLearningEvent(
-          currentProgress,
-          evaluation.isCorrect ? 'correct-answer' : 'incorrect-answer',
-        ),
-        evaluation.isCorrect,
-        answeredAt,
-      )
-      const record = createAnswerRecord({
-        id: options.createAnswerId(),
-        kanjiId: kanji.id,
-        submittedAnswer: command.answer,
-        isCorrect: evaluation.isCorrect,
-        answeredAt,
-        learningState: currentProgress.state,
-      })
+        const evaluation = evaluateAnswer(command.answer, kanji.targetReading)
+        const currentProgress = await options.getProgress(kanji.id) ?? createInitialProgress(kanji.id)
+        const updatedProgress = scheduleReview(
+          applyLearningEvent(
+            currentProgress,
+            evaluation.isCorrect ? 'correct-answer' : 'incorrect-answer',
+          ),
+          evaluation.isCorrect,
+          answeredAt,
+        )
+        const record = createAnswerRecord({
+          id: options.createAnswerId(),
+          kanjiId: kanji.id,
+          submittedAnswer: command.answer,
+          isCorrect: evaluation.isCorrect,
+          answeredAt,
+          learningState: currentProgress.state,
+        })
 
-      await options.persistence.saveAnswerAndProgress(record, updatedProgress)
+        await options.persistence.saveAnswerAndProgress(record, updatedProgress)
+        activePrompt = null
 
-      return {
-        kanjiId: kanji.id,
-        character: kanji.character,
-        submittedAnswer: command.answer,
-        correctReading: kanji.targetReading.romaji,
-        meaningEs: kanji.meaningEs.text,
-        isCorrect: evaluation.isCorrect,
-        nextState: updatedProgress.state,
-        nextReviewAt: updatedProgress.nextReviewAt ?? answeredAt,
-        targetReading: { romaji: kanji.targetReading.romaji },
+        return {
+          kanjiId: kanji.id,
+          character: kanji.character,
+          submittedAnswer: command.answer,
+          correctReading: kanji.targetReading.romaji,
+          meaningEs: kanji.meaningEs.text,
+          isCorrect: evaluation.isCorrect,
+          nextState: updatedProgress.state,
+          nextReviewAt: updatedProgress.nextReviewAt ?? answeredAt,
+          targetReading: { romaji: kanji.targetReading.romaji },
+        }
+      } finally {
+        isSubmitting = false
       }
     },
 
     async next(_now: Date): Promise<StudyPrompt | null> {
+      throwIfCompleted(completion)
+      state = 'active'
       return null
     },
+
+    async end(now: Date): Promise<StudyCompletion> {
+      const completedAt = getValidTimestamp(now)
+      if (completion !== null) {
+        return completion
+      }
+      if (isSubmitting) {
+        throw new StudySessionBusyError()
+      }
+
+      completion = { state: 'completed', completedAt, activeKanjiId: activePrompt?.kanjiId ?? null }
+      activePrompt = null
+      state = 'completed'
+      return completion
+    },
+  }
+}
+
+function throwIfCompleted(completion: StudyCompletion | null): void {
+  if (completion !== null) {
+    throw new StudySessionCompletedError()
   }
 }
 

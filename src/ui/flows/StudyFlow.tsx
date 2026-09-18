@@ -30,6 +30,14 @@ type NextExerciseHandlerOptions = {
   onPendingChange: (isPending: boolean) => void
 }
 
+type EndSessionHandlerOptions = {
+  session: StudySession
+  now: () => Date
+  onComplete: () => void
+  onError: () => void
+  onPendingChange: (isPending: boolean) => void
+}
+
 /** Crea un manejador que descarta clics repetidos hasta que next termina. */
 export function createNextExerciseHandler({
   session,
@@ -65,16 +73,53 @@ export function createNextExerciseHandler({
   }
 }
 
+/** Finaliza una sesión una sola vez y sólo navega al terminar correctamente. */
+export function createEndSessionHandler({
+  session,
+  now,
+  onComplete,
+  onError,
+  onPendingChange,
+}: EndSessionHandlerOptions): () => Promise<void> {
+  let isPending = false
+
+  return async () => {
+    if (isPending) {
+      return
+    }
+
+    isPending = true
+    onPendingChange(true)
+    try {
+      await session.end(now())
+      onComplete()
+    } catch {
+      onError()
+    } finally {
+      isPending = false
+      onPendingChange(false)
+    }
+  }
+}
+
 /** Coordina la sesión; las pantallas sólo presentan y envían acciones del usuario. */
 export function StudyFlow({ session }: StudyFlowProps) {
   const [view, setView] = React.useState<StudyView>({ kind: 'loading' })
   const [nextError, setNextError] = React.useState<string | null>(null)
   const [isAdvancing, setIsAdvancing] = React.useState(false)
+  const [endError, setEndError] = React.useState<string | null>(null)
+  const [isEnding, setIsEnding] = React.useState(false)
+  const hasEnded = React.useRef(false)
 
   const showPrompt = React.useCallback((prompt: StudyPrompt) => {
-    setView({ kind: 'prompt', prompt })
+    if (!hasEnded.current) {
+      setView({ kind: 'prompt', prompt })
+    }
   }, [])
-  const showComplete = React.useCallback(() => setView({ kind: 'complete' }), [])
+  const showComplete = React.useCallback(() => {
+    hasEnded.current = true
+    setView({ kind: 'complete' })
+  }, [])
   const showNextError = React.useCallback(() => {
     setNextError('No se pudo cargar el siguiente ejercicio. Inténtalo de nuevo.')
   }, [])
@@ -92,6 +137,22 @@ export function StudyFlow({ session }: StudyFlowProps) {
     onError: showNextError,
     onPendingChange: handlePendingChange,
   }), [handlePendingChange, session, showComplete, showNextError, showPrompt])
+  const handleEndPendingChange = React.useCallback((isPending: boolean) => {
+    setIsEnding(isPending)
+    if (isPending) {
+      setEndError(null)
+    }
+  }, [])
+  const handleEndError = React.useCallback(() => {
+    setEndError('No se pudo finalizar la sesión. Inténtalo de nuevo.')
+  }, [])
+  const handleEnd = React.useMemo(() => createEndSessionHandler({
+    session,
+    now: () => new Date(),
+    onComplete: showComplete,
+    onError: handleEndError,
+    onPendingChange: handleEndPendingChange,
+  }), [handleEndError, handleEndPendingChange, session, showComplete])
 
   React.useEffect(() => {
     let isCurrent = true
@@ -99,7 +160,9 @@ export function StudyFlow({ session }: StudyFlowProps) {
     void session.start(new Date()).then(
       (prompt) => {
         if (isCurrent) {
-          setView(prompt === null ? { kind: 'complete' } : { kind: 'prompt', prompt })
+          if (!hasEnded.current) {
+            setView(prompt === null ? { kind: 'complete' } : { kind: 'prompt', prompt })
+          }
         }
       },
       () => {
@@ -132,18 +195,38 @@ export function StudyFlow({ session }: StudyFlowProps) {
     return (
       <>
         <ResultScreen result={view.result} onContinue={handleContinue} disabled={isAdvancing} />
+        <button type="button" onClick={handleEnd} disabled={isEnding}>Finalizar sesión</button>
         {nextError === null ? null : <p role="alert">{nextError}</p>}
+        {endError === null ? null : <p role="alert">{endError}</p>}
       </>
     )
   }
 
   if (view.prompt.state === 'kana') {
-    return <KanaExerciseScreen prompt={view.prompt} onSubmit={async (command) => { await submit(command) }} />
+    return (
+      <>
+        <KanaExerciseScreen prompt={view.prompt} onSubmit={async (command) => { await submit(command) }} />
+        <button type="button" onClick={handleEnd} disabled={isEnding}>Finalizar sesión</button>
+        {endError === null ? null : <p role="alert">{endError}</p>}
+      </>
+    )
   }
 
   if (view.prompt.state === 'no-kana') {
-    return <NoKanaExerciseScreen prompt={view.prompt} onSubmit={submit} onResult={() => undefined} />
+    return (
+      <>
+        <NoKanaExerciseScreen prompt={view.prompt} onSubmit={submit} onResult={() => undefined} />
+        <button type="button" onClick={handleEnd} disabled={isEnding}>Finalizar sesión</button>
+        {endError === null ? null : <p role="alert">{endError}</p>}
+      </>
+    )
   }
 
-  return <main role="alert">No hay una pantalla disponible para este ejercicio.</main>
+  return (
+    <>
+      <main role="alert">No hay una pantalla disponible para este ejercicio.</main>
+      <button type="button" onClick={handleEnd} disabled={isEnding}>Finalizar sesión</button>
+      {endError === null ? null : <p role="alert">{endError}</p>}
+    </>
+  )
 }
