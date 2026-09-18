@@ -98,10 +98,13 @@
       Regla: no aceptar respuestas aproximadas ni realizar correcciones automáticas que conviertan una respuesta incorrecta en correcta.
       Validación: crear pruebas para respuestas correctas, diferencias de mayúsculas, espacios y respuestas incorrectas.
 
-- [ ] Crear el modelo de significado en español
-      Objetivo: almacenar el significado principal en español que se mostrará después de una respuesta correcta.
-      Regla: el significado no debe mostrarse como respuesta antes de que el usuario haya completado el ejercicio, excepto durante una fase de aprendizaje en la que la tarea correspondiente lo permita.
-      Validación: comprobar que el significado pueda recuperarse correctamente desde los datos del kanji.
+- [x] Crear el modelo de significado en español
+      Objetivo: representar el significado principal en español mediante un objeto de valor inmutable.
+      Ubicación: `src/domain/kanji/MeaningEs.ts`.
+      Integración: `Kanji.meaningEs` debe utilizar el tipo `MeaningEs` y no un `string` simple.
+      Campo obligatorio: - `text`: significado principal en español de tipo `string`.
+      Reglas de validación: - `text` no puede estar vacío después de aplicar `trim`; - debe almacenarse sin espacios laterales; - debe tener entre 1 y 200 caracteres; - no debe contener saltos de línea; - no debe contener ninguno de estos marcadores reservados, ignorando mayúsculas/minúsculas:
+      `TODO`, `TBD`, `UNKNOWN`, `N/A`, `PLACEHOLDER`, `TEST`, `FIXME`; - el modelo representa un único significado principal, no una lista de traducciones; - la procedencia y validez lingüística del texto se comprobarán en la tarea de fuente e importación de datos, no mediante heurísticas del modelo.
 
 - [ ] Definir metadatos de prioridad de kanji
       Objetivo: permitir determinar qué kanji deben introducirse primero.

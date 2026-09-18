@@ -9,7 +9,7 @@ const validKanji: KanjiData = {
     kana: 'いち',
     acceptedEquivalents: [],
   },
-  meaningEs: 'uno',
+  meaningEs: { text: 'uno' },
   learningOrder: 1,
   priority: 50,
 }
@@ -25,7 +25,7 @@ describe('Kanji', () => {
     [{ ...validKanji, id: '' }],
     [{ ...validKanji, character: '   ' }],
     [{ ...validKanji, targetReading: { ...validKanji.targetReading, romaji: '' } }],
-    [{ ...validKanji, meaningEs: '' }],
+    [{ ...validKanji, meaningEs: { text: '' } }],
     [{ ...validKanji, learningOrder: 0 }],
     [{ ...validKanji, learningOrder: 1.5 }],
     [{ ...validKanji, priority: -1 }],

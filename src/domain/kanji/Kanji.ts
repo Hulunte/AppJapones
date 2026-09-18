@@ -1,4 +1,5 @@
 import { TargetReading, type TargetReadingData } from './TargetReading'
+import { MeaningEs, type MeaningEsData } from './MeaningEs'
 
 /**
  * Datos persistibles de una unidad individual de aprendizaje de kanji.
@@ -7,7 +8,7 @@ export interface KanjiData {
   readonly id: string
   readonly character: string
   readonly targetReading: TargetReadingData
-  readonly meaningEs: string
+  readonly meaningEs: MeaningEsData
   readonly learningOrder: number
   readonly priority: number
 }
@@ -19,7 +20,7 @@ export class Kanji implements KanjiData {
   public readonly id: string
   public readonly character: string
   public readonly targetReading: TargetReading
-  public readonly meaningEs: string
+  public readonly meaningEs: MeaningEs
   public readonly learningOrder: number
   public readonly priority: number
 
@@ -29,7 +30,7 @@ export class Kanji implements KanjiData {
     this.id = data.id
     this.character = data.character
     this.targetReading = new TargetReading(data.targetReading)
-    this.meaningEs = data.meaningEs
+    this.meaningEs = new MeaningEs(data.meaningEs)
     this.learningOrder = data.learningOrder
     this.priority = data.priority
   }
@@ -43,7 +44,7 @@ export class Kanji implements KanjiData {
       id: this.id,
       character: this.character,
       targetReading: this.targetReading.toJSON(),
-      meaningEs: this.meaningEs,
+      meaningEs: this.meaningEs.toJSON(),
       learningOrder: this.learningOrder,
       priority: this.priority,
     }
@@ -84,7 +85,7 @@ function asKanjiData(data: unknown): KanjiData {
     id: record.id as string,
     character: record.character as string,
     targetReading: record.targetReading as TargetReadingData,
-    meaningEs: record.meaningEs as string,
+    meaningEs: record.meaningEs as MeaningEsData,
     learningOrder: record.learningOrder as number,
     priority: record.priority as number,
   }
@@ -98,7 +99,7 @@ function validateKanjiData(data: KanjiData): void {
   validateNonEmptyString(data.id, 'id')
   validateNonEmptyString(data.character, 'character')
   new TargetReading(data.targetReading)
-  validateNonEmptyString(data.meaningEs, 'meaningEs')
+  new MeaningEs(data.meaningEs)
 
   if (!Number.isInteger(data.learningOrder) || data.learningOrder <= 0) {
     throw new RangeError('learningOrder debe ser un entero positivo.')
