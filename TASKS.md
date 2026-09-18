@@ -551,7 +551,7 @@
       Regla: un error debe reducir el intervalo de repaso respecto al intervalo que habría correspondido a un acierto.
       Validación: prueba determinista que compare el siguiente intervalo después de un acierto y después de un error.
 
-- [ ] Implementar incremento progresivo del intervalo después de aciertos
+- [x] Implementar incremento progresivo del intervalo después de aciertos
       Objetivo: aumentar gradualmente el intervalo de repaso cuando el usuario responde correctamente.
       Regla: los intervalos deben aumentar de forma determinista y estar limitados por valores razonables definidos por el motor.
       Validación: prueba con una secuencia de aciertos que compruebe que los intervalos aumentan.
