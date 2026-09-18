@@ -546,7 +546,7 @@
         - simular fallo en una escritura y comprobar que ninguna de las dos quede persistida;
         - comprobar rechazo de campos inválidos y estados no permitidos.
 
-- [ ] Implementar incremento de dificultad después de un error
+- [x] Implementar incremento de dificultad después de un error
       Objetivo: hacer que un kanji respondido incorrectamente vuelva a aparecer con mayor frecuencia.
       Regla: un error debe reducir el intervalo de repaso respecto al intervalo que habría correspondido a un acierto.
       Validación: prueba determinista que compare el siguiente intervalo después de un acierto y después de un error.
