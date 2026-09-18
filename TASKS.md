@@ -1509,11 +1509,59 @@
 
 ## Fase 10: experiencia de usuario
 
-- [ ] Crear onboarding de la metodología
-      Objetivo: explicar brevemente al usuario que la aplicación está diseñada para recordar activamente la lectura de los kanji.
-      Debe explicar: primero se muestran ayudas, posteriormente se reducen y finalmente el usuario debe recordar la lectura.
-      Regla: mantener el texto breve y no enseñar hiragana ni katakana como contenido principal.
-      Validación: revisar que el onboarding describa exactamente el flujo implementado.
+- [x] Crear onboarding de la metodología
+      Objetivo: explicar el flujo de aprendizaje la primera vez que se abre la aplicación.
+
+      Archivos obligatorios:
+        - `src/ui/screens/OnboardingScreen.tsx`
+        - `src/ui/screens/OnboardingScreen.test.tsx`
+        - `src/ui/flows/OnboardingFlow.tsx`
+        - `src/ui/flows/OnboardingFlow.test.tsx`
+        - `src/data/repositories/AppSettingsRepository.ts`
+        - `src/data/repositories/IndexedDbAppSettingsRepository.ts`
+        - `src/data/repositories/IndexedDbAppSettingsRepository.test.ts`
+
+      Contrato de configuración:
+
+      ```typescript
+      type AppSettings = {
+        onboardingCompleted: boolean;
+      };
+
+      interface AppSettingsRepository {
+        get(): Promise<AppSettings>;
+        save(settings: AppSettings): Promise<void>;
+      }
+      ```
+
+      Cuándo se muestra:
+        - mostrar `OnboardingScreen` únicamente cuando `onboardingCompleted === false`;
+        - mostrarla al abrir la aplicación antes de `StudyFlow`;
+        - si no existe configuración, tratarla como `onboardingCompleted: false`.
+
+      Contenido obligatorio:
+        - explicar que primero se muestran ayudas;
+        - explicar que las ayudas se reducen progresivamente;
+        - explicar que finalmente se recuerda la lectura del kanji;
+        - indicar que las respuestas se escriben en romaji;
+        - no enseñar hiragana ni katakana como contenido principal.
+
+      Cierre:
+        - mostrar un botón accesible con texto exacto `Comenzar`;
+        - al pulsarlo, guardar `{ onboardingCompleted: true }`;
+        - solo después de guardar, ocultar el onboarding y mostrar `StudyFlow`;
+        - si el guardado falla, mantener la pantalla visible y mostrar un mensaje `No se pudo guardar la configuración. Inténtalo de nuevo.` con `role="alert"`;
+        - permitir reintentar;
+        - no mostrar de nuevo el onboarding después de una confirmación guardada;
+        - persistir la configuración en el object store `appSettings`.
+
+      Validación:
+        - probar primera apertura sin configuración;
+        - probar configuración ya completada;
+        - comprobar el contenido obligatorio;
+        - comprobar que el botón guarde antes de cerrar;
+        - comprobar que un error mantenga la pantalla visible;
+        - comprobar que no se repita después de guardar correctamente.
 
 - [ ] Implementar estados visuales claros de respuesta
       Objetivo: diferenciar claramente pregunta, respuesta correcta y respuesta incorrecta.

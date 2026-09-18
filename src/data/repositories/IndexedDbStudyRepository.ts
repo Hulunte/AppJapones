@@ -7,9 +7,10 @@ import { serializeProgress, type KanjiProgress } from '../../domain/progress/Kan
 import type { AnswerHistoryRepository } from './AnswerHistoryRepository'
 
 const databaseName = 'app-japones'
-const databaseVersion = 2
+const databaseVersion = 3
 const answerHistoryStore = 'answerHistory'
 const progressStore = 'kanjiProgress'
+const appSettingsStore = 'appSettings'
 
 export class IndexedDbStudyRepository implements AnswerHistoryRepository {
   public constructor(private readonly indexedDb: IDBFactory = globalThis.indexedDB) {}
@@ -90,6 +91,9 @@ export class IndexedDbStudyRepository implements AnswerHistoryRepository {
         }
         if (!database.objectStoreNames.contains(progressStore)) {
           database.createObjectStore(progressStore, { keyPath: 'kanjiId' })
+        }
+        if (!database.objectStoreNames.contains(appSettingsStore)) {
+          database.createObjectStore(appSettingsStore)
         }
       }
       request.onsuccess = () => resolve(request.result)
