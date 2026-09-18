@@ -779,9 +779,117 @@
 
 ## Fase 6: ejercicio con kana
 
+- [x] Crear el contrato de sesión de estudio
+      Objetivo: definir los contratos que utilizarán el motor de aprendizaje y la interfaz.
+
+      Archivos obligatorios:
+        - `src/learning/StudySession.ts`
+        - `src/learning/StudySession.test.ts`
+
+      Tipos obligatorios:
+
+      ```typescript
+      type StudyState = "new" | "kana" | "no-kana" | "review";
+
+      type StudyPrompt = {
+        kanjiId: string;
+        character: string;
+        targetReading: {
+          kana: string;
+          romaji?: string;
+        };
+        meaningEs?: string;
+        state: StudyState;
+        showKana: boolean;
+        showRomaji: boolean;
+        showMeaning: boolean;
+      };
+
+      type SubmitAnswerCommand = {
+        kanjiId: string;
+        answer: string;
+      };
+
+      type StudyResult = {
+        kanjiId: string;
+        isCorrect: boolean;
+        nextState: StudyState;
+      };
+      ```
+
+      Contrato obligatorio:
+
+      ```typescript
+      interface StudySession {
+        start(now: Date): Promise<StudyPrompt | null>;
+        submit(
+          command: SubmitAnswerCommand,
+          now: Date
+        ): Promise<StudyResult>;
+        next(now: Date): Promise<StudyPrompt | null>;
+      }
+      ```
+
+      Reglas:
+        - `StudyPrompt` no puede importar React ni APIs de IndexedDB;
+        - `SubmitAnswerCommand.answer` puede contener espacios, pero el motor lo normalizará;
+        - `showKana`, `showRomaji` y `showMeaning` determinan exclusivamente las ayudas visibles;
+        - esta tarea define contratos y tipos, no implementa todavía el flujo completo de sesión;
+        - todas las fechas recibidas por la sesión son objetos `Date` válidos.
+
+      Validación:
+        - comprobar que los tipos se puedan importar desde `src/learning/StudySession.ts`;
+        - probar los cuatro estados válidos;
+        - comprobar que un prompt pueda representar el ejercicio con kana;
+        - comprobar que `SubmitAnswerCommand` contenga `kanjiId` y `answer`;
+        - comprobar que el contrato `StudySession` exponga exactamente `start`, `submit` y `next`.
+
 - [ ] Crear ejercicio de kanji con ayuda de kana
+      Objetivo: implementar la pantalla React del estado `"kana"` utilizando el contrato `StudyPrompt`.
+      Dependencia: completar primero la tarea "Crear el contrato de sesión de estudio".
       Ubicación: `src/ui/screens/KanaExerciseScreen.tsx`.
-      Validación: prueba de integración que confirme que kanji y kana son visibles y que romaji y significado permanecen ocultos antes de responder.
+      Archivos obligatorios: - `src/ui/screens/KanaExerciseScreen.tsx` - `src/ui/screens/KanaExerciseScreen.test.tsx`
+
+      Props obligatorias:
+
+      ```typescript
+      type KanaExerciseScreenProps = {
+        prompt: StudyPrompt;
+        onSubmit: (command: SubmitAnswerCommand) => Promise<void>;
+      };
+      ```
+
+      Datos requeridos de `prompt`:
+        - `prompt.kanjiId`;
+        - `prompt.character`;
+        - `prompt.targetReading.kana`;
+        - `prompt.state`;
+        - indicador de ayudas permitidas.
+
+      Flujo exacto:
+        1. La sesión existente llama `StudySession.start()` o `StudySession.next()`.
+        2. El contenedor de navegación recibe un `StudyPrompt`.
+        3. Si `prompt.state === "kana"`, renderiza `KanaExerciseScreen`.
+        4. La pantalla muestra el carácter y el kana.
+        5. La pantalla oculta romaji y significado antes de responder.
+        6. El usuario escribe una respuesta.
+        7. Al enviar, la pantalla llama `onSubmit({ kanjiId: prompt.kanjiId, answer })`.
+        8. El contenedor delega el comando a `StudySession.submit()`.
+        9. La pantalla no selecciona kanji, no actualiza progreso y no accede a IndexedDB.
+
+      Integración:
+        - utilizar `StudyPrompt`, `SubmitAnswerCommand` y `StudySession` definidos en `docs/ARCHITECTURE.md`;
+        - `src/ui/navigation/` decide cuándo renderizar esta pantalla;
+        - no añadir una librería de rutas;
+        - no crear todavía la pantalla sin kana ni la pantalla de resultado.
+
+      Validación:
+        - comprobar que se muestran kanji y kana;
+        - comprobar que romaji y significado están ocultos antes de responder;
+        - comprobar que el comando contiene el `kanjiId` correcto y la respuesta introducida;
+        - comprobar que `onSubmit` se invoque una sola vez;
+        - comprobar que la pantalla no modifique el `StudyPrompt`;
+        - comprobar que un prompt de estado distinto de `"kana"` no se renderice como ejercicio con kana.
 
 - [ ] Implementar entrada de romaji
       Objetivo: proporcionar un campo de entrada optimizado para escribir la lectura del kanji.
