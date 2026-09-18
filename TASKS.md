@@ -363,7 +363,7 @@
         - comprobar que la implementación coincide exactamente con `ProgressRepository`;
         - comprobar que ningún método muta el objeto original.
 
-- [ ] Definir los estados de aprendizaje
+- [x] Definir los estados de aprendizaje
       Objetivo: implementar las transiciones entre `"new"`, `"kana"`, `"no-kana"` y `"review"`.
       Transiciones: - `new` → `kana` al completar la primera exposición. - `kana` → `no-kana` después de 2 aciertos consecutivos. - `no-kana` → `review` después de 3 aciertos consecutivos. - cualquier estado → `kana` después de un error.
       Validación: pruebas para cada transición y cada caso de error.
