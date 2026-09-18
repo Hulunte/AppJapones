@@ -3,6 +3,27 @@ import { createInitialProgress } from '../domain/progress/KanjiProgress'
 import { scheduleReview } from './scheduleReview'
 
 describe('scheduleReview', () => {
+  it('aumenta el intervalo de forma progresiva tras una secuencia de aciertos', () => {
+    const day = 24 * 60 * 60 * 1000
+    let now = 1_700_000_000_000
+    let progress = {
+      ...createInitialProgress('日'),
+      lastReviewedAt: now - day,
+      nextReviewAt: now,
+    }
+
+    const intervals: number[] = []
+
+    for (let index = 0; index < 5; index += 1) {
+      progress = scheduleReview(progress, true, now)
+      intervals.push(progress.nextReviewAt! - progress.lastReviewedAt!)
+      now = progress.nextReviewAt!
+    }
+
+    expect(intervals).toEqual([2 * day, 4 * day, 8 * day, 16 * day, 30 * day])
+    expect(intervals).toEqual([...intervals].sort((first, second) => first - second))
+  })
+
   it('programa un intervalo menor después de un error que después de un acierto', () => {
     const day = 24 * 60 * 60 * 1000
     const now = 1_700_000_000_000
