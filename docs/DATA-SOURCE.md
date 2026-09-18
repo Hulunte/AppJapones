@@ -81,3 +81,28 @@ KANJIDIC2.
 
 No se ha descargado ni incorporado contenido lingüístico al proyecto como
 parte de esta decisión.
+
+## Registros importados para el conjunto inicial
+
+La importación inicial se realizó el 18 de septiembre de 2026 desde KANJIDIC2.
+Los identificadores de origen son los valores `cp_value` con `cp_type="ucs"`;
+en cada caso se seleccionó la primera lectura `ja_kun` del `rmgroup` y el
+significado español indicado.
+
+| ID de origen KANJIDIC2 | `literal` | Lectura `ja_kun` seleccionada | Significado `m_lang="es"` seleccionado |
+| --- | --- | --- | --- |
+| `65e5` | 日 | `ひ` | `día` |
+| `6708` | 月 | `つき` | `luna` |
+| `706b` | 火 | `ひ` | `fuego` |
+| `6c34` | 水 | `みず` | `agua` |
+| `6728` | 木 | `き` | `árbol` |
+| `91d1` | 金 | `かね` | `oro` |
+| `571f` | 土 | `つち` | `tierra` |
+| `4eba` | 人 | `ひと` | `persona` |
+| `5927` | 大 | `おお.きい` | `grande` |
+| `5c0f` | 小 | `ちい.さい` | `pequeño` |
+
+El archivo `src/data/kanji.initial.json` conserva esas lecturas kana sin
+alterarlas. Sus valores `romaji` se declararon manualmente con Hepburn
+modificado (`ookii` y `chiisai` son las formas canónicas elegidas para las
+vocales largas); `acceptedEquivalents` es explícito y vacío en los diez casos.

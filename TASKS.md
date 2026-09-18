@@ -121,10 +121,55 @@
       Regla: no incorporar datos al proyecto hasta documentar que la licencia permite su uso.
       Validación: revisar que la fuente, licencia y procedimiento estén documentados.
 
-- [ ] Crear el conjunto inicial de kanji
-      Objetivo: crear `src/data/kanji.initial.json` con exactamente 10 registros verificados.
-      Regla: cada registro debe cumplir el esquema definido en "Decisiones concretas obligatorias del MVP".
-      Validación: ejecutar el validador de datos y comprobar que los 10 registros sean válidos y estén ordenados determinísticamente.
+- [x] Crear el conjunto inicial de kanji
+      Objetivo: crear `src/data/kanji.initial.json` con exactamente estos 10 caracteres:
+      Caracteres obligatorios, expresados por punto de código Unicode: - `U+65E5` (日) - `U+6708` (月) - `U+706B` (火) - `U+6C34` (水) - `U+6728` (木) - `U+91D1` (金) - `U+571F` (土) - `U+4EBA` (人) - `U+5927` (大) - `U+5C0F` (小)
+
+      Regla: importar exactamente el carácter correspondiente a cada punto de código desde KANJIDIC2; no utilizar `?` ni sustitutos.
+
+      Fuente obligatoria: utilizar únicamente KANJIDIC2, documentado en `docs/DATA-SOURCE.md`.
+
+      Regla de lectura:
+        - seleccionar una única lectura objetivo japonesa por carácter;
+        - preferir la primera lectura kun registrada por KANJIDIC2;
+        - si no existe una lectura kun, utilizar la primera lectura on registrada;
+        - conservar la lectura kana original de la fuente;
+        - no inventar lecturas ni significados.
+
+      Formato obligatorio de cada registro:
+        - `id`: identificador estable;
+        - `character`: uno de los 10 caracteres indicados;
+        - `targetReading`: objeto conforme al modelo `TargetReading`;
+        - `meaningEs`: objeto conforme al modelo `MeaningEs`;
+        - `learningOrder`: entero del 1 al 10, sin repetir;
+        - `priority`: entero entre 0 y 100.
+      Regla de transliteración kana→romaji:
+        - utilizar Hepburn modificado;
+        - `し` → `shi`;
+        - `ち` → `chi`;
+        - `つ` → `tsu`;
+        - `ふ` → `fu`;
+        - `じ` y `ぢ` → `ji`;
+        - `ず` y `づ` → `zu`;
+        - `ん` → `n`;
+        - `っ` duplica la consonante siguiente;
+        - las vocales largas se escriben según la lectura canónica definida por el registro;
+        - no aplicar transliteración automática durante esta tarea;
+        - cada registro debe declarar explícitamente `targetReading.romaji`;
+        - `acceptedEquivalents` debe ser una lista explícita por registro y puede estar vacía;
+        - no aceptar variantes no incluidas en `acceptedEquivalents`.
+      Validación: comprobar que cada registro tenga kana, romaji y equivalencias explícitas, y que la comparación utilice únicamente esos valores.
+      Asignación del orden:
+        - `learningOrder` debe seguir el orden de la lista indicada;
+        - todos los registros deben tener `priority: 50`.
+
+      Entregable adicional: documentar en `docs/DATA-SOURCE.md` los identificadores o registros de KANJIDIC2 utilizados.
+
+      Validación:
+        - comprobar que existan exactamente 10 registros;
+        - comprobar que no haya caracteres repetidos;
+        - comprobar que todos cumplan los modelos `Kanji`, `TargetReading` y `MeaningEs`;
+        - no crear todavía un validador general; esa corresponde a una tarea posterior.
 
 - [ ] Crear el sistema de importación/validación de kanji
       Objetivo: validar los datos antes de incorporarlos al conjunto utilizado por la aplicación.

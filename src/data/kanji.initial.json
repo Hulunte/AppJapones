@@ -1,0 +1,122 @@
+[
+  {
+    "id": "kanji-u65e5",
+    "character": "日",
+    "targetReading": {
+      "kana": "ひ",
+      "romaji": "hi",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": { "text": "día" },
+    "learningOrder": 1,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u6708",
+    "character": "月",
+    "targetReading": {
+      "kana": "つき",
+      "romaji": "tsuki",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": { "text": "luna" },
+    "learningOrder": 2,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u706b",
+    "character": "火",
+    "targetReading": {
+      "kana": "ひ",
+      "romaji": "hi",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": { "text": "fuego" },
+    "learningOrder": 3,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u6c34",
+    "character": "水",
+    "targetReading": {
+      "kana": "みず",
+      "romaji": "mizu",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": { "text": "agua" },
+    "learningOrder": 4,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u6728",
+    "character": "木",
+    "targetReading": {
+      "kana": "き",
+      "romaji": "ki",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": { "text": "árbol" },
+    "learningOrder": 5,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u91d1",
+    "character": "金",
+    "targetReading": {
+      "kana": "かね",
+      "romaji": "kane",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": { "text": "oro" },
+    "learningOrder": 6,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u571f",
+    "character": "土",
+    "targetReading": {
+      "kana": "つち",
+      "romaji": "tsuchi",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": { "text": "tierra" },
+    "learningOrder": 7,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u4eba",
+    "character": "人",
+    "targetReading": {
+      "kana": "ひと",
+      "romaji": "hito",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": { "text": "persona" },
+    "learningOrder": 8,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u5927",
+    "character": "大",
+    "targetReading": {
+      "kana": "おお.きい",
+      "romaji": "ookii",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": { "text": "grande" },
+    "learningOrder": 9,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u5c0f",
+    "character": "小",
+    "targetReading": {
+      "kana": "ちい.さい",
+      "romaji": "chiisai",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": { "text": "pequeño" },
+    "learningOrder": 10,
+    "priority": 50
+  }
+]
