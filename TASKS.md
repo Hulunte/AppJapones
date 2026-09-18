@@ -21,12 +21,21 @@
       Entregable: crear o actualizar el archivo `docs/ARCHITECTURE.md` en formato Markdown.
       Contenido mínimo: framework, estructura de carpetas, navegación, almacenamiento, pruebas y ubicación prevista de dominio, datos, lógica de aprendizaje e interfaz.
       Validación: comprobar que `docs/ARCHITECTURE.md` exista y contenga todas esas secciones.
-
+- [x] Definir la plataforma y tecnologías del MVP
+      Objetivo: establecer el stack técnico concreto de la aplicación.
+      Decisión obligatoria: implementar una aplicación web mobile-first, ejecutable en navegador y preparada para instalarse como PWA.
+      Stack obligatorio: - TypeScript. - React. - Vite. - Vitest para pruebas. - Persistencia local mediante IndexedDB.
+      Entregable: crear `docs/TECH-STACK.md` en formato Markdown.
+      Contenido mínimo: justificación de la plataforma web mobile-first, versiones utilizadas, estructura inicial, comandos de desarrollo, build y pruebas, y esquema de persistencia en IndexedDB.
+      Restricciones: - no introducir backend; - no introducir autenticación; - no usar servicios externos; - no usar otra plataforma o framework; - la aplicación debe funcionar sin conexión después de cargar sus recursos.
+      Validación: comprobar que el proyecto pueda instalar dependencias, iniciar el servidor de desarrollo, ejecutar pruebas y generar un build de producción.
 - [ ] Definir la arquitectura base de la aplicación
       Objetivo: establecer una separación clara entre datos de kanji, progreso del usuario, motor de aprendizaje y UI.
-      Regla: mantener la arquitectura compatible con el framework existente y evitar introducir backend o autenticación en esta fase.
-      Validación: comprobar mediante revisión del código que la lógica de aprendizaje no dependa directamente de componentes visuales.
-      Dependencia: completar primero la tarea "Analizar la estructura actual del proyecto".
+      Entregable: actualizar `docs/ARCHITECTURE.md` con las carpetas e interfaces definitivas de cada capa.
+      Contenido mínimo: - `src/domain/`: entidades y reglas de dominio. - `src/data/`: datos de kanji y persistencia. - `src/learning/`: selección, repasos y transiciones. - `src/ui/`: pantallas, componentes y navegación. - interfaces entre dominio, datos, aprendizaje e interfaz. - mecanismo concreto de persistencia del progreso.
+      Regla: mantener compatibilidad con el stack documentado en `docs/TECH-STACK.md` y no introducir backend ni autenticación.
+      Dependencia: completar primero "Definir la plataforma y tecnologías del MVP".
+      Validación: comprobar que las carpetas, interfaces y mecanismo de persistencia estén documentados y que la lógica de aprendizaje no dependa directamente de componentes visuales.
 
 ## Fase 1: modelo de datos de kanji
 
