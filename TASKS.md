@@ -686,7 +686,7 @@
         - no debe modificar ninguna entrada;
         - los arreglos vacíos son válidos y devuelven un arreglo vacío.
 
-- [ ] Hacer determinista el motor de repasos
+- [x] Hacer determinista el motor de repasos
       Objetivo: permitir reproducir mediante pruebas el resultado del algoritmo de selección y programación.
       Regla: no utilizar aleatoriedad sin una semilla controlable.
       Validación: ejecutar dos veces la misma secuencia y comprobar que produzca el mismo resultado.
