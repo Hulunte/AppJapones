@@ -106,11 +106,11 @@
       Reglas de validación: - `text` no puede estar vacío después de aplicar `trim`; - debe almacenarse sin espacios laterales; - debe tener entre 1 y 200 caracteres; - no debe contener saltos de línea; - no debe contener ninguno de estos marcadores reservados, ignorando mayúsculas/minúsculas:
       `TODO`, `TBD`, `UNKNOWN`, `N/A`, `PLACEHOLDER`, `TEST`, `FIXME`; - el modelo representa un único significado principal, no una lista de traducciones; - la procedencia y validez lingüística del texto se comprobarán en la tarea de fuente e importación de datos, no mediante heurísticas del modelo.
 
-- [ ] Definir metadatos de prioridad de kanji
-      Objetivo: permitir determinar qué kanji deben introducirse primero.
-      Contenido: prioridad/dificultad y cualquier otro dato necesario para ordenar el conjunto inicial.
-      Regla: no implementar todavía un sistema complejo de frecuencia si los datos necesarios no existen.
-      Validación: comprobar que los kanji puedan ordenarse de forma determinista.
+- [x] Documentar la política de prioridad de kanji
+      Objetivo: documentar cómo se calculan y utilizan `priority` y `learningOrder` sin añadir nuevos campos al modelo `Kanji`.
+      Entregable: crear `docs/LEARNING-ORDER.md` en formato Markdown.
+      Reglas obligatorias: - `priority` es un entero manual entre 0 y 100; - valores mayores de `priority` se estudian primero; - `learningOrder` es un entero positivo único asignado por el conjunto de datos; - el orden final es `priority` descendente, `learningOrder` ascendente e `id` ascendente; - no existe una escala de dificultad separada en el MVP; - no se calculará prioridad automáticamente; - la fuente de los valores debe ser el archivo de datos validado del proyecto.
+      Validación: comprobar que `docs/LEARNING-ORDER.md` documente la escala, la fuente, el algoritmo de ordenación y un ejemplo reproducible.
 
 ## Fase 2: datos iniciales
 
