@@ -368,10 +368,49 @@
       Transiciones: - `new` → `kana` al completar la primera exposición. - `kana` → `no-kana` después de 2 aciertos consecutivos. - `no-kana` → `review` después de 3 aciertos consecutivos. - cualquier estado → `kana` después de un error.
       Validación: pruebas para cada transición y cada caso de error.
 
-- [ ] Implementar transición de ayuda completa a ayuda parcial
-      Objetivo: después de la primera exposición, permitir que el usuario pase de ver kanji + kana + romaji + significado a ver kanji + kana y escribir el romaji.
-      Regla: la aplicación no debe exigir recuerdo durante la primera exposición.
-      Validación: prueba automática del flujo de transición.
+- [x] Implementar la transición de primera exposición a aprendizaje con kana
+      Objetivo: registrar que un kanji nuevo fue presentado por primera vez y persistir la transición `new` → `kana`.
+
+      Archivos obligatorios:
+        - `src/learning/startFirstExposure.ts`
+        - `src/learning/startFirstExposure.test.ts`
+
+      API obligatoria:
+
+      ```typescript
+      startFirstExposure(
+        kanjiId: string,
+        now: number,
+        repository: ProgressRepository
+      ): Promise<KanjiProgress>
+      ```
+
+      Reglas:
+        - cargar el progreso mediante `repository.get(kanjiId)`;
+        - si no existe, crear el progreso inicial con `createInitialProgress(kanjiId)`;
+        - aceptar únicamente un progreso cuyo estado actual sea `"new"`;
+        - cambiar el estado a `"kana"`;
+        - conservar todos los contadores y rachas sin incrementarlos;
+        - establecer `lastReviewedAt` y `nextReviewAt` en `null`;
+        - guardar el resultado mediante `repository.save(progress)`;
+        - devolver el progreso actualizado;
+        - no importar React ni APIs directas de IndexedDB;
+        - si el estado ya es `"kana"`, `"no-kana"` o `"review"`, lanzar un error de dominio sin guardar cambios;
+        - si `kanjiId` está vacío, lanzar un error de validación.
+
+      Integración con UI:
+        - la UI debe invocar únicamente `startFirstExposure`;
+        - la UI no debe modificar directamente `KanjiProgress`;
+        - la pantalla de primera exposición debe llamar esta API al iniciar la exposición o al pulsar “Continuar”;
+        - la siguiente tarea definirá la pantalla concreta.
+
+      Validación:
+        - probar creación de progreso inexistente;
+        - probar transición de `"new"` a `"kana"`;
+        - comprobar que los contadores no cambien;
+        - comprobar que `repository.save()` reciba el progreso actualizado;
+        - probar estados ya iniciados y `kanjiId` vacío;
+        - comprobar que el repositorio no se invoque cuando la validación falla.
 
 - [ ] Implementar transición a recuperación sin kana
       Objetivo: permitir que los kanji que hayan superado la etapa de aprendizaje pasen a ejercicios donde únicamente se muestra el kanji y el usuario debe introducir el romaji.
