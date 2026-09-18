@@ -47,6 +47,22 @@ export function normalizeRomaji(value: string): string {
   return value.trim().toLowerCase()
 }
 
+/**
+ * Determina si una respuesta coincide con la lectura canónica o con una
+ * equivalencia declarada explícitamente para ella.
+ */
+export function matchesRomajiAnswer(
+  answer: string,
+  targetReading: TargetReading,
+): boolean {
+  const normalizedAnswer = normalizeRomaji(answer)
+
+  return (
+    normalizedAnswer === targetReading.romaji ||
+    targetReading.acceptedEquivalents.includes(normalizedAnswer)
+  )
+}
+
 function asTargetReadingData(data: unknown): TargetReadingData {
   if (typeof data !== 'object' || data === null || Array.isArray(data)) {
     throw new TypeError('Los datos de lectura objetivo deben ser un objeto.')

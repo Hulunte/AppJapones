@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { TargetReading, type TargetReadingData } from './TargetReading'
+import {
+  matchesRomajiAnswer,
+  TargetReading,
+  type TargetReadingData,
+} from './TargetReading'
 
 const validReading: TargetReadingData = {
   romaji: 'Ichi',
@@ -61,5 +65,30 @@ describe('TargetReading', () => {
 
     expect(reading.acceptedEquivalents).toEqual(['si'])
     expect(reading.acceptedEquivalents).not.toContain('ci')
+  })
+
+  describe('matchesRomajiAnswer', () => {
+    const reading = new TargetReading({
+      romaji: 'shi',
+      kana: 'し',
+      acceptedEquivalents: ['si'],
+    })
+
+    it('acepta la respuesta canónica y una equivalencia configurada', () => {
+      expect(matchesRomajiAnswer('shi', reading)).toBe(true)
+      expect(matchesRomajiAnswer('si', reading)).toBe(true)
+    })
+
+    it('ignora diferencias de mayúsculas y espacios laterales', () => {
+      expect(matchesRomajiAnswer('  SHI  ', reading)).toBe(true)
+      expect(matchesRomajiAnswer(' SI ', reading)).toBe(true)
+    })
+
+    it.each(['ci', 'sii', 'shi!', 's hi', '']) (
+      'rechaza respuestas incorrectas sin corregirlas: %s',
+      (answer) => {
+        expect(matchesRomajiAnswer(answer, reading)).toBe(false)
+      },
+    )
   })
 })

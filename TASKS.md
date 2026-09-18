@@ -92,7 +92,7 @@
       Reglas: - todos los campos son cadenas no vacías, excepto `acceptedEquivalents`, que puede estar vacío; - las equivalencias deben declararse por registro y no inferirse automáticamente; - no se aceptan aproximaciones ni correcciones automáticas; - `romaji` y cada equivalencia deben normalizarse ignorando mayúsculas/minúsculas y espacios laterales; - no se permite duplicar la lectura canónica dentro de `acceptedEquivalents`.
       Validación: crear `src/domain/kanji/TargetReading.test.ts` con pruebas de creación, validación, serialización/deserialización y equivalencias configurables.
 
-- [ ] Implementar normalización de respuestas en romaji
+- [x] Implementar normalización de respuestas en romaji
       Objetivo: normalizar la respuesta escrita por el usuario antes de compararla con la lectura objetivo.
       Reglas: ignorar mayúsculas/minúsculas y espacios innecesarios; permitir únicamente equivalencias de romaji que estén explícitamente configuradas por el modelo de datos.
       Regla: no aceptar respuestas aproximadas ni realizar correcciones automáticas que conviertan una respuesta incorrecta en correcta.
