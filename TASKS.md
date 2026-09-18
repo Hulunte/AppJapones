@@ -114,7 +114,7 @@
 
 ## Fase 2: datos iniciales
 
-- [ ] Definir la fuente de datos lingüísticos
+- [x] Definir la fuente de datos lingüísticos
       Objetivo: seleccionar una fuente concreta para kanji, lecturas kana y significados en español.
       Entregable: crear `docs/DATA-SOURCE.md`.
       Contenido mínimo: proveedor, URL, licencia, fecha de consulta, campos importados y procedimiento de importación.
