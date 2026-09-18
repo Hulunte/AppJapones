@@ -412,10 +412,57 @@
         - probar estados ya iniciados y `kanjiId` vacío;
         - comprobar que el repositorio no se invoque cuando la validación falla.
 
-- [ ] Implementar transición a recuperación sin kana
-      Objetivo: permitir que los kanji que hayan superado la etapa de aprendizaje pasen a ejercicios donde únicamente se muestra el kanji y el usuario debe introducir el romaji.
-      Regla: no mostrar automáticamente kana ni romaji en esta etapa.
-      Validación: prueba automática que confirme que ambas ayudas están ocultas.
+- [x] Implementar la transición de aprendizaje con kana a recuperación sin kana
+      Objetivo: persistir la transición `kana` → `no-kana` cuando el progreso cumpla la regla de aprendizaje definida.
+
+      Archivos obligatorios:
+        - `src/learning/promoteToNoKana.ts`
+        - `src/learning/promoteToNoKana.test.ts`
+
+      API obligatoria:
+
+      ```typescript
+      promoteToNoKana(
+        kanjiId: string,
+        now: number,
+        repository: ProgressRepository
+      ): Promise<KanjiProgress>
+      ```
+
+      Condición de transición:
+        - el progreso debe existir;
+        - el estado actual debe ser `"kana"`;
+        - `correctStreak` debe ser mayor o igual a `2`;
+        - solo entonces cambiar el estado a `"no-kana"`.
+
+      Reglas de persistencia:
+        - cargar mediante `repository.get(kanjiId)`;
+        - conservar todos los contadores y rachas;
+        - conservar `lastReviewedAt` y `nextReviewAt`;
+        - guardar únicamente después de una transición válida mediante `repository.save()`;
+        - devolver el progreso actualizado;
+        - no mutar el progreso original.
+
+      Errores:
+        - lanzar error si `kanjiId` está vacío;
+        - lanzar error si el progreso no existe;
+        - lanzar error si el estado no es `"kana"`;
+        - lanzar error si `correctStreak < 2`;
+        - no guardar cambios cuando la transición sea inválida.
+
+      Alcance:
+        - esta tarea solo implementa la transición de dominio y su persistencia;
+        - no crea pantallas ni componentes React;
+        - no oculta kana ni romaji;
+        - la tarea posterior `Crear ejercicio de kanji sin kana` será responsable de ocultar esas ayudas en la UI.
+
+      Validación:
+        - probar una transición válida con dos aciertos consecutivos;
+        - probar estado distinto de `"kana"`;
+        - probar racha menor que `2`;
+        - probar kanji inexistente y `kanjiId` vacío;
+        - comprobar que los datos se persistan solo en el caso válido;
+        - comprobar que el progreso original no se mute.
 
 ## Fase 4: motor de repasos adaptativos
 
