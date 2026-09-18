@@ -264,10 +264,13 @@
         - comprobar que se acumulen todos los errores;
         - comprobar que una entrada válida produzca instancias aceptadas por `Kanji`, `TargetReading` y `MeaningEs`.
 
-- [ ] Implementar el orden inicial de aprendizaje
-      Objetivo: proporcionar al motor de aprendizaje los kanji nuevos siguiendo el orden de prioridad definido por los datos.
-      Regla: el orden debe ser determinista.
-      Validación: ejecutar una prueba con un conjunto conocido y comprobar que el orden resultante sea el esperado.
+- [x] Implementar el orden inicial de aprendizaje
+      Objetivo: ordenar los kanji nuevos según la política documentada en `docs/LEARNING-ORDER.md`.
+      Ubicación: `src/learning/orderInitialKanji.ts`.
+      API obligatoria: - `orderInitialKanji(kanji: readonly Kanji[]): Kanji[]`
+      Reglas de entrada: - recibir únicamente entidades `Kanji` ya validadas; - aceptar un arreglo vacío; - no modificar el arreglo recibido ni sus elementos.
+      Reglas de salida: - devolver una nueva lista; - ordenar por `priority` descendente; - usar `learningOrder` ascendente como segundo criterio; - usar `id` ascendente como criterio final; - conservar exactamente los mismos elementos, sin duplicar ni eliminar registros.
+      Validación: - probar arreglo vacío; - probar un solo kanji; - probar prioridades distintas; - probar empates de prioridad resueltos por `learningOrder`; - probar empates completos resueltos por `id`; - comprobar que la entrada original no se modifique; - comprobar que el resultado sea determinista.
 
 ## Fase 3: progreso individual del usuario
 
