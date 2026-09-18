@@ -1,4 +1,6 @@
+import { useState } from 'react'
 import type { StudyPrompt, SubmitAnswerCommand } from '../../learning/StudySession'
+import { RomajiInput } from '../components/RomajiInput'
 
 export type KanaExerciseScreenProps = {
   prompt: StudyPrompt
@@ -7,26 +9,36 @@ export type KanaExerciseScreenProps = {
 
 /** Solicita la lectura en romaji mientras la ayuda kana está disponible. */
 export function KanaExerciseScreen({ prompt, onSubmit }: KanaExerciseScreenProps) {
+  const [value, setValue] = useState('')
+  const [disabled, setDisabled] = useState(false)
+
   if (prompt.state !== 'kana') {
     return null
   }
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    const answerField = event.currentTarget.elements.namedItem('answer') as HTMLInputElement
+  const handleSubmit = () => {
+    if (disabled) {
+      return
+    }
 
-    void onSubmit({ kanjiId: prompt.kanjiId, answer: answerField.value })
+    setDisabled(true)
+    void onSubmit({ kanjiId: prompt.kanjiId, answer: value }).finally(() => {
+      setDisabled(false)
+    })
   }
 
   return (
     <main>
       <p>{prompt.character}</p>
       {prompt.showKana ? <p>{prompt.targetReading.kana}</p> : null}
-      <form onSubmit={handleSubmit}>
-        <label htmlFor="kana-exercise-answer">Escribe la lectura en romaji</label>
-        <input id="kana-exercise-answer" name="answer" type="text" autoComplete="off" />
-        <button type="submit">Responder</button>
-      </form>
+      <RomajiInput
+        value={value}
+        onChange={setValue}
+        onSubmit={handleSubmit}
+        disabled={disabled}
+        autoFocus
+      />
+      <button type="button" onClick={handleSubmit} disabled={disabled}>Responder</button>
     </main>
   )
 }

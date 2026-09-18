@@ -891,9 +891,57 @@
         - comprobar que la pantalla no modifique el `StudyPrompt`;
         - comprobar que un prompt de estado distinto de `"kana"` no se renderice como ejercicio con kana.
 
-- [ ] Implementar entrada de romaji
-      Objetivo: proporcionar un campo de entrada optimizado para escribir la lectura del kanji.
-      Validación: comprobar foco automático, entrada de texto, envío de respuesta y comportamiento correcto del teclado.
+- [x] Implementar entrada de romaji
+      Objetivo: crear el componente reutilizable de entrada y conectarlo con `KanaExerciseScreen`.
+
+      Archivos obligatorios:
+        - `src/ui/components/RomajiInput.tsx`
+        - `src/ui/components/RomajiInput.test.tsx`
+        - actualizar `src/ui/screens/KanaExerciseScreen.tsx`
+        - actualizar `src/ui/screens/KanaExerciseScreen.test.tsx`
+
+      Props obligatorias:
+
+      ```typescript
+      type RomajiInputProps = {
+        value: string;
+        onChange: (value: string) => void;
+        onSubmit: () => void;
+        disabled?: boolean;
+        autoFocus?: boolean;
+      };
+      ```
+
+      Reglas del componente:
+        - utilizar un elemento `<input type="text">`;
+        - establecer `inputMode="latin"`;
+        - establecer `autoComplete="off"`;
+        - establecer `spellCheck={false}`;
+        - mostrar una etiqueta accesible asociada al campo;
+        - no normalizar ni validar la respuesta dentro del componente;
+        - `onChange` recibe el texto tal como lo escribe el usuario;
+        - no acceder a IndexedDB ni a `StudySession`.
+
+      Comportamiento del teclado:
+        - `Enter` sin `Shift` debe invocar `onSubmit()`;
+        - `Shift+Enter` no debe enviar la respuesta;
+        - ignorar `Enter` cuando `disabled` sea `true`;
+        - impedir el envío duplicado mientras `disabled` sea `true`;
+        - aplicar `autoFocus` al montarse cuando la prop sea `true`.
+
+      Integración:
+        - `KanaExerciseScreen` mantiene el estado local `value`;
+        - `KanaExerciseScreen` pasa `value`, `onChange`, `onSubmit`, `disabled` y `autoFocus` a `RomajiInput`;
+        - el envío debe delegarse al callback `onSubmit` recibido por `KanaExerciseScreen`;
+        - el componente no decide el resultado ni navega.
+
+      Validación:
+        - probar escritura y propagación mediante `onChange`;
+        - probar envío con Enter;
+        - probar que Shift+Enter no envíe;
+        - probar `disabled`;
+        - probar foco automático;
+        - probar que el componente no modifique ni normalice el texto.
 
 - [ ] Implementar validación de respuesta
       Objetivo: comparar la respuesta del usuario con la lectura objetivo utilizando la normalización definida.

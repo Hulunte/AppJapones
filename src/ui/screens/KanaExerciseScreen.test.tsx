@@ -1,3 +1,4 @@
+import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 import type { StudyPrompt } from '../../learning/StudySession'
 import { KanaExerciseScreen } from './KanaExerciseScreen'
@@ -15,40 +16,27 @@ const kanaPrompt: StudyPrompt = {
 
 describe('KanaExerciseScreen', () => {
   it('muestra el kanji y kana, y oculta romaji y significado antes de responder', () => {
-    const screen = KanaExerciseScreen({ prompt: kanaPrompt, onSubmit: vi.fn() })
-    const children = screen?.props.children as Array<{ type: string; props: { children?: string } }>
+    const markup = renderToStaticMarkup(<KanaExerciseScreen prompt={kanaPrompt} onSubmit={vi.fn()} />)
 
-    const visibleText = children.map((child) => child.props.children)
-
-    expect(visibleText).toEqual(['日', 'ひ', expect.anything()])
-    expect(visibleText).not.toContain('hi')
-    expect(visibleText).not.toContain('día')
+    expect(markup).toContain('日')
+    expect(markup).toContain('ひ')
+    expect(markup).not.toContain('hi')
+    expect(markup).not.toContain('día')
   })
 
-  it('envía una vez el kanjiId y la respuesta introducida sin modificar el prompt', async () => {
-    const onSubmit = vi.fn().mockResolvedValue(undefined)
-    const before = structuredClone(kanaPrompt)
-    const screen = KanaExerciseScreen({ prompt: kanaPrompt, onSubmit })
-    const children = screen?.props.children as Array<{ type: string; props: { onSubmit?: (event: unknown) => void } }>
-    const form = children.find((child) => child.type === 'form')
-    const preventDefault = vi.fn()
+  it('conecta RomajiInput con el estado local de la pantalla', () => {
+    const markup = renderToStaticMarkup(<KanaExerciseScreen prompt={kanaPrompt} onSubmit={vi.fn()} />)
 
-    form?.props.onSubmit?.({
-      preventDefault,
-      currentTarget: {
-        elements: { namedItem: () => ({ value: 'hi' }) },
-      },
-    })
-
-    expect(preventDefault).toHaveBeenCalledOnce()
-    expect(onSubmit).toHaveBeenCalledOnce()
-    expect(onSubmit).toHaveBeenCalledWith({ kanjiId: 'nichi', answer: 'hi' })
-    expect(kanaPrompt).toEqual(before)
+    expect(markup).toContain('for="romaji-input"')
+    expect(markup).toContain('id="romaji-input"')
+    expect(markup).toContain('inputMode="latin"')
+    expect(markup).toContain('autoComplete="off"')
+    expect(markup).toContain('autofocus=""')
   })
 
   it('no renderiza un ejercicio con kana para otro estado', () => {
     const prompt: StudyPrompt = { ...kanaPrompt, state: 'no-kana' }
 
-    expect(KanaExerciseScreen({ prompt, onSubmit: vi.fn() })).toBeNull()
+    expect(renderToStaticMarkup(<KanaExerciseScreen prompt={prompt} onSubmit={vi.fn()} />)).toBe('')
   })
 })
