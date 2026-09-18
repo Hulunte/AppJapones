@@ -599,10 +599,92 @@
         - probar que se devuelva `undefined` cuando no haya candidatos;
         - comprobar determinismo e inmutabilidad.
 
-- [ ] Evitar repeticiones innecesarias dentro de una sesión
-      Objetivo: evitar mostrar repetidamente el mismo kanji cuando existen otros ejercicios pendientes.
-      Regla: esta protección no debe impedir que un kanji con errores recientes sea repasado cuando el motor determine que es necesario.
-      Validación: prueba de selección con varios kanji disponibles.
+- [x] Evitar repeticiones innecesarias dentro de una sesión
+      Objetivo: evitar repeticiones consecutivas sin impedir repetir un kanji que necesite atención inmediata.
+
+      Ubicación: `src/learning/sessionRepetition.ts`.
+      Pruebas: `src/learning/sessionRepetition.test.ts`.
+
+      Tipos obligatorios:
+
+      ```typescript
+      type SessionSelection = {
+        kanjiId: string;
+        selectedAt: number;
+        sequence: number;
+      };
+
+      type SessionAnswer = {
+        kanjiId: string;
+        isCorrect: boolean;
+        answeredAt: number;
+        sequence: number;
+      };
+      ```
+
+      Reglas de `SessionAnswer`:
+        - `kanjiId` debe ser una cadena no vacía;
+        - `isCorrect` debe ser booleano;
+        - `answeredAt` debe ser un timestamp Unix en milisegundos mayor que `0`;
+        - `sequence` debe ser un entero positivo único dentro de la sesión;
+        - `sequence` aumenta en `1` por cada respuesta;
+        - para determinar el error más reciente, ordenar por `answeredAt` descendente y usar `sequence` descendente como desempate;
+        - un error reciente es una respuesta con `isCorrect: false` dentro de los últimos 10 minutos.
+
+      Definición de últimas tres selecciones:
+        - ordenar por `selectedAt` descendente;
+        - en caso de empate, ordenar por `sequence` descendente;
+        - considerar únicamente las primeras tres entradas del resultado.
+      ```
+
+      API obligatoria:
+
+      ```typescript
+      filterUnnecessaryRepetitions(
+        candidates: readonly Kanji[],
+        selections: readonly SessionSelection[],
+        answers: readonly SessionAnswer[],
+        now: number
+      ): Kanji[]
+      ```
+
+      Definiciones deterministas:
+        - considerar únicamente las últimas 3 selecciones ordenadas por `selectedAt` descendente;
+        - una repetición es innecesaria cuando el kanji aparece en esas últimas 3 selecciones;
+        - un error es reciente si existe una respuesta incorrecta del mismo kanji dentro de los últimos 10 minutos;
+        - un kanji con un error reciente siempre puede repetirse;
+        - si todos los candidatos están bloqueados por repetición, devolver todos los candidatos sin filtrar;
+        - conservar el orden recibido;
+        - no modificar ninguna lista de entrada.
+
+      Validación:
+        - probar kanji no repetido;
+        - probar kanji dentro de las últimas 3 selecciones;
+        - probar error reciente que permita repetir;
+        - probar error fuera de la ventana de 10 minutos;
+        - probar ausencia de alternativas;
+        - comprobar que el orden y las entradas originales se conserven.
+              Validación de `SessionSelection`:
+        - `kanjiId` debe ser una cadena no vacía;
+        - `selectedAt` debe ser un entero Unix en milisegundos mayor que `0`;
+        - `selectedAt` no puede ser mayor que `now`;
+        - `sequence` debe ser un entero positivo;
+        - no puede haber dos selecciones con la misma `sequence`.
+
+      Validación de `SessionAnswer`:
+        - `kanjiId` debe ser una cadena no vacía;
+        - `isCorrect` debe ser booleano;
+        - `answeredAt` debe ser un entero Unix en milisegundos mayor que `0`;
+        - `answeredAt` no puede ser mayor que `now`;
+        - `sequence` debe ser un entero positivo;
+        - no puede haber dos respuestas con la misma `sequence`.
+
+      Comportamiento ante datos inválidos:
+        - `filterUnnecessaryRepetitions` debe lanzar `SessionRepetitionError`;
+        - el error debe indicar el índice, campo y motivo inválido;
+        - no debe devolver resultados parciales;
+        - no debe modificar ninguna entrada;
+        - los arreglos vacíos son válidos y devuelven un arreglo vacío.
 
 - [ ] Hacer determinista el motor de repasos
       Objetivo: permitir reproducir mediante pruebas el resultado del algoritmo de selección y programación.
