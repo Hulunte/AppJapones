@@ -171,9 +171,98 @@
         - comprobar que todos cumplan los modelos `Kanji`, `TargetReading` y `MeaningEs`;
         - no crear todavía un validador general; esa corresponde a una tarea posterior.
 
-- [ ] Crear el sistema de importación/validación de kanji
-      Objetivo: validar los datos antes de incorporarlos al conjunto utilizado por la aplicación.
-      Validación: una entrada incompleta, duplicada o inválida debe producir un error claro y evitar que los datos corruptos lleguen al conjunto final.
+- [x] Crear el sistema de importación y validación de kanji
+      Objetivo: validar cualquier conjunto de registros antes de incorporarlo a la aplicación.
+      Archivos obligatorios: - `src/data/kanji/KanjiDataValidator.ts` - `src/data/kanji/KanjiDataImporter.ts` - `src/data/kanji/KanjiDataValidator.test.ts` - `src/data/kanji/KanjiDataImporter.test.ts`
+
+      Entrada: un valor `unknown` que debe tener la forma `KanjiRecord[]`.
+
+      API obligatoria:
+        - `validateKanjiRecords(input: unknown): ValidationResult`
+        - `importKanjiRecords(input: unknown): Kanji[]`
+      Contrato exacto de `KanjiRecord`:
+
+      ```typescript
+      type KanjiRecord = {
+        id: string;
+        character: string;
+        targetReading: {
+          kana: string;
+          romaji: string;
+          acceptedEquivalents: string[];
+        };
+        meaningEs: {
+          text: string;
+        };
+        learningOrder: number;
+        priority: number;
+      };
+      ```
+
+      Mapeo obligatorio de errores:
+
+        - raíz que no sea un arreglo:
+          `index: -1`, `field: "$"`, `code: "INVALID_ROOT"`;
+        - campo ausente:
+          `field` con su ruta exacta y `code: "MISSING_FIELD"`;
+        - tipo incorrecto:
+          `field` con su ruta exacta y `code: "INVALID_TYPE"`;
+        - cadena vacía o solo espacios:
+          `field` con su ruta exacta y `code: "EMPTY_VALUE"`;
+        - `id` repetido:
+          `field: "id"`, `code: "DUPLICATE_ID"`;
+        - `character` repetido:
+          `field: "character"`, `code: "DUPLICATE_CHARACTER"`;
+        - `priority` que no sea entero entre 0 y 100:
+          `field: "priority"`, `code: "INVALID_PRIORITY"`;
+        - `learningOrder` que no sea entero positivo:
+          `field: "learningOrder"`, `code: "INVALID_LEARNING_ORDER"`;
+        - `targetReading` inválido o con campos inválidos:
+          `field` con la ruta concreta, por ejemplo `"targetReading.kana"`,
+          `"targetReading.romaji"` o `"targetReading.acceptedEquivalents"`,
+          y `code: "INVALID_TARGET_READING"`;
+        - `meaningEs` inválido o con `text` inválido:
+          `field: "meaningEs"` o `"meaningEs.text"`,
+          y `code: "INVALID_MEANING"`.
+
+      Regla: `index` debe corresponder siempre al índice cero-based del registro inválido.
+      Esquema de `ValidationResult`:
+        - `valid: boolean`
+        - `errors: ValidationError[]`
+
+      Esquema de `ValidationError`:
+        - `index: number`
+        - `field: string`
+        - `code: string`
+        - `message: string`
+
+      Códigos de error obligatorios:
+        - `INVALID_ROOT`
+        - `MISSING_FIELD`
+        - `INVALID_TYPE`
+        - `EMPTY_VALUE`
+        - `DUPLICATE_ID`
+        - `DUPLICATE_CHARACTER`
+        - `INVALID_PRIORITY`
+        - `INVALID_LEARNING_ORDER`
+        - `INVALID_TARGET_READING`
+        - `INVALID_MEANING`
+
+      Reglas:
+        - validar todos los registros, no detenerse en el primer error;
+        - `validateKanjiRecords` nunca debe lanzar excepciones por datos inválidos;
+        - `importKanjiRecords` debe lanzar `KanjiDataImportError` cuando `valid` sea `false`;
+        - `KanjiDataImportError.errors` debe contener exactamente los `ValidationError` detectados;
+        - los mensajes deben indicar índice, campo, código y causa;
+        - no introducir dependencias externas;
+        - no ordenar ni modificar los registros válidos durante la importación.
+
+      Validación:
+        - probar entrada válida;
+        - probar raíz que no sea un arreglo;
+        - probar campos ausentes, tipos incorrectos, valores vacíos, duplicados y rangos inválidos;
+        - comprobar que se acumulen todos los errores;
+        - comprobar que una entrada válida produzca instancias aceptadas por `Kanji`, `TargetReading` y `MeaningEs`.
 
 - [ ] Implementar el orden inicial de aprendizaje
       Objetivo: proporcionar al motor de aprendizaje los kanji nuevos siguiendo el orden de prioridad definido por los datos.
