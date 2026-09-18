@@ -1431,9 +1431,33 @@
         - comprobar renderizado de los cuatro contadores;
         - comprobar carga y error de la pantalla.
 
-- [ ] Crear contador de kanji dominados
-      Objetivo: mostrar cuántos kanji han alcanzado el estado de dominio definido por el motor.
-      Validación: modificar estados mediante pruebas y comprobar que el contador se actualice.
+- [x] Integrar la actualización del contador de kanji dominados
+      Objetivo: garantizar que `masteredCount` mostrado por `ProgressScreen` se recalcule después de cambios de progreso.
+
+      Archivos obligatorios:
+        - `src/ui/flows/ProgressFlow.tsx`
+        - `src/ui/flows/ProgressFlow.test.tsx`
+        - actualizar `src/ui/screens/ProgressScreen.tsx`
+
+      Flujo:
+        1. `ProgressFlow` recibe `ProgressRepository` y `AnswerHistoryRepository`.
+        2. Al montarse, llama a `getProgressSummary()`.
+        3. Pasa `summary.masteredCount` a `ProgressScreen`.
+        4. Después de volver de una sesión de estudio, vuelve a ejecutar `getProgressSummary()`.
+        5. `ProgressScreen` muestra el valor actualizado sin calcularlo por sí misma.
+
+      Reglas:
+        - no crear otro campo de dominio para el contador;
+        - no duplicar el cálculo de `masteredCount`;
+        - usar únicamente el valor devuelto por `getProgressSummary()`;
+        - mostrar estado de carga y error accesible.
+
+      Validación:
+        - comprobar carga inicial;
+        - comprobar actualización después de cambiar un progreso a `"review"`;
+        - comprobar que `ProgressScreen` renderice el valor recibido;
+        - comprobar que la pantalla no calcule el contador localmente;
+        - comprobar manejo de carga y error.
 
 - [ ] Crear indicador de repasos pendientes
       Objetivo: mostrar cuántos kanji requieren repaso actualmente.
