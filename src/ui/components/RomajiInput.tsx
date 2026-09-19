@@ -33,6 +33,7 @@ export function RomajiInput({
         value={value}
         inputMode={'latin' as never}
         autoComplete="off"
+        aria-describedby="romaji-input-help"
         spellCheck={false}
         disabled={disabled}
         autoFocus={autoFocus}
@@ -45,6 +46,7 @@ export function RomajiInput({
         onChange={(event) => onChange(event.target.value)}
         onKeyDown={handleKeyDown}
       />
+      <span id="romaji-input-help" role="status">Pulsa Intro o selecciona Responder para enviar tu respuesta.</span>
     </>
   )
 }

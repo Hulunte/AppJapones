@@ -1,5 +1,6 @@
 import type { StudyResult } from '../../learning/StudySession'
 import { AnswerFeedback } from '../components/AnswerFeedback'
+import '../accessibility/accessibility.css'
 
 export type CorrectAnswerResultProps = {
   result: StudyResult
@@ -30,7 +31,7 @@ export function CorrectAnswerResult({ result, onContinue, disabled = false }: Co
   return (
     <main>
       <AnswerFeedback status="correct" />
-      <p>{result.character}</p>
+      <h1>{result.character}</h1>
       <p>{result.targetReading.romaji}</p>
       <p>{result.meaningEs}</p>
       <button type="button" onClick={onContinue} disabled={disabled} autoFocus>Continuar</button>

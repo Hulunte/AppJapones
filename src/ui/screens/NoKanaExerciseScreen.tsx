@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import type { StudyPrompt, StudyResult, SubmitAnswerCommand } from '../../learning/StudySession'
 import { AnswerFeedback } from '../components/AnswerFeedback'
 import { RomajiInput } from '../components/RomajiInput'
+import '../accessibility/accessibility.css'
 
 export type NoKanaExerciseScreenProps = {
   prompt: StudyPrompt
@@ -43,7 +44,7 @@ export function NoKanaExerciseScreen({
   const isSubmitting = useRef(false)
 
   if (prompt.state !== 'no-kana') {
-    return <main role="alert">Este ejercicio no está disponible para el estado de aprendizaje actual.</main>
+    return <main><p role="alert">Este ejercicio no está disponible para el estado de aprendizaje actual.</p></main>
   }
 
   const handleSubmit = () => {
@@ -71,7 +72,7 @@ export function NoKanaExerciseScreen({
   return (
     <main>
       <AnswerFeedback status="question" />
-      <p>{prompt.character}</p>
+      <h1>{prompt.character}</h1>
       <RomajiInput
         value={value}
         onChange={setValue}

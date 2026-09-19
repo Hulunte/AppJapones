@@ -34,7 +34,7 @@ describe('IncorrectAnswerResult', () => {
     expect(markup).toContain('nichi')
     expect(markup).toContain('hi')
     expect(markup).toContain('día')
-    expect(markup).toContain(new Date(incorrectResult.nextReviewAt!).toLocaleString('es-ES'))
+    expect(markup).toContain(`Próximo repaso: ${new Date(incorrectResult.nextReviewAt!).toLocaleString('es-ES')}`)
     expect(markup).toContain('>Continuar</button>')
   })
 

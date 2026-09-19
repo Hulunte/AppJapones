@@ -55,7 +55,7 @@ describe('NoKanaExerciseScreen', () => {
     )
 
     expect(markup).toBe(
-      '<main role="alert">Este ejercicio no está disponible para el estado de aprendizaje actual.</main>',
+      '<main><p role="alert">Este ejercicio no está disponible para el estado de aprendizaje actual.</p></main>',
     )
   })
 

@@ -1,4 +1,5 @@
 import type { Kanji } from '../../domain/kanji/Kanji'
+import '../accessibility/accessibility.css'
 
 export type FirstExposureScreenProps = {
   kanji: Kanji
@@ -9,7 +10,7 @@ export type FirstExposureScreenProps = {
 export function FirstExposureScreen({ kanji, onContinue }: FirstExposureScreenProps) {
   return (
     <main>
-      <p>{kanji.character}</p>
+      <h1>{kanji.character}</h1>
       <p>{kanji.targetReading.kana}</p>
       <p>{kanji.targetReading.romaji}</p>
       <p>{kanji.meaningEs.text}</p>

@@ -6,8 +6,9 @@ export type StudyCompleteScreenProps = {
 export function StudyCompleteScreen({ onBackToSummary }: StudyCompleteScreenProps) {
   return (
     <main>
-      <p>No hay más ejercicios pendientes.</p>
+      <p role="status">No hay más ejercicios pendientes.</p>
       <button type="button" onClick={onBackToSummary}>Volver al resumen</button>
     </main>
   )
 }
+import '../accessibility/accessibility.css'

@@ -1,5 +1,6 @@
 import type { StudyResult } from '../../learning/StudySession'
 import { AnswerFeedback } from '../components/AnswerFeedback'
+import '../accessibility/accessibility.css'
 
 export type IncorrectAnswerResultProps = {
   result: StudyResult
@@ -35,11 +36,11 @@ export function IncorrectAnswerResult({ result, onContinue, disabled = false }: 
   return (
     <main>
       <AnswerFeedback status="incorrect" />
-      <p>{result.character}</p>
+      <h1>{result.character}</h1>
       <p>{result.submittedAnswer}</p>
       <p>{result.correctReading}</p>
       <p>{result.meaningEs}</p>
-      <p>{new Date(result.nextReviewAt).toLocaleString('es-ES')}</p>
+      <p role="status">Próximo repaso: {new Date(result.nextReviewAt).toLocaleString('es-ES')}</p>
       <button type="button" onClick={onContinue} disabled={disabled} autoFocus>Continuar</button>
     </main>
   )

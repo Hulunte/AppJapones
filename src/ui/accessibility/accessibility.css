@@ -1,0 +1,6 @@
+/* El indicador conserva contraste alto y no depende del color del control. */
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid #1d4ed8;
+  outline-offset: 2px;
+}

@@ -4,5 +4,5 @@ export type PendingReviewsIndicatorProps = {
 
 /** Presenta el contador recibido; su valor lo carga el flujo de progreso. */
 export function PendingReviewsIndicator({ count }: PendingReviewsIndicatorProps) {
-  return <p>Repasos pendientes: {count}</p>
+  return <p role="status">Repasos pendientes: {count}</p>
 }

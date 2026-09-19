@@ -1660,9 +1660,48 @@
         - comprobar área táctil mínima mediante estilos computados o configuración CSS;
         - probar los flujos en viewport móvil de 375 × 667 píxeles.
 
-- [ ] Implementar accesibilidad básica
-      Objetivo: añadir etiquetas accesibles, foco visible, navegación por teclado y contraste suficiente.
-      Validación: ejecutar una herramienta automatizada de accesibilidad sobre las pantallas principales y corregir todos los errores críticos.
+  - [x] Implementar accesibilidad básica
+      Objetivo: aplicar accesibilidad verificable a las pantallas principales de estudio y progreso.
+
+      Componentes afectados:
+        - `src/ui/screens/FirstExposureScreen.tsx`
+        - `src/ui/screens/KanaExerciseScreen.tsx`
+        - `src/ui/screens/NoKanaExerciseScreen.tsx`
+        - `src/ui/screens/CorrectAnswerResult.tsx`
+        - `src/ui/screens/IncorrectAnswerResult.tsx`
+        - `src/ui/screens/StudyCompleteScreen.tsx`
+        - `src/ui/screens/ProgressScreen.tsx`
+        - `src/ui/components/RomajiInput.tsx`
+
+      Reglas obligatorias:
+        - todo control interactivo debe tener nombre accesible;
+        - todos los campos deben tener `<label>` asociado;
+        - los mensajes de error deben usar `role="alert"`;
+        - los estados informativos deben usar `role="status"`;
+        - el foco debe ser visible;
+        - el orden de tabulación debe coincidir con el flujo visual;
+        - no depender únicamente del color;
+        - los iconos decorativos deben tener `aria-hidden="true"`;
+        - los botones deben ser utilizables con teclado;
+        - el contraste de texto debe cumplir WCAG AA;
+        - no eliminar el indicador visual de foco.
+
+      Herramienta obligatoria:
+        - `axe-core` como dependencia de desarrollo;
+        - ejecutar la validación desde pruebas Vitest con entorno `jsdom`;
+        - crear `src/ui/accessibility/accessibility.test.tsx`.
+
+      Validación automatizada:
+        - ejecutar `npm test -- src/ui/accessibility/accessibility.test.tsx`;
+        - analizar cada pantalla afectada con `axe-core`;
+        - fallar si existen violaciones de nivel crítico o serio;
+        - comprobar roles, nombres accesibles, etiquetas, foco y contraste cuando el entorno lo permita.
+
+      Validación manual complementaria:
+        - comprobar navegación completa usando únicamente teclado;
+        - comprobar foco visible;
+        - comprobar viewport de 375 × 667 píxeles;
+        - documentar en el resultado cualquier criterio que `axe-core` no pueda verificar automáticamente.
 
 ## Fase 11: calidad y pruebas
 

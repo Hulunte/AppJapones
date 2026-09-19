@@ -1,0 +1,104 @@
+// @vitest-environment jsdom
+import { act } from 'react'
+import { createRoot, type Root } from 'react-dom/client'
+import axe from 'axe-core'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { Kanji } from '../../domain/kanji/Kanji'
+import type { StudyPrompt, StudyResult } from '../../learning/StudySession'
+import { RomajiInput } from '../components/RomajiInput'
+import { CorrectAnswerResult } from '../screens/CorrectAnswerResult'
+import { FirstExposureScreen } from '../screens/FirstExposureScreen'
+import { IncorrectAnswerResult } from '../screens/IncorrectAnswerResult'
+import { KanaExerciseScreen } from '../screens/KanaExerciseScreen'
+import { NoKanaExerciseScreen } from '../screens/NoKanaExerciseScreen'
+import { ProgressScreen } from '../screens/ProgressScreen'
+import { StudyCompleteScreen } from '../screens/StudyCompleteScreen'
+
+(globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
+
+const kanji = new Kanji({
+  id: 'nichi', character: '日', targetReading: { kana: 'ひ', romaji: 'hi', acceptedEquivalents: [] },
+  meaningEs: { text: 'día' }, learningOrder: 1, priority: 1,
+})
+const kanaPrompt: StudyPrompt = {
+  kanjiId: 'nichi', character: '日', targetReading: { kana: 'ひ' }, state: 'kana',
+  showKana: true, showRomaji: false, showMeaning: false,
+}
+const noKanaPrompt: StudyPrompt = { ...kanaPrompt, state: 'no-kana', showKana: false }
+const correctResult: StudyResult = {
+  kanjiId: 'nichi', isCorrect: true, nextState: 'review', character: '日',
+  targetReading: { romaji: 'hi' }, meaningEs: 'día',
+}
+const incorrectResult: StudyResult = {
+  kanjiId: 'nichi', isCorrect: false, nextState: 'kana', character: '日', submittedAnswer: 'ni',
+  correctReading: 'hi', meaningEs: 'día', nextReviewAt: 1_700_000_000_000,
+}
+
+let root: Root | undefined
+let container: HTMLDivElement | undefined
+
+afterEach(async () => {
+  await act(async () => root?.unmount())
+  container?.remove()
+  root = undefined
+  container = undefined
+})
+
+async function renderAndCheck(element: React.ReactNode) {
+  document.documentElement.lang = 'es'
+  document.title = 'App Japonés'
+  container = document.createElement('div')
+  document.body.append(container)
+  root = createRoot(container)
+  await act(async () => root?.render(element))
+
+  const results = await axe.run(container, {
+    rules: {
+      // jsdom no implementa el canvas que usa axe para medir contraste.
+      'color-contrast': { enabled: false },
+    },
+  })
+  const blockingViolations = results.violations.filter(({ impact }) => impact === 'critical' || impact === 'serious')
+  expect(blockingViolations).toEqual([])
+  return container
+}
+
+describe('accesibilidad de las pantallas de estudio y progreso', () => {
+  it.each([
+    ['primera exposición', <FirstExposureScreen kanji={kanji} onContinue={vi.fn()} />],
+    ['ejercicio con kana', <KanaExerciseScreen prompt={kanaPrompt} onSubmit={vi.fn()} />],
+    ['ejercicio sin kana', <NoKanaExerciseScreen prompt={noKanaPrompt} onSubmit={vi.fn()} onResult={vi.fn()} />],
+    ['resultado correcto', <CorrectAnswerResult result={correctResult} onContinue={vi.fn()} />],
+    ['resultado incorrecto', <IncorrectAnswerResult result={incorrectResult} onContinue={vi.fn()} />],
+    ['sesión completa', <StudyCompleteScreen onBackToSummary={vi.fn()} />],
+    ['progreso', <ProgressScreen summary={{ masteredCount: 1, learningCount: 2, pendingReviewsCount: 3, totalErrors: 4 }} />],
+    ['entrada romaji', <RomajiInput value="" onChange={vi.fn()} onSubmit={vi.fn()} />],
+  ])('no presenta violaciones graves o críticas: %s', async (_name, element) => {
+    await renderAndCheck(element)
+  })
+
+  it('asocia la etiqueta, conserva el orden visual de tabulación y permite activar el botón con teclado', async () => {
+    const onSubmit = vi.fn()
+    const screen = await renderAndCheck(<KanaExerciseScreen prompt={kanaPrompt} onSubmit={onSubmit} />)
+    const input = screen.querySelector('input')
+    const button = screen.querySelector('button')
+
+    expect(input?.labels?.[0]?.textContent).toBe('Escribe la lectura en romaji')
+    expect(input?.tabIndex).toBe(0)
+    expect(button?.tabIndex).toBe(0)
+    input?.focus()
+    expect(document.activeElement).toBe(input)
+    button?.focus()
+    expect(document.activeElement).toBe(button)
+    await act(async () => {
+      button?.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    })
+    expect(onSubmit).toHaveBeenCalledOnce()
+  })
+
+  it('expone los anuncios informativos y de error con sus roles accesibles', async () => {
+    const screen = await renderAndCheck(<IncorrectAnswerResult result={incorrectResult} onContinue={vi.fn()} />)
+    expect(screen.querySelector('[role="alert"]')?.textContent).toContain('Respuesta incorrecta')
+    expect(screen.querySelector('[role="status"]')).not.toBeNull()
+  })
+})
