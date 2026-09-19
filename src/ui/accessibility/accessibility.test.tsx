@@ -12,6 +12,7 @@ import { FirstExposureScreen } from '../screens/FirstExposureScreen'
 import { IncorrectAnswerResult } from '../screens/IncorrectAnswerResult'
 import { KanaExerciseScreen } from '../screens/KanaExerciseScreen'
 import { NoKanaExerciseScreen } from '../screens/NoKanaExerciseScreen'
+import { OnboardingScreen } from '../screens/OnboardingScreen'
 import { ProgressScreen } from '../screens/ProgressScreen'
 import { StudyCompleteScreen } from '../screens/StudyCompleteScreen'
 
@@ -72,6 +73,7 @@ describe('accesibilidad de las pantallas de estudio y progreso', () => {
     ['resultado correcto', <CorrectAnswerResult result={correctResult} onContinue={vi.fn()} />],
     ['resultado incorrecto', <IncorrectAnswerResult result={incorrectResult} onContinue={vi.fn()} />],
     ['sesión completa', <StudyCompleteScreen onBackToSummary={vi.fn()} />],
+    ['onboarding', <OnboardingScreen onStart={vi.fn()} />],
     ['progreso', <ProgressScreen summary={{ masteredCount: 1, learningCount: 2, pendingReviewsCount: 3, totalErrors: 4 }} />],
     ['entrada romaji', <RomajiInput value="" onChange={vi.fn()} onSubmit={vi.fn()} />],
   ])('no presenta violaciones graves o críticas: %s', async (_name, element) => {

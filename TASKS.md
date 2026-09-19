@@ -2192,7 +2192,7 @@ Reglas generales de la fase:
         - añadir pruebas de presencia del contenido principal y acción primaria;
         - comprobar foco visible y orden lógico de tabulación.
 
-- [ ] Rediseñar progreso y onboarding
+- [x] Rediseñar progreso y onboarding
       Componentes afectados: - `src/ui/screens/ProgressScreen.tsx` - `src/ui/screens/OnboardingScreen.tsx` - `src/ui/components/PendingReviewsIndicator.tsx`
 
       Reglas:

@@ -1,0 +1,229 @@
+@import '../styles/tokens.css';
+
+.progress-screen,
+.onboarding-screen {
+  box-sizing: border-box;
+  min-height: 100vh;
+  width: min(100%, 960px);
+  margin-inline: auto;
+  padding: var(--space-6);
+  color: var(--color-text);
+  font-family: var(--font-family-sans);
+}
+
+.progress-screen {
+  display: grid;
+  align-content: start;
+  gap: var(--space-6);
+}
+
+.progress-screen__intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-6);
+  padding: var(--space-6);
+  background: var(--color-accent-soft);
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius-lg);
+}
+
+.progress-screen__intro h1,
+.progress-screen__intro p,
+.onboarding-screen__copy h1,
+.onboarding-screen__copy p,
+.onboarding-screen__method h2,
+.onboarding-screen__steps p,
+.onboarding-screen__error {
+  margin: 0;
+}
+
+.progress-screen__intro h1,
+.onboarding-screen__copy h1 {
+  font-size: var(--font-size-xl);
+  line-height: var(--line-height-tight);
+}
+
+.progress-screen__intro p,
+.onboarding-screen__copy > p:last-child {
+  margin-top: var(--space-2);
+  line-height: var(--line-height-normal);
+}
+
+.progress-screen__mascot {
+  display: grid;
+  place-items: center;
+}
+
+.progress-screen__empty {
+  margin: 0;
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: 2px dashed var(--color-border);
+  border-radius: var(--radius-md);
+  line-height: var(--line-height-normal);
+  text-align: center;
+}
+
+.progress-screen__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.progress-screen__grid > [role='status'],
+.progress-screen__grid .progress-card {
+  min-width: 0;
+  height: 100%;
+}
+
+.onboarding-screen {
+  display: grid;
+  align-content: center;
+  gap: var(--space-6);
+}
+
+.onboarding-screen__hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(180px, 280px);
+  align-items: center;
+  gap: var(--space-6);
+  padding: var(--space-8);
+  background: var(--color-accent-soft);
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+
+.onboarding-screen__copy {
+  min-width: 0;
+}
+
+.onboarding-screen__eyebrow {
+  margin-bottom: var(--space-2) !important;
+  color: var(--color-accent);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.onboarding-screen__mascot {
+  display: grid;
+  place-items: center;
+}
+
+.onboarding-screen__method {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.onboarding-screen__method h2 {
+  font-size: var(--font-size-lg);
+}
+
+.onboarding-screen__steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.onboarding-screen__steps p {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  line-height: var(--line-height-normal);
+}
+
+.onboarding-screen__steps span {
+  width: 2rem;
+  height: 2rem;
+  display: grid;
+  place-items: center;
+  color: var(--color-primary-text);
+  background: var(--color-primary);
+  border-radius: var(--radius-pill);
+  font-weight: var(--font-weight-bold);
+}
+
+.onboarding-screen__action {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+}
+
+.onboarding-screen__action .primary-button {
+  min-width: min(100%, 280px);
+  min-height: var(--control-height-lg);
+}
+
+.onboarding-screen__error {
+  padding: var(--space-3);
+  color: var(--color-error);
+  background: var(--color-pink-50);
+  border: 1px solid var(--color-error);
+  border-radius: var(--radius-sm);
+  font-weight: var(--font-weight-medium);
+}
+
+@media (max-width: 600px) {
+  .progress-screen,
+  .onboarding-screen {
+    width: 100%;
+    min-height: 100svh;
+    padding: var(--space-4);
+  }
+
+  .progress-screen,
+  .onboarding-screen {
+    gap: var(--space-4);
+  }
+
+  .progress-screen__intro {
+    grid-template-columns: minmax(0, 1fr) 80px;
+    gap: var(--space-3);
+    padding: var(--space-4);
+  }
+
+  .progress-screen__mascot .axolotl-mascot {
+    width: 80px;
+    height: 80px;
+  }
+
+  .progress-screen__grid,
+  .onboarding-screen__steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .onboarding-screen {
+    align-content: start;
+  }
+
+  .onboarding-screen__hero {
+    grid-template-columns: minmax(0, 1fr) 112px;
+    gap: var(--space-3);
+    padding: var(--space-4);
+  }
+
+  .onboarding-screen__mascot .axolotl-mascot {
+    width: 112px;
+    height: 112px;
+  }
+
+  .onboarding-screen__steps p {
+    padding: var(--space-3);
+  }
+
+  .onboarding-screen__action {
+    justify-items: stretch;
+  }
+
+  .onboarding-screen__action .primary-button {
+    width: 100%;
+  }
+}
