@@ -2136,7 +2136,7 @@ Reglas generales de la fase:
         - comprobar que el contraste de texto normal sea al menos 4.5:1;
         - ejecutar `npm test` y `npm run build`.
 
-- [ ] Crear la ilustración de mascota ajolote
+- [x] Crear la ilustración de mascota ajolote
       Archivos obligatorios: - `src/ui/components/AxolotlMascot.tsx` - `src/ui/components/AxolotlMascot.test.tsx` - `src/ui/components/AxolotlMascot.css`
 
       Contrato:

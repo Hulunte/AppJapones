@@ -1,0 +1,127 @@
+.axolotl-mascot {
+  display: block;
+  flex: 0 0 auto;
+  width: var(--axolotl-size);
+  height: var(--axolotl-size);
+  overflow: visible;
+}
+
+.axolotl-mascot--sm {
+  --axolotl-size: 64px;
+}
+
+.axolotl-mascot--md {
+  --axolotl-size: 112px;
+}
+
+.axolotl-mascot--lg {
+  --axolotl-size: 176px;
+}
+
+.axolotl-mascot__head,
+.axolotl-mascot__body,
+.axolotl-mascot__tail {
+  fill: var(--color-coral-100, #f9d8df);
+  stroke: var(--color-primary, #b83f5f);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 4;
+}
+
+.axolotl-mascot__belly {
+  fill: var(--color-pink-50, #fff0f3);
+}
+
+.axolotl-mascot__gills,
+.axolotl-mascot__arm {
+  fill: none;
+  stroke: var(--color-primary, #b83f5f);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 6;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.axolotl-mascot__cheek {
+  fill: #ef8fa5;
+  opacity: 0.72;
+}
+
+.axolotl-mascot__eye,
+.axolotl-mascot__mouth {
+  fill: none;
+  stroke: var(--color-charcoal-900, #29252a);
+  stroke-linecap: round;
+  stroke-width: 4;
+}
+
+.axolotl-mascot__pupil {
+  fill: var(--color-charcoal-900, #29252a);
+}
+
+.axolotl-mascot__confetti {
+  fill: var(--color-accent, #167078);
+  stroke: var(--color-accent, #167078);
+  stroke-linecap: round;
+  stroke-width: 4;
+  opacity: 0;
+}
+
+.axolotl-mascot--encouraging .axolotl-mascot__arm--right {
+  transform: rotate(-34deg) translate(5px, -7px);
+}
+
+.axolotl-mascot--encouraging .axolotl-mascot__mouth {
+  transform: translateY(-1px) scaleX(0.78);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.axolotl-mascot--celebrating .axolotl-mascot__confetti {
+  opacity: 1;
+}
+
+.axolotl-mascot--celebrating .axolotl-mascot__arm--left {
+  transform: rotate(42deg) translate(-8px, -10px);
+}
+
+.axolotl-mascot--celebrating .axolotl-mascot__arm--right {
+  transform: rotate(-42deg) translate(8px, -10px);
+}
+
+.axolotl-mascot--celebrating .axolotl-mascot__gills--left {
+  transform: rotate(-7deg);
+}
+
+.axolotl-mascot--celebrating .axolotl-mascot__gills--right {
+  transform: rotate(7deg);
+}
+
+.axolotl-mascot--calm .axolotl-mascot__pupil {
+  opacity: 0;
+}
+
+.axolotl-mascot--calm .axolotl-mascot__eye {
+  transform: translateY(5px) scaleY(-0.55);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.axolotl-mascot--calm .axolotl-mascot__mouth {
+  transform: translateY(2px) scaleX(0.65);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .axolotl-mascot--celebrating .axolotl-mascot__confetti {
+    animation: axolotl-confetti 1.8s ease-in-out infinite;
+  }
+
+  @keyframes axolotl-confetti {
+    50% {
+      transform: translateY(4px);
+    }
+  }
+}
