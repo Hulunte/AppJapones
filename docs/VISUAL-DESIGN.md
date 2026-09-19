@@ -107,4 +107,48 @@ Con `prefers-reduced-motion: reduce`, las animaciones y transiciones se reducen 
 | 375 × 667 px | Chrome o Edge | Ausencia de desplazamiento horizontal; navegación inferior accesible; botones principales de al menos 44 × 44 px; contenido y textos contenidos. |
 | 1280 × 800 px | Chrome o Edge | Contenido centrado con máximo de 960 px; navegación y acciones accesibles; distribución de escritorio estable. |
 
-La revisión permanece pendiente porque Chrome y Edge no estuvieron disponibles en la sesión de validación del 19 de septiembre de 2026. No se registra un resultado manual sin haberlo observado en uno de los navegadores requeridos.
+## Revisión visual y de accesibilidad de la Fase 13
+
+### Sesión del 19 de septiembre de 2026
+
+| Dato | Valor |
+| --- | --- |
+| Fecha | 19 de septiembre de 2026 |
+| Commit revisado | `2f5845a` |
+| Node / npm | Node `v24.16.0` / npm `11.13.0` |
+| Navegador | No disponible en la sesión; la conexión no expuso navegador integrado, Chrome ni Edge |
+| Viewport móvil | 375 × 667 px — `BLOCKED`, no observado manualmente |
+| Viewport escritorio | 1280 × 800 px — `BLOCKED`, no observado manualmente |
+| Resultado global | `NO COMPLETADA` |
+
+No se incluyen capturas porque ningún navegador estuvo disponible. Para no atribuir resultados no observados, la checklist manual de cada pantalla queda explícitamente bloqueada:
+
+| Pantalla | 375 × 667 | 1280 × 800 | Foco visible | Contraste | Nombres accesibles | Teclado | Resultado |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Onboarding | No revisado | No revisado | No revisado | No revisado | No revisado | No revisado | `BLOCKED` |
+| Primera exposición | No revisado | No revisado | No revisado | No revisado | No revisado | No revisado | `BLOCKED` |
+| Ejercicio con kana | No revisado | No revisado | No revisado | No revisado | No revisado | No revisado | `BLOCKED` |
+| Ejercicio sin kana | No revisado | No revisado | No revisado | No revisado | No revisado | No revisado | `BLOCKED` |
+| Resultado correcto | No revisado | No revisado | No revisado | No revisado | No revisado | No revisado | `BLOCKED` |
+| Resultado incorrecto | No revisado | No revisado | No revisado | No revisado | No revisado | No revisado | `BLOCKED` |
+| Sesión completa | No revisado | No revisado | No revisado | No revisado | No revisado | No revisado | `BLOCKED` |
+| Progreso | No revisado | No revisado | No revisado | No revisado | No revisado | No revisado | `BLOCKED` |
+
+### Validaciones automatizadas
+
+| Validación | Resultado observado | Estado |
+| --- | --- | --- |
+| `npm test` | 48 archivos y 355 pruebas aprobadas | `PASS` |
+| `npx vitest run src/ui/accessibility/accessibility.test.tsx` | 12 pruebas de `axe-core` y accesibilidad aprobadas | `PASS` |
+| `npm run build` | Falló con `TS2307` en cuatro pruebas que importan `node:fs` | `FAIL` |
+| `git diff --check` | Sin errores de espacios; Git solo notificó la conversión futura de LF a CRLF | `PASS` |
+
+La suite de `axe-core` cubre onboarding, primera exposición, ejercicios con y sin kana, resultados correcto e incorrecto, sesión completa, progreso y entrada romaji. No encontró violaciones de impacto grave o crítico. La regla `color-contrast` está desactivada en esa suite porque jsdom no implementa el canvas necesario; por ello el contraste requiere la comprobación manual pendiente. La suite también comprueba nombres/etiquetas, orden de tabulación, activación por teclado, regiones de estado y alerta, y la existencia de estilos `:focus-visible`, pero estas comprobaciones automatizadas no sustituyen la inspección visual manual solicitada.
+
+### Defectos y bloqueos pendientes
+
+1. `npm run build` no compila: TypeScript informa `TS2307: Cannot find module 'node:fs' or its corresponding type declarations` en `src/ui/accessibility/accessibility.test.tsx`, `src/ui/components/PrimaryButton.test.tsx`, `src/ui/screens/OnboardingScreen.test.tsx` y `src/ui/screens/ProgressScreen.test.tsx`.
+2. La revisión manual obligatoria en 375 × 667 y 1280 × 800 no pudo ejecutarse porque no hubo Chrome, Edge ni navegador integrado disponible en la sesión.
+3. En consecuencia, siguen sin validación manual el foco visible, el contraste, los nombres accesibles y la navegación completa por teclado. No se detectó un defecto visual concreto porque las pantallas no pudieron observarse.
+
+La tarea permanece sin marcar: existe un fallo de build y no se completaron las comprobaciones manuales obligatorias, por lo que no puede afirmarse que la Fase 13 esté libre de regresiones funcionales o accesibles.
