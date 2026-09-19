@@ -2161,7 +2161,7 @@ Reglas generales de la fase:
         - comprobar `aria-hidden` o nombre accesible;
         - comprobar que no se soliciten recursos de red externos.
 
-- [ ] Crear componentes visuales reutilizables
+- [x] Crear componentes visuales reutilizables
       Archivos obligatorios: - `src/ui/components/AppShell.tsx` - `src/ui/components/PrimaryButton.tsx` - `src/ui/components/ProgressCard.tsx` - pruebas correspondientes.
 
       Reglas:
