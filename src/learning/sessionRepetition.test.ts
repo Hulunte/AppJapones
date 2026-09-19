@@ -139,4 +139,40 @@ describe('filterUnnecessaryRepetitions', () => {
     expect(result).toEqual([])
     expect(result).not.toBe(candidates)
   })
+
+  it.each([
+    [[null], '$'],
+    [[{ kanjiId: 'válido', selectedAt: 0, sequence: 1 }], 'selectedAt'],
+    [[{ kanjiId: 'válido', selectedAt: now, sequence: 0 }], 'sequence'],
+    [[
+      { kanjiId: 'uno', selectedAt: now - 1, sequence: 1 },
+      { kanjiId: 'dos', selectedAt: now, sequence: 1 },
+    ], 'sequence'],
+  ])('rechaza cada forma restante de selección inválida', (selections, field) => {
+    try {
+      filterUnnecessaryRepetitions([], selections as SessionSelection[], [], now)
+    } catch (error) {
+      expect(error).toMatchObject({ field: field ?? 'sequence' })
+      return
+    }
+    throw new Error('Se esperaba un SessionRepetitionError')
+  })
+
+  it.each([
+    [[{ kanjiId: 'válido', isCorrect: 'sí', answeredAt: now, sequence: 1 }], 'isCorrect'],
+    [[{ kanjiId: 'válido', isCorrect: true, answeredAt: 0, sequence: 1 }], 'answeredAt'],
+    [[{ kanjiId: 'válido', isCorrect: true, answeredAt: now, sequence: 2 }], 'sequence'],
+    [[
+      { kanjiId: 'uno', isCorrect: true, answeredAt: now - 1, sequence: 1 },
+      { kanjiId: 'dos', isCorrect: false, answeredAt: now, sequence: 1 },
+    ], 'sequence'],
+  ])('rechaza cada forma restante de respuesta inválida', (answers, field) => {
+    try {
+      filterUnnecessaryRepetitions([], [], answers as SessionAnswer[], now)
+    } catch (error) {
+      expect(error).toMatchObject({ field })
+      return
+    }
+    throw new Error('Se esperaba un SessionRepetitionError')
+  })
 })

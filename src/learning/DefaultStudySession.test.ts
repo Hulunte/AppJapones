@@ -88,6 +88,20 @@ describe('DefaultStudySession', () => {
     await expect(result).resolves.toMatchObject({ isCorrect: false, nextState: 'kana' })
   })
 
+  it('propaga un fallo de persistencia sin registrar la respuesta en la sesión', async () => {
+    const kanji = createKanji()
+    const persistenceError = new Error('falló la transacción')
+    const saveAnswerAndProgress = vi.fn(async () => { throw persistenceError })
+    const { session, answerIdGenerator } = createSession(
+      [kanji], [dueProgress(kanji.id, 'kana')], saveAnswerAndProgress,
+    )
+    await session.start(NOW)
+
+    await expect(session.submit({ kanjiId: kanji.id, answer: 'hi' }, NOW)).rejects.toBe(persistenceError)
+    expect(answerIdGenerator.next).toHaveBeenCalledOnce()
+    await expect(session.submit({ kanjiId: kanji.id, answer: 'hi' }, NOW)).rejects.toBe(persistenceError)
+  })
+
   it('recupera el progreso persistido al crear una sesión después de reiniciar la aplicación', async () => {
     const kanji = createKanji()
     const persistedProgress = new Map<string, KanjiProgress>([
@@ -142,6 +156,21 @@ describe('DefaultStudySession', () => {
     expect(studyRepository.saveAnswerAndProgress).not.toHaveBeenCalled()
     expect(answerIdGenerator.next).not.toHaveBeenCalled()
     expect(catalog.getById).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    [null, 'command debe ser un objeto'],
+    [{ kanjiId: '  ', answer: 'hi' }, 'command.kanjiId debe ser un string no vacío'],
+    [{ kanjiId: 'nich-hi', answer: null }, 'command.answer debe ser un string'],
+  ])('rechaza comandos inválidos antes de consultar o persistir', async (command, message) => {
+    const kanji = createKanji()
+    const { session, catalog, studyRepository, answerIdGenerator } = createSession([kanji])
+    await session.start(NOW)
+
+    await expect(session.submit(command as never, NOW)).rejects.toThrow(message)
+    expect(catalog.getById).not.toHaveBeenCalled()
+    expect(studyRepository.saveAnswerAndProgress).not.toHaveBeenCalled()
+    expect(answerIdGenerator.next).not.toHaveBeenCalled()
   })
 
   it('valida el kanji recibido con el catálogo antes de persistir', async () => {

@@ -1707,7 +1707,7 @@
         - añadir únicamente pruebas que cubran casos ausentes;
         - todas las pruebas deben pasar.
 
-- [ ] Crear pruebas unitarias del motor de aprendizaje
+- [x] Crear pruebas unitarias del motor de aprendizaje
       Objetivo: cubrir estados, aciertos, errores, intervalos y selección del siguiente kanji.
       Validación: incluir como mínimo casos de kanji nuevo, acierto consecutivo, error y repaso pendiente.
 

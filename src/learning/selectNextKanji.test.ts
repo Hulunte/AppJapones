@@ -135,4 +135,14 @@ describe('selectNextKanji', () => {
     expect(kanji).toEqual(originalKanji)
     expect(progress).toEqual(originalProgress)
   })
+
+  it('rechaza colecciones, timestamp, kanji y progreso inválidos', () => {
+    const validKanji = createKanji('válido', 50, 1)
+
+    expect(() => selectNextKanji({} as never, [], now)).toThrow('kanji debe ser un arreglo')
+    expect(() => selectNextKanji([], {} as never, now)).toThrow('progress debe ser un arreglo')
+    expect(() => selectNextKanji([], [], 0)).toThrow('now debe ser un timestamp')
+    expect(() => selectNextKanji([{} as Kanji], [], now)).toThrow('kanji[0] debe ser una instancia')
+    expect(() => selectNextKanji([validKanji], [{ kanjiId: '', state: 'new' } as KanjiProgress], now)).toThrow()
+  })
 })

@@ -43,4 +43,22 @@ describe('scheduleReview', () => {
     expect(incorrectInterval).toBe(day)
     expect(incorrectInterval).toBeLessThan(correctInterval)
   })
+
+  it('duplica intervalos en días y los limita exactamente a treinta días', () => {
+    expect(scheduleReview(15, 'correct')).toBe(30)
+    expect(scheduleReview(30, 'correct')).toBe(30)
+    expect(scheduleReview(30, 'incorrect')).toBe(1)
+  })
+
+  it.each([0, -1, Number.NaN, Number.POSITIVE_INFINITY])(
+    'rechaza un intervalo actual inválido: %s',
+    (interval) => {
+      expect(() => scheduleReview(interval, 'correct')).toThrow(RangeError)
+    },
+  )
+
+  it('rechaza un resultado inválido y un timestamp inválido en la API compatible', () => {
+    expect(() => scheduleReview(1, 'other' as never)).toThrow(TypeError)
+    expect(() => scheduleReview(createInitialProgress('日'), true, 0)).toThrow(TypeError)
+  })
 })
