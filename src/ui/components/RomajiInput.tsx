@@ -1,3 +1,5 @@
+import './RomajiInput.css'
+
 export type RomajiInputProps = {
   value: string
   onChange: (value: string) => void
@@ -26,6 +28,7 @@ export function RomajiInput({
       <label htmlFor="romaji-input">Escribe la lectura en romaji</label>
       <input
         id="romaji-input"
+        className="romaji-input"
         type="text"
         value={value}
         inputMode={'latin' as never}

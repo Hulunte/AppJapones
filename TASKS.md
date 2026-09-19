@@ -1615,9 +1615,50 @@
         - las pruebas comprueban roles, textos e iconos;
         - ejecutar las pruebas de accesibilidad disponibles para estos componentes.
 
-- [ ] Optimizar el flujo para teclado móvil
-      Objetivo: garantizar que el campo de romaji sea cómodo de utilizar en dispositivos móviles.
-      Validación: comprobar foco, apertura del teclado, envío y avance al siguiente ejercicio.
+- [x] Optimizar el flujo para teclado móvil
+      Objetivo: garantizar que la entrada de romaji funcione correctamente en pantallas táctiles y teclados móviles.
+
+      Componentes afectados:
+        - `src/ui/components/RomajiInput.tsx`
+        - `src/ui/screens/KanaExerciseScreen.tsx`
+        - `src/ui/screens/NoKanaExerciseScreen.tsx`
+        - `src/ui/flows/StudyFlow.tsx`
+
+      Criterios obligatorios del campo:
+        - `type="text"`;
+        - `inputMode="latin"`;
+        - `autoComplete="off"`;
+        - `spellCheck={false}`;
+        - etiqueta accesible asociada;
+        - área táctil mínima de 44 × 44 píxeles;
+        - foco automático al mostrar un nuevo ejercicio;
+        - el foco debe permanecer visible;
+        - no bloquear zoom del navegador.
+
+      Comportamiento del teclado:
+        - `Enter` envía la respuesta;
+        - `Shift+Enter` no envía;
+        - deshabilitar el campo durante el envío;
+        - conservar el texto mientras el envío está pendiente;
+        - reactivar el campo si el envío falla;
+        - limpiar el campo únicamente después de un envío exitoso.
+
+      Avance:
+        - después de un resultado, `StudyFlow` debe enfocar el botón `Continuar`;
+        - al avanzar al siguiente ejercicio, `RomajiInput` debe recuperar el foco;
+        - no seleccionar el siguiente kanji desde el campo;
+        - no enviar dos veces la misma respuesta.
+
+      Validación:
+        - comprobar atributos `type`, `inputMode`, `autoComplete` y `spellCheck`;
+        - comprobar foco automático;
+        - comprobar envío con `Enter`;
+        - comprobar que `Shift+Enter` no envíe;
+        - comprobar deshabilitación durante envío;
+        - comprobar reintento tras error;
+        - comprobar foco en `Continuar` y posterior retorno al campo;
+        - comprobar área táctil mínima mediante estilos computados o configuración CSS;
+        - probar los flujos en viewport móvil de 375 × 667 píxeles.
 
 - [ ] Implementar accesibilidad básica
       Objetivo: añadir etiquetas accesibles, foco visible, navegación por teclado y contraste suficiente.

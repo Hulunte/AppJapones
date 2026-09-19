@@ -1,0 +1,4 @@
+.romaji-input:focus-visible {
+  outline: 3px solid #1d4ed8;
+  outline-offset: 2px;
+}
