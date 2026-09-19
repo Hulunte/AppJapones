@@ -23,6 +23,8 @@ describe('Kanji', () => {
 
   it.each([
     [{ ...validKanji, id: '' }],
+    [{ ...validKanji, id: '   ' }],
+    [{ ...validKanji, character: '' }],
     [{ ...validKanji, character: '   ' }],
     [{ ...validKanji, targetReading: { ...validKanji.targetReading, romaji: '' } }],
     [{ ...validKanji, meaningEs: { text: '' } }],
@@ -41,6 +43,16 @@ describe('Kanji', () => {
 
     expect(restored).toEqual(new Kanji(validKanji))
     expect(restored.toJSON()).toEqual(validKanji)
+  })
+
+  it('es inmutable', () => {
+    const kanji = new Kanji(validKanji)
+
+    expect(Object.isFrozen(kanji)).toBe(true)
+    expect(() => {
+      ;(kanji as { id: string }).id = 'kanji-modificado'
+    }).toThrow(TypeError)
+    expect(kanji.id).toBe(validKanji.id)
   })
 
   it.each([null, [], { ...validKanji, id: 1 }, { id: validKanji.id }])(

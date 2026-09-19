@@ -33,6 +33,8 @@ export class Kanji implements KanjiData {
     this.meaningEs = new MeaningEs(data.meaningEs)
     this.learningOrder = data.learningOrder
     this.priority = data.priority
+
+    Object.freeze(this)
   }
 
   public static fromJSON(data: unknown): Kanji {
