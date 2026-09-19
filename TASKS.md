@@ -2106,6 +2106,135 @@
         - `docs/FINAL-MVP-VALIDATION.md` contiene todos los resultados;
         - marcar la tarea como completada solo si todos los pasos aplicables tienen estado `PASS`.
 
+
+## Fase 13: diseño visual basado en ajolote
+
+Reglas generales de la fase:
+
+- crear una interfaz elegante, clara y mobile-first;
+- usar el ajolote como elemento visual/mascota, no como logotipo definitivo;
+- no generar todavía un logo, nombre comercial ni identidad de marca final;
+- no cambiar las reglas del motor de aprendizaje ni los contratos de persistencia;
+- mantener accesibilidad WCAG 2.1 AA;
+- no añadir servicios externos ni dependencias de diseño sin justificarlas;
+- conservar el funcionamiento offline y PWA.
+
+- [x] Definir el sistema visual de la aplicación
+      Archivos obligatorios: - `docs/VISUAL-DESIGN.md` - `src/ui/styles/tokens.css`
+
+      Contenido obligatorio:
+        - paleta inspirada en ajolote: rosa coral, rosa claro, azul agua, crema y carbón;
+        - colores con nombres semánticos: `--color-bg`, `--color-surface`, `--color-primary`, `--color-accent`, `--color-text`, `--color-success`, `--color-error`;
+        - tipografía del sistema sin descargar fuentes externas;
+        - escala de espaciado de 4, 8, 12, 16, 24 y 32 píxeles;
+        - radios, sombras, tamaños de controles y estados de foco;
+        - reglas para modo claro y contraste;
+        - ejemplos de uso en las pantallas existentes.
+
+      Validación:
+        - comprobar que todos los tokens estén definidos;
+        - comprobar que el contraste de texto normal sea al menos 4.5:1;
+        - ejecutar `npm test` y `npm run build`.
+
+- [ ] Crear la ilustración de mascota ajolote
+      Archivos obligatorios: - `src/ui/components/AxolotlMascot.tsx` - `src/ui/components/AxolotlMascot.test.tsx` - `src/ui/components/AxolotlMascot.css`
+
+      Contrato:
+        ```ts
+        type AxolotlMascotProps = {
+          size?: 'sm' | 'md' | 'lg'
+          mood?: 'friendly' | 'encouraging' | 'celebrating' | 'calm'
+          decorative?: boolean
+        }
+        ```
+
+      Reglas:
+        - ilustración original implementada como SVG o CSS local;
+        - no usar todavía un logotipo;
+        - si `decorative` es `true`, usar `aria-hidden="true"`;
+        - si `decorative` es `false`, proporcionar nombre accesible;
+        - no incluir texto dentro de la ilustración;
+        - soportar los cuatro estados emocionales sin cambiar el layout.
+
+      Pruebas:
+        - renderizar todos los tamaños y estados;
+        - comprobar `aria-hidden` o nombre accesible;
+        - comprobar que no se soliciten recursos de red externos.
+
+- [ ] Crear componentes visuales reutilizables
+      Archivos obligatorios: - `src/ui/components/AppShell.tsx` - `src/ui/components/PrimaryButton.tsx` - `src/ui/components/ProgressCard.tsx` - pruebas correspondientes.
+
+      Reglas:
+        - `AppShell` debe incluir encabezado, contenido principal y navegación inferior móvil;
+        - `PrimaryButton` debe tener estados normal, hover, focus-visible, disabled y loading;
+        - `ProgressCard` debe mostrar título, valor, descripción y estado semántico;
+        - todos los controles deben ser utilizables con teclado;
+        - no depender únicamente del color para comunicar estados.
+
+      Validación:
+        - pruebas de renderizado y estados;
+        - comprobar nombres accesibles;
+        - ejecutar las pruebas de accesibilidad existentes.
+
+- [ ] Rediseñar las pantallas de estudio
+      Componentes afectados: - `src/ui/screens/FirstExposureScreen.tsx` - `src/ui/screens/KanaExerciseScreen.tsx` - `src/ui/screens/NoKanaExerciseScreen.tsx` - `src/ui/screens/CorrectAnswerResult.tsx` - `src/ui/screens/IncorrectAnswerResult.tsx`
+
+      Reglas visuales:
+        - usar `AppShell` y los tokens definidos;
+        - mostrar el ajolote con un estado emocional coherente;
+        - mantener visible el kanji y la acción principal;
+        - separar visualmente contenido, ayuda y acción;
+        - conservar exactamente las props y callbacks existentes;
+        - no alterar la lógica de evaluación, progreso o navegación.
+
+      Validación:
+        - las pruebas existentes deben continuar pasando;
+        - añadir pruebas de presencia del contenido principal y acción primaria;
+        - comprobar foco visible y orden lógico de tabulación.
+
+- [ ] Rediseñar progreso y onboarding
+      Componentes afectados: - `src/ui/screens/ProgressScreen.tsx` - `src/ui/screens/OnboardingScreen.tsx` - `src/ui/components/PendingReviewsIndicator.tsx`
+
+      Reglas:
+        - mostrar el progreso en tarjetas legibles;
+        - mantener textos exactos y estados accesibles;
+        - incluir la mascota sin ocultar información importante;
+        - conservar carga, error, reintento y navegación actuales;
+        - el indicador de repasos debe seguir mostrando el valor real.
+
+      Validación:
+        - pruebas de datos cargados, estado vacío y error;
+        - pruebas responsive para 375x667 y 1280x800;
+        - ejecutar pruebas de accesibilidad.
+
+- [ ] Adaptar el diseño a móvil y escritorio
+      Archivos obligatorios: - `src/ui/styles/layout.css` - `src/ui/styles/tokens.css` - pruebas o documentación en `docs/VISUAL-DESIGN.md`.
+
+      Criterios:
+        - en 375x667 no debe existir desplazamiento horizontal;
+        - los botones principales deben tener al menos 44x44 píxeles;
+        - el contenido debe usar un ancho máximo de 960 píxeles en escritorio;
+        - la navegación móvil debe permanecer accesible;
+        - respetar `prefers-reduced-motion`;
+        - las animaciones no deben ser necesarias para entender el estado.
+
+      Validación:
+        - comprobación manual en Chrome o Edge;
+        - ejecutar `npm run build`;
+        - documentar los tamaños revisados.
+
+- [ ] Ejecutar revisión visual y de accesibilidad de la Fase 13
+      Entregable: - actualizar `docs/VISUAL-DESIGN.md` con capturas o una checklist de cada pantalla; - registrar viewport, navegador, fecha y resultado; - documentar cualquier defecto pendiente.
+
+      Validación obligatoria:
+        - ejecutar `npm test`;
+        - ejecutar `npm run build`;
+        - ejecutar `git diff --check`;
+        - ejecutar las pruebas de `axe-core`;
+        - comprobar foco visible, contraste, nombres accesibles y navegación por teclado;
+        - comprobar manualmente 375x667 y 1280x800;
+        - marcar la tarea como completada solo si no hay regresiones funcionales ni accesibles.
+
 ## Fuera del MVP actual
 
 Las siguientes características no deben implementarse hasta que exista una tarea específica para ellas:

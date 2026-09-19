@@ -1,0 +1,79 @@
+:root {
+  color-scheme: light;
+
+  /* Paleta base inspirada en el ajolote. */
+  --color-coral-500: #b83f5f;
+  --color-coral-100: #f9d8df;
+  --color-pink-50: #fff0f3;
+  --color-aqua-500: #167078;
+  --color-aqua-100: #cceff0;
+  --color-cream-50: #fff8e8;
+  --color-charcoal-900: #29252a;
+
+  /* Colores semánticos del modo claro. */
+  --color-bg: var(--color-cream-50);
+  --color-surface: #fffdf8;
+  --color-primary: var(--color-coral-500);
+  --color-primary-text: #ffffff;
+  --color-accent: var(--color-aqua-500);
+  --color-accent-soft: var(--color-aqua-100);
+  --color-text: var(--color-charcoal-900);
+  --color-text-muted: #625b63;
+  --color-border: #817780;
+  --color-success: #26734d;
+  --color-error: #ad283f;
+  --color-focus: #075e67;
+  --color-disabled-bg: #e7dfe1;
+  --color-disabled-text: #625b63;
+
+  /* Tipografía local del sistema: no requiere descargas. */
+  --font-family-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-family-japanese: "Yu Gothic UI", "Hiragino Sans", "Noto Sans CJK JP", Meiryo, sans-serif;
+  --font-size-sm: 0.875rem;
+  --font-size-md: 1rem;
+  --font-size-lg: 1.25rem;
+  --font-size-xl: 1.75rem;
+  --font-size-kanji: clamp(4rem, 20vw, 7rem);
+  --font-weight-regular: 400;
+  --font-weight-medium: 600;
+  --font-weight-bold: 700;
+  --line-height-tight: 1.2;
+  --line-height-normal: 1.5;
+
+  /* Escala de espaciado basada en 4 px. */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  /* Forma, elevación y controles. */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+  --shadow-sm: 0 1px 2px rgb(41 37 42 / 12%);
+  --shadow-md: 0 8px 24px rgb(41 37 42 / 16%);
+  --control-height-sm: 40px;
+  --control-height-md: 44px;
+  --control-height-lg: 52px;
+  --control-padding-inline: 16px;
+  --focus-ring-width: 3px;
+  --focus-ring-offset: 3px;
+  --focus-ring: 0 0 0 var(--focus-ring-offset) var(--color-bg),
+    0 0 0 calc(var(--focus-ring-offset) + var(--focus-ring-width)) var(--color-focus);
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --color-primary: #8f2442;
+    --color-accent: #075e67;
+    --color-text-muted: var(--color-charcoal-900);
+    --color-border: var(--color-charcoal-900);
+    --color-success: #145b37;
+    --color-error: #8f1831;
+    --focus-ring-width: 4px;
+  }
+}
+
