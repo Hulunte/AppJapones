@@ -2106,7 +2106,6 @@
         - `docs/FINAL-MVP-VALIDATION.md` contiene todos los resultados;
         - marcar la tarea como completada solo si todos los pasos aplicables tienen estado `PASS`.
 
-
 ## Fase 13: diseño visual basado en ajolote
 
 Reglas generales de la fase:
@@ -2207,7 +2206,7 @@ Reglas generales de la fase:
         - pruebas responsive para 375x667 y 1280x800;
         - ejecutar pruebas de accesibilidad.
 
-- [ ] Adaptar el diseño a móvil y escritorio
+- [x] Adaptar el diseño a móvil y escritorio
       Archivos obligatorios: - `src/ui/styles/layout.css` - `src/ui/styles/tokens.css` - pruebas o documentación en `docs/VISUAL-DESIGN.md`.
 
       Criterios:
