@@ -53,6 +53,13 @@ describe('IndexedDbStudyRepository', () => {
 
     expect(database.answerHistory.get(answer.id)).toEqual({ ...answer })
   })
+
+  it('propaga un fallo de lectura de getAll para que la interfaz pueda recuperarse', async () => {
+    const database = createIndexedDb('answerHistory')
+    const repository = new IndexedDbStudyRepository(database.factory as IDBFactory)
+
+    await expect(repository.getAll()).rejects.toThrow('Falló la escritura.')
+  })
 })
 
 function createIndexedDb(failingStore?: string): {
@@ -156,6 +163,7 @@ function createTransaction(
     if (!selectedStores.includes(name)) throw new DOMException('Store no incluido.', 'NotFoundError')
     if (name === 'answerHistory') {
       return {
+        getAll: () => request(() => [...stagedAnswers.values()], name),
         add: (value: { id: string }) => request(() => {
           if (stagedAnswers.has(value.id)) throw new DOMException('Id duplicado.', 'ConstraintError')
           stagedAnswers.set(value.id, { ...value })

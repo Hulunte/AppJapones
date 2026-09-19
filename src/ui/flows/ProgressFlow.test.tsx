@@ -63,8 +63,19 @@ describe('ProgressFlow', () => {
   })
 
   it('muestra una alerta accesible si la carga falla', () => {
-    const markup = renderToStaticMarkup(<ProgressFlowContent summary={null} hasError />)
+    const markup = renderToStaticMarkup(<ProgressFlowContent summary={null} hasError onRetry={vi.fn()} />)
 
-    expect(markup).toBe('<p role="alert">No se pudo cargar el resumen de progreso.</p>')
+    expect(markup).toContain('role="alert"')
+    expect(markup).toContain('No se pudo guardar tu progreso. Inténtalo de nuevo.')
+    expect(markup).toContain('>Reintentar</button>')
+    expect(markup).not.toContain('IndexedDB')
+  })
+
+  it('conserva el resumen visible cuando una recarga falla', () => {
+    const summary = { masteredCount: 1, learningCount: 2, pendingReviewsCount: 3, totalErrors: 4 }
+    const markup = renderToStaticMarkup(<ProgressFlowContent summary={summary} hasError onRetry={vi.fn()} />)
+
+    expect(markup).toContain('Kanji dominados: 1')
+    expect(markup).toContain('No se pudo guardar tu progreso. Inténtalo de nuevo.')
   })
 })

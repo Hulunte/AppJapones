@@ -1,6 +1,12 @@
+// @vitest-environment jsdom
+import * as React from 'react'
+import { act } from 'react'
+import { createRoot } from 'react-dom/client'
 import { describe, expect, it, vi } from 'vitest'
 import type { AppSettingsRepository } from '../../data/repositories/AppSettingsRepository'
-import { createOnboardingCompleteHandler } from './OnboardingFlow'
+import { createOnboardingCompleteHandler, OnboardingFlow } from './OnboardingFlow'
+
+(globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
 function createRepository(get: AppSettingsRepository['get'], save: AppSettingsRepository['save']): AppSettingsRepository {
   return { get, save }
@@ -61,5 +67,28 @@ describe('OnboardingFlow', () => {
     await handler()
     expect(save).toHaveBeenCalledTimes(2)
     expect(onCompleted).toHaveBeenCalledOnce()
+  })
+
+  it('muestra el error seguro y permite reintentar una lectura fallida', async () => {
+    const get = vi.fn()
+      .mockRejectedValueOnce(new Error('IndexedDB appSettings C:\\perfil'))
+      .mockResolvedValueOnce({ onboardingCompleted: false })
+    const container = document.createElement('div')
+    const root = createRoot(container)
+
+    await act(async () => root.render(
+      <OnboardingFlow settingsRepository={createRepository(get, vi.fn())}>
+        <p>Sesión</p>
+      </OnboardingFlow>,
+    ))
+    await vi.waitFor(() => expect(container.querySelector('[role="alert"] p')?.textContent)
+      .toBe('No se pudo guardar tu progreso. Inténtalo de nuevo.'))
+    expect(container.textContent).not.toContain('appSettings')
+    const retry = [...container.querySelectorAll('button')].find((button) => button.textContent === 'Reintentar')
+
+    await act(async () => retry?.click())
+    await vi.waitFor(() => expect(container.textContent).toContain('Comenzar'))
+    expect(get).toHaveBeenCalledTimes(2)
+    await act(async () => root.unmount())
   })
 })

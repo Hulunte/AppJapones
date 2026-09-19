@@ -35,9 +35,19 @@ describe('IndexedDbAppSettingsRepository', () => {
     expect(settings).toEqual({ onboardingCompleted: true })
     await expect(repository.get()).resolves.toEqual({ onboardingCompleted: false })
   })
+
+  it.each(['get', 'put'] as const)('propaga un fallo de %s para permitir reintento', async (operation) => {
+    const repository = new IndexedDbAppSettingsRepository(createIndexedDb(operation) as unknown as IDBFactory)
+
+    const result = operation === 'get'
+      ? repository.get()
+      : repository.save({ onboardingCompleted: true })
+
+    await expect(result).rejects.toThrow('fallo interno sensible')
+  })
 })
 
-function createIndexedDb() {
+function createIndexedDb(failingOperation?: 'get' | 'put') {
   const stores = new Map<string, Map<IDBValidKey, unknown>>()
   const createdStores: string[] = []
   let upgraded = false
@@ -59,7 +69,7 @@ function createIndexedDb() {
           stores.set(name, new Map())
         },
         close: () => undefined,
-        transaction: (name: string) => createTransaction(stores.get(name)!),
+        transaction: (name: string) => createTransaction(stores.get(name)!, failingOperation),
       }
 
       queueMicrotask(() => {
@@ -75,7 +85,7 @@ function createIndexedDb() {
   }
 }
 
-function createTransaction(records: Map<IDBValidKey, unknown>) {
+function createTransaction(records: Map<IDBValidKey, unknown>, failingOperation?: 'get' | 'put') {
   const transaction: {
     oncomplete?: () => void
     onerror?: () => void
@@ -84,9 +94,14 @@ function createTransaction(records: Map<IDBValidKey, unknown>) {
     objectStore?: () => unknown
   } = {}
   const complete = () => queueMicrotask(() => transaction.oncomplete?.())
-  const request = (value: unknown) => {
+  const request = (value: unknown, operation: 'get' | 'put') => {
     const result: { result?: unknown; error?: DOMException | null; onsuccess?: () => void; onerror?: () => void } = {}
     queueMicrotask(() => {
+      if (operation === failingOperation) {
+        result.error = new DOMException('fallo interno sensible')
+        result.onerror?.()
+        return
+      }
       result.result = value
       result.onsuccess?.()
       complete()
@@ -95,10 +110,10 @@ function createTransaction(records: Map<IDBValidKey, unknown>) {
   }
 
   transaction.objectStore = () => ({
-    get: (key: IDBValidKey) => request(records.get(key)),
+    get: (key: IDBValidKey) => request(records.get(key), 'get'),
     put: (value: object, key: IDBValidKey) => {
       records.set(key, { ...value })
-      return request(key)
+      return request(key, 'put')
     },
   })
   return transaction

@@ -22,5 +22,14 @@ export function importKanjiRecords(input: unknown): Kanji[] {
     throw new KanjiDataImportError(validation.errors)
   }
 
-  return (input as KanjiRecord[]).map((record) => new Kanji(record))
+  try {
+    return (input as KanjiRecord[]).map((record) => new Kanji(record))
+  } catch {
+    throw new KanjiDataImportError([{
+      index: -1,
+      field: '$',
+      code: 'INVALID_TYPE',
+      message: 'El catálogo validado no se pudo convertir a entidades de kanji.',
+    }])
+  }
 }

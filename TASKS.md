@@ -1947,10 +1947,94 @@
         - todas las pruebas y el build deben finalizar correctamente;
         - marcar la tarea como completada solo cuando `docs/PRODUCTION-CHECKLIST.md` esté creado y todos los criterios aplicables tengan estado `PASS`.
 
-- [ ] Revisar manejo de errores
-      Objetivo: garantizar que errores de datos, almacenamiento o lógica no provoquen cierres inesperados sin información útil.
-      Regla: no mostrar información técnica sensible al usuario final.
-      Validación: pruebas con datos inválidos y fallos controlados.
+- [x] Revisar manejo de errores
+      Objetivo: manejar de forma controlada los fallos de datos, almacenamiento y lógica durante el uso de la aplicación, sin cierres inesperados ni mensajes técnicos al usuario.
+
+      Componentes y módulos afectados:
+        - `src/data/kanji/KanjiDataImporter.ts`
+        - `src/data/integrity/DataIntegrityValidator.ts`
+        - `src/data/repositories/IndexedDbProgressRepository.ts`
+        - `src/data/repositories/IndexedDbStudyRepository.ts`
+        - `src/data/repositories/IndexedDbAppSettingsRepository.ts`
+        - `src/learning/DefaultStudySession.ts`
+        - `src/ui/flows/StudyFlow.tsx`
+        - `src/ui/flows/ProgressFlow.tsx`
+        - `src/ui/flows/OnboardingFlow.tsx`
+        - `src/ui/components/ErrorMessage.tsx` (crear si no existe)
+        - pruebas correspondientes en cada módulo afectado.
+
+      Fallos obligatorios y comportamiento esperado:
+
+        1. Catálogo inválido o importación fallida:
+           - capturar `KanjiDataImportError`;
+           - no iniciar la sesión;
+           - mostrar: `No se pudieron cargar los datos de kanji.`;
+           - mostrar una acción `Reintentar`;
+           - no mostrar stack trace, rutas locales ni detalles internos.
+
+        2. Fallo al abrir, leer o guardar IndexedDB:
+           - capturar la excepción del repositorio;
+           - conservar en memoria el estado visible actual;
+           - mostrar: `No se pudo guardar tu progreso. Inténtalo de nuevo.`;
+           - permitir `Reintentar`;
+           - no avanzar al siguiente ejercicio hasta confirmar el guardado;
+           - no marcar la respuesta como persistida si el guardado falla.
+
+        3. Fallo al iniciar o recuperar una sesión:
+           - mostrar: `No se pudo recuperar la sesión.`;
+           - ofrecer `Volver a intentar` y `Volver al inicio`;
+           - limpiar únicamente el estado transitorio de la pantalla;
+           - no borrar progreso persistido.
+
+        4. Fallo al registrar una respuesta:
+           - conservar el kanji y la respuesta introducida;
+           - mostrar: `No se pudo registrar la respuesta.`;
+           - permitir reintentar el envío sin duplicar el `AnswerRecord`;
+           - no mostrar la pantalla de resultado hasta completar el registro.
+
+        5. Estado de pantalla imposible o datos ausentes:
+           - no lanzar un error visible del framework;
+           - mostrar: `No hay un ejercicio disponible.`;
+           - ofrecer navegación a inicio;
+           - registrar el detalle únicamente mediante el mecanismo de diagnóstico ya existente, sin datos sensibles.
+
+      Contrato visual de `ErrorMessage`:
+        - props:
+          `message: string`,
+          `onRetry?: () => void`,
+          `onBack?: () => void`;
+        - usar `role="alert"`;
+        - el mensaje debe ser visible, textual y no depender solo del color;
+        - el botón de reintento debe tener nombre accesible;
+        - no renderizar objetos Error directamente.
+
+      Reglas generales:
+        - ningún error debe dejar una promesa rechazada sin manejar en los flujos de UI;
+        - no usar `alert()`;
+        - no exponer `error.stack`, rutas, nombres de tablas, URLs ni mensajes de IndexedDB;
+        - los reintentos deben ser idempotentes;
+        - no duplicar respuestas ni incrementar contadores dos veces;
+        - no borrar datos existentes como recuperación automática;
+        - los errores deben conservarse en el estado de la vista hasta que el usuario reintente o abandone.
+
+      Pruebas obligatorias:
+        - importar un catálogo inválido;
+        - rechazar un catálogo con referencias inválidas;
+        - fallar `get`, `getAll` y `put` de IndexedDB;
+        - fallar la recuperación de sesión;
+        - fallar el guardado de una respuesta;
+        - comprobar que el usuario ve exactamente los mensajes definidos;
+        - comprobar que aparecen `Reintentar` y `Volver al inicio` cuando corresponda;
+        - comprobar que no se avanza ni se duplica el progreso tras un fallo;
+        - comprobar que no se muestran stack traces ni detalles técnicos;
+        - comprobar accesibilidad del mensaje mediante `role="alert"` y nombres accesibles.
+
+      Validación obligatoria:
+        - ejecutar las pruebas unitarias y de interfaz afectadas;
+        - ejecutar `npm test`;
+        - ejecutar `npm run build`;
+        - ejecutar `git diff --check`;
+        - marcar la tarea como completada solo si todas las pruebas pasan y cada fallo obligatorio tiene cobertura.
 
 - [ ] Ejecutar validación final del MVP
       Objetivo: verificar que el flujo principal de aprendizaje funcione de extremo a extremo.

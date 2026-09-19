@@ -1,6 +1,7 @@
 import * as React from 'react'
 import type { AppSettingsRepository } from '../../data/repositories/AppSettingsRepository'
 import { OnboardingScreen } from '../screens/OnboardingScreen'
+import { ErrorMessage } from '../components/ErrorMessage'
 
 export type OnboardingFlowProps = {
   settingsRepository: AppSettingsRepository
@@ -48,6 +49,8 @@ export function OnboardingFlow({ settingsRepository, children }: OnboardingFlowP
   const [isCompleted, setIsCompleted] = React.useState(false)
   const [isSaving, setIsSaving] = React.useState(false)
   const [error, setError] = React.useState<string | null>(null)
+  const [loadError, setLoadError] = React.useState(false)
+  const [retryKey, setRetryKey] = React.useState(0)
 
   React.useEffect(() => {
     let isCurrent = true
@@ -55,18 +58,19 @@ export function OnboardingFlow({ settingsRepository, children }: OnboardingFlowP
       (settings) => {
         if (isCurrent) {
           setIsCompleted(settings.onboardingCompleted === true)
+          setLoadError(false)
           setIsLoading(false)
         }
       },
       () => {
         if (isCurrent) {
-          setIsCompleted(false)
+          setLoadError(true)
           setIsLoading(false)
         }
       },
     )
     return () => { isCurrent = false }
-  }, [settingsRepository])
+  }, [retryKey, settingsRepository])
 
   const handlePendingChange = React.useCallback((pending: boolean) => {
     setIsSaving(pending)
@@ -75,7 +79,7 @@ export function OnboardingFlow({ settingsRepository, children }: OnboardingFlowP
     }
   }, [])
   const handleError = React.useCallback(() => {
-    setError('No se pudo guardar la configuración. Inténtalo de nuevo.')
+    setError('No se pudo guardar tu progreso. Inténtalo de nuevo.')
   }, [])
   const handleCompleted = React.useCallback(() => {
     setIsCompleted(true)
@@ -91,9 +95,21 @@ export function OnboardingFlow({ settingsRepository, children }: OnboardingFlowP
     return null
   }
 
+  if (loadError) {
+    return <ErrorMessage message="No se pudo guardar tu progreso. Inténtalo de nuevo." onRetry={() => {
+      setIsLoading(true)
+      setRetryKey((key) => key + 1)
+    }} />
+  }
+
   if (isCompleted) {
     return <>{children}</>
   }
 
-  return <OnboardingScreen onStart={() => { void handleStart() }} isSaving={isSaving} error={error} />
+  return (
+    <>
+      <OnboardingScreen onStart={() => { void handleStart() }} isSaving={isSaving} error={null} />
+      {error === null ? null : <ErrorMessage message={error} onRetry={() => { void handleStart() }} />}
+    </>
+  )
 }

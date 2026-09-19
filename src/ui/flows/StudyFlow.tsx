@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { KanjiDataImportError } from '../../data/kanji/KanjiDataImporter'
 import type {
   StudyPrompt,
   StudyResult,
@@ -10,9 +11,12 @@ import { IncorrectAnswerResult } from '../screens/IncorrectAnswerResult'
 import { KanaExerciseScreen } from '../screens/KanaExerciseScreen'
 import { NoKanaExerciseScreen } from '../screens/NoKanaExerciseScreen'
 import { StudyCompleteScreen } from '../screens/StudyCompleteScreen'
+import { ErrorMessage } from '../components/ErrorMessage'
 
 export type StudyFlowProps = {
   session: StudySession
+  onBack?: () => void
+  onDiagnostic?: (code: string) => void
 }
 
 type StudyView =
@@ -103,9 +107,11 @@ export function createEndSessionHandler({
 }
 
 /** Coordina la sesión; las pantallas sólo presentan y envían acciones del usuario. */
-export function StudyFlow({ session }: StudyFlowProps) {
+export function StudyFlow({ session, onBack = () => undefined, onDiagnostic = defaultDiagnostic }: StudyFlowProps) {
   const [view, setView] = React.useState<StudyView>({ kind: 'loading' })
   const [nextError, setNextError] = React.useState<string | null>(null)
+  const [startError, setStartError] = React.useState<'catalog' | 'session' | null>(null)
+  const [startRetryKey, setStartRetryKey] = React.useState(0)
   const [isAdvancing, setIsAdvancing] = React.useState(false)
   const [endError, setEndError] = React.useState<string | null>(null)
   const [isEnding, setIsEnding] = React.useState(false)
@@ -128,7 +134,7 @@ export function StudyFlow({ session }: StudyFlowProps) {
     setView({ kind: 'complete' })
   }, [])
   const showNextError = React.useCallback(() => {
-    setNextError('No se pudo cargar el siguiente ejercicio. Inténtalo de nuevo.')
+    setNextError('No se pudo recuperar la sesión.')
   }, [])
   const handlePendingChange = React.useCallback((isPending: boolean) => {
     setIsAdvancing(isPending)
@@ -172,15 +178,15 @@ export function StudyFlow({ session }: StudyFlowProps) {
           }
         }
       },
-      () => {
+      (error: unknown) => {
         if (isCurrent) {
-          setNextError('No se pudo iniciar la sesión de estudio. Inténtalo de nuevo.')
+          setStartError(error instanceof KanjiDataImportError ? 'catalog' : 'session')
         }
       },
     )
 
     return () => { isCurrent = false }
-  }, [session])
+  }, [session, startRetryKey])
 
   const submit = async (command: SubmitAnswerCommand): Promise<StudyResult> => {
     const result = await session.submit(command, new Date())
@@ -190,7 +196,21 @@ export function StudyFlow({ session }: StudyFlowProps) {
   }
 
   if (view.kind === 'loading') {
-    return nextError === null ? null : <p role="alert">{nextError}</p>
+    if (startError === null) return null
+    return (
+      <ErrorMessage
+        message={startError === 'catalog'
+          ? 'No se pudieron cargar los datos de kanji.'
+          : 'No se pudo recuperar la sesión.'}
+        onRetry={() => {
+          setStartError(null)
+          setNextError(null)
+          setEndError(null)
+          setStartRetryKey((key) => key + 1)
+        }}
+        {...(startError === 'session' ? { onBack } : {})}
+      />
+    )
   }
 
   if (view.kind === 'complete') {
@@ -203,7 +223,7 @@ export function StudyFlow({ session }: StudyFlowProps) {
       <div ref={resultContainerRef}>
         <ResultScreen result={view.result} onContinue={handleContinue} disabled={isAdvancing} />
         <button type="button" onClick={handleEnd} disabled={isEnding}>Finalizar sesión</button>
-        {nextError === null ? null : <p role="alert">{nextError}</p>}
+        {nextError === null ? null : <ErrorMessage message={nextError} onRetry={() => { void handleContinue() }} onBack={onBack} />}
         {endError === null ? null : <p role="alert">{endError}</p>}
       </div>
     )
@@ -219,7 +239,7 @@ export function StudyFlow({ session }: StudyFlowProps) {
     )
   }
 
-  if (view.prompt.state === 'no-kana') {
+  if (view.prompt.state === 'no-kana' || view.prompt.state === 'review') {
     return (
       <>
         <NoKanaExerciseScreen prompt={view.prompt} onSubmit={submit} onResult={() => undefined} />
@@ -229,11 +249,23 @@ export function StudyFlow({ session }: StudyFlowProps) {
     )
   }
 
-  return (
-    <>
-      <main role="alert">No hay una pantalla disponible para este ejercicio.</main>
-      <button type="button" onClick={handleEnd} disabled={isEnding}>Finalizar sesión</button>
-      {endError === null ? null : <p role="alert">{endError}</p>}
-    </>
-  )
+  return <UnavailableExercise onBack={onBack} onDiagnostic={onDiagnostic} />
+}
+
+function UnavailableExercise({
+  onBack,
+  onDiagnostic,
+}: {
+  onBack: () => void
+  onDiagnostic: (code: string) => void
+}) {
+  React.useEffect(() => {
+    onDiagnostic('STUDY_EXERCISE_UNAVAILABLE')
+  }, [onDiagnostic])
+
+  return <ErrorMessage message="No hay un ejercicio disponible." onBack={onBack} />
+}
+
+function defaultDiagnostic(code: string): void {
+  console.error(`[diagnostic] ${code}`)
 }

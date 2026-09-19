@@ -56,6 +56,7 @@ export class DefaultStudySession implements StudySession {
   private answerSequence = 0
   private readonly selections: SessionSelection[] = []
   private readonly answers: SessionAnswer[] = []
+  private pendingSubmission: PendingSubmission | null = null
 
   public constructor(private readonly dependencies: StudySessionDependencies) {}
 
@@ -68,9 +69,13 @@ export class DefaultStudySession implements StudySession {
 
   public async submit(command: SubmitAnswerCommand, now: Date): Promise<StudyResult> {
     this.ensureNotCompleted()
+    validateCommand(command)
+    if (this.isSubmitting) {
+      throw new StudySessionBusyError()
+    }
+
     const answeredAt = validTimestamp(now)
     const activePrompt = this.activePrompt
-    validateCommand(command)
 
     if (!activePrompt) {
       throw new Error('No hay un prompt activo para responder.')
@@ -82,6 +87,15 @@ export class DefaultStudySession implements StudySession {
 
     this.isSubmitting = true
     try {
+      if (this.pendingSubmission !== null && sameCommand(this.pendingSubmission.command, command)) {
+        await this.dependencies.studyRepository.saveAnswerAndProgress(
+          this.pendingSubmission.record,
+          this.pendingSubmission.progress,
+        )
+        return this.completeSubmission(this.pendingSubmission)
+      }
+
+      this.pendingSubmission = null
       const kanji = await this.dependencies.catalog.getById(command.kanjiId)
       if (!kanji || kanji.id !== activePrompt.kanjiId) {
         throw new Error('No se encontró el kanji de la respuesta.')
@@ -117,31 +131,42 @@ export class DefaultStudySession implements StudySession {
         learningState: currentProgress.state,
       })
 
-      await this.dependencies.studyRepository.saveAnswerAndProgress(record, updatedProgress)
-
-      this.answerSequence = sequence
-      this.answers.push({
-        kanjiId: kanji.id,
-        isCorrect: evaluation.isCorrect,
-        answeredAt,
-        sequence,
-      })
-      this.activePrompt = null
-
-      return {
-        kanjiId: kanji.id,
-        character: kanji.character,
-        submittedAnswer: command.answer,
-        correctReading: kanji.targetReading.romaji,
-        meaningEs: kanji.meaningEs.text,
-        isCorrect: evaluation.isCorrect,
-        nextState: updatedProgress.state,
-        nextReviewAt: updatedProgress.nextReviewAt ?? answeredAt,
-        targetReading: { romaji: kanji.targetReading.romaji },
+      const pending: PendingSubmission = {
+        command: { ...command },
+        record,
+        progress: updatedProgress,
+        sessionAnswer: {
+          kanjiId: kanji.id,
+          isCorrect: evaluation.isCorrect,
+          answeredAt,
+          sequence,
+        },
+        result: {
+          kanjiId: kanji.id,
+          character: kanji.character,
+          submittedAnswer: command.answer,
+          correctReading: kanji.targetReading.romaji,
+          meaningEs: kanji.meaningEs.text,
+          isCorrect: evaluation.isCorrect,
+          nextState: updatedProgress.state,
+          nextReviewAt: updatedProgress.nextReviewAt ?? answeredAt,
+          targetReading: { romaji: kanji.targetReading.romaji },
+        },
       }
+      this.pendingSubmission = pending
+      await this.dependencies.studyRepository.saveAnswerAndProgress(record, updatedProgress)
+      return this.completeSubmission(pending)
     } finally {
       this.isSubmitting = false
     }
+  }
+
+  private completeSubmission(pending: PendingSubmission): StudyResult {
+    this.answerSequence = pending.sessionAnswer.sequence
+    this.answers.push(pending.sessionAnswer)
+    this.activePrompt = null
+    this.pendingSubmission = null
+    return pending.result
   }
 
   public async next(now: Date): Promise<StudyPrompt | null> {
@@ -202,6 +227,18 @@ export class DefaultStudySession implements StudySession {
       throw new StudySessionCompletedError()
     }
   }
+}
+
+type PendingSubmission = {
+  command: SubmitAnswerCommand
+  record: ReturnType<typeof createAnswerRecord>
+  progress: KanjiProgress
+  sessionAnswer: SessionAnswer
+  result: StudyResult
+}
+
+function sameCommand(left: SubmitAnswerCommand, right: SubmitAnswerCommand): boolean {
+  return left.kanjiId === right.kanjiId && left.answer === right.answer
 }
 
 function validTimestamp(now: Date): number {

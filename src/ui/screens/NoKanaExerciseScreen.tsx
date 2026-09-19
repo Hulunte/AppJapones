@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import type { StudyPrompt, StudyResult, SubmitAnswerCommand } from '../../learning/StudySession'
 import { AnswerFeedback } from '../components/AnswerFeedback'
+import { ErrorMessage } from '../components/ErrorMessage'
 import { RomajiInput } from '../components/RomajiInput'
 import '../accessibility/accessibility.css'
 
@@ -43,7 +44,7 @@ export function NoKanaExerciseScreen({
   const [hasSubmitError, setHasSubmitError] = useState(false)
   const isSubmitting = useRef(false)
 
-  if (prompt.state !== 'no-kana') {
+  if (prompt.state !== 'no-kana' && prompt.state !== 'review') {
     return <main><p role="alert">Este ejercicio no está disponible para el estado de aprendizaje actual.</p></main>
   }
 
@@ -81,7 +82,9 @@ export function NoKanaExerciseScreen({
         autoFocus
       />
       <button type="button" onClick={handleSubmit} disabled={disabled}>Responder</button>
-      {hasSubmitError ? <p role="alert">No se pudo registrar la respuesta. Inténtalo de nuevo.</p> : null}
+      {hasSubmitError
+        ? <ErrorMessage message="No se pudo registrar la respuesta." onRetry={handleSubmit} />
+        : null}
     </main>
   )
 }

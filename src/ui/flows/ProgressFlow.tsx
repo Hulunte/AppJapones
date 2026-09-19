@@ -3,6 +3,7 @@ import type { AnswerHistoryRepository } from '../../data/repositories/AnswerHist
 import type { ProgressRepository } from '../../data/repositories/ProgressRepository'
 import { getProgressSummary, type ProgressSummary } from '../../learning/getProgressSummary'
 import { ProgressScreen } from '../screens/ProgressScreen'
+import { ErrorMessage } from '../components/ErrorMessage'
 
 export type ProgressFlowProps = {
   progressRepository: ProgressRepository
@@ -15,6 +16,7 @@ export type ProgressFlowProps = {
 export type ProgressFlowContentProps = {
   summary: ProgressSummary | null
   hasError: boolean
+  onRetry?: () => void
 }
 
 type ProgressSummaryLoaderDependencies = Pick<
@@ -31,16 +33,19 @@ export function loadProgressSummary({
   return getProgressSummary(progressRepository, answerHistoryRepository, now())
 }
 
-export function ProgressFlowContent({ summary, hasError }: ProgressFlowContentProps) {
-  if (hasError) {
-    return <p role="alert">No se pudo cargar el resumen de progreso.</p>
-  }
-
-  if (summary === null) {
+export function ProgressFlowContent({ summary, hasError, onRetry }: ProgressFlowContentProps) {
+  if (summary === null && !hasError) {
     return <p role="status" aria-live="polite">Cargando resumen de progreso.</p>
   }
 
-  return <ProgressScreen summary={summary} />
+  return (
+    <>
+      {summary === null ? null : <ProgressScreen summary={summary} />}
+      {hasError
+        ? <ErrorMessage message="No se pudo guardar tu progreso. Inténtalo de nuevo." onRetry={onRetry} />
+        : null}
+    </>
+  )
 }
 
 /** Carga el resumen al montarse y cada vez que la navegación vuelve de StudyFlow. */
@@ -52,10 +57,10 @@ export function ProgressFlow({
 }: ProgressFlowProps) {
   const [summary, setSummary] = React.useState<ProgressSummary | null>(null)
   const [hasError, setHasError] = React.useState(false)
+  const [retryKey, setRetryKey] = React.useState(0)
 
   React.useEffect(() => {
     let isCurrent = true
-    setSummary(null)
     setHasError(false)
 
     void loadProgressSummary({ progressRepository, answerHistoryRepository, now }).then(
@@ -64,7 +69,7 @@ export function ProgressFlow({
     )
 
     return () => { isCurrent = false }
-  }, [answerHistoryRepository, now, progressRepository, refreshKey])
+  }, [answerHistoryRepository, now, progressRepository, refreshKey, retryKey])
 
-  return <ProgressFlowContent summary={summary} hasError={hasError} />
+  return <ProgressFlowContent summary={summary} hasError={hasError} onRetry={() => setRetryKey((key) => key + 1)} />
 }

@@ -102,6 +102,28 @@ describe('DefaultStudySession', () => {
     await expect(session.submit({ kanjiId: kanji.id, answer: 'hi' }, NOW)).rejects.toBe(persistenceError)
   })
 
+  it('reintenta el mismo AnswerRecord sin recalcular ni incrementar dos veces', async () => {
+    const kanji = createKanji()
+    const saveAnswerAndProgress = vi.fn()
+      .mockRejectedValueOnce(new Error('detalle interno de IndexedDB'))
+      .mockResolvedValueOnce(undefined)
+    const { session, answerIdGenerator } = createSession(
+      [kanji], [dueProgress(kanji.id, 'kana')], saveAnswerAndProgress,
+    )
+    await session.start(NOW)
+    const command = { kanjiId: kanji.id, answer: 'hi' }
+
+    await expect(session.submit(command, NOW)).rejects.toThrow()
+    await expect(session.submit(command, new Date(NOW.getTime() + 5_000))).resolves.toMatchObject({
+      kanjiId: kanji.id,
+      nextReviewAt: NOW.getTime() + 2 * 86_400_000,
+    })
+
+    expect(answerIdGenerator.next).toHaveBeenCalledOnce()
+    expect(saveAnswerAndProgress).toHaveBeenCalledTimes(2)
+    expect(saveAnswerAndProgress.mock.calls[1]).toEqual(saveAnswerAndProgress.mock.calls[0])
+  })
+
   it('recupera el progreso persistido al crear una sesión después de reiniciar la aplicación', async () => {
     const kanji = createKanji()
     const persistedProgress = new Map<string, KanjiProgress>([

@@ -57,7 +57,62 @@ describe('IndexedDbProgressRepository', () => {
     expect(await repository.get('水')).toEqual(replacement)
     expect((await repository.getAll())).toHaveLength(1)
   })
+
+  it.each(['open', 'get', 'getAll', 'put'] as const)('propaga de forma controlable un fallo de %s', async (operation) => {
+    const repository = new IndexedDbProgressRepository(createFailingIndexedDb(operation) as IDBFactory)
+
+    const result = operation === 'get'
+      ? repository.get('日')
+      : operation === 'getAll' || operation === 'open'
+        ? repository.getAll()
+        : repository.save(createInitialProgress('日'))
+
+    await expect(result).rejects.toThrow('fallo interno sensible')
+  })
 })
+
+function createFailingIndexedDb(operation: 'open' | 'get' | 'getAll' | 'put'): unknown {
+  return {
+    open: () => {
+      const openRequest: { result?: unknown; error?: DOMException; onsuccess?: () => void; onerror?: () => void } = {}
+      const database = {
+        objectStoreNames: { contains: () => true },
+        close: () => undefined,
+        transaction: () => ({
+          objectStore: () => ({
+            get: () => failingRequest(operation === 'get'),
+            getAll: () => failingRequest(operation === 'getAll'),
+            put: () => failingRequest(operation === 'put'),
+          }),
+        }),
+      }
+      queueMicrotask(() => {
+        if (operation === 'open') {
+          openRequest.error = new DOMException('fallo interno sensible')
+          openRequest.onerror?.()
+          return
+        }
+        openRequest.result = database
+        openRequest.onsuccess?.()
+      })
+      return openRequest
+    },
+  }
+}
+
+function failingRequest(shouldFail: boolean): unknown {
+  const request: { result?: unknown; error?: DOMException; onsuccess?: () => void; onerror?: () => void } = {}
+  queueMicrotask(() => {
+    if (shouldFail) {
+      request.error = new DOMException('fallo interno sensible')
+      request.onerror?.()
+    } else {
+      request.result = undefined
+      request.onsuccess?.()
+    }
+  })
+  return request
+}
 
 function createIndexedDb(): unknown {
   const records = new Map<string, unknown>()

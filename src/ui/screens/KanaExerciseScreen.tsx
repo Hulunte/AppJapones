@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import type { StudyPrompt, SubmitAnswerCommand } from '../../learning/StudySession'
 import { AnswerFeedback } from '../components/AnswerFeedback'
+import { ErrorMessage } from '../components/ErrorMessage'
 import { RomajiInput } from '../components/RomajiInput'
 import '../accessibility/accessibility.css'
 
@@ -52,7 +53,9 @@ export function KanaExerciseScreen({ prompt, onSubmit }: KanaExerciseScreenProps
         autoFocus
       />
       <button type="button" onClick={handleSubmit} disabled={disabled}>Responder</button>
-      {hasSubmitError ? <p role="alert">No se pudo registrar la respuesta. Inténtalo de nuevo.</p> : null}
+      {hasSubmitError
+        ? <ErrorMessage message="No se pudo registrar la respuesta." onRetry={() => { void handleSubmit() }} />
+        : null}
     </main>
   )
 }
