@@ -1715,7 +1715,7 @@
       Objetivo: verificar todas las reglas de comparación definidas por el proyecto.
       Validación: incluir respuestas válidas, inválidas y equivalencias explícitamente configuradas.
 
-- [ ] Crear pruebas de integración del flujo de estudio
+- [x] Crear pruebas de integración del flujo de estudio
       Objetivo: comprobar el flujo primera exposición → ejercicio con kana → ejercicio sin kana → resultado → siguiente ejercicio.
       Validación: ejecutar el flujo completo sin intervención manual.
 
