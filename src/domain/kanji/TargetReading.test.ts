@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   matchesRomajiAnswer,
+  normalizeRomaji,
   TargetReading,
   type TargetReadingData,
 } from './TargetReading'
@@ -90,5 +91,23 @@ describe('TargetReading', () => {
         expect(matchesRomajiAnswer(answer, reading)).toBe(false)
       },
     )
+  })
+
+  describe('normalizeRomaji', () => {
+    it.each([
+      ['SHI', 'shi'],
+      ['  Shi  ', 'shi'],
+      [' SI ', 'si'],
+    ])('normaliza mayúsculas y espacios laterales: %s', (answer, expected) => {
+      expect(normalizeRomaji(answer)).toBe(expected)
+    })
+
+    it.each([
+      ['s hi', 's hi'],
+      ['shī', 'shī'],
+      ['shi!', 'shi!'],
+    ])('no transforma contenido no configurado: %s', (answer, expected) => {
+      expect(normalizeRomaji(answer)).toBe(expected)
+    })
   })
 })

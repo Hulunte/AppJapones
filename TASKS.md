@@ -1711,7 +1711,7 @@
       Objetivo: cubrir estados, aciertos, errores, intervalos y selección del siguiente kanji.
       Validación: incluir como mínimo casos de kanji nuevo, acierto consecutivo, error y repaso pendiente.
 
-- [ ] Crear pruebas de normalización de romaji
+- [x] Crear pruebas de normalización de romaji
       Objetivo: verificar todas las reglas de comparación definidas por el proyecto.
       Validación: incluir respuestas válidas, inválidas y equivalencias explícitamente configuradas.
 
