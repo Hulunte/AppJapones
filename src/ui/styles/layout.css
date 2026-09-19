@@ -1,0 +1,128 @@
+@import './tokens.css';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+  overflow-x: hidden;
+  background: var(--color-bg);
+}
+
+body {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--color-text);
+  background: var(--color-bg);
+  font-family: var(--font-family-sans);
+  line-height: var(--line-height-normal);
+}
+
+button,
+input,
+select,
+textarea {
+  max-width: 100%;
+  font: inherit;
+}
+
+img,
+svg {
+  max-width: 100%;
+}
+
+#root {
+  width: 100%;
+  min-width: 0;
+  min-height: 100vh;
+}
+
+/* Contenedor reutilizable: nunca supera 960 px en escritorio. */
+.app-shell__header,
+.app-shell__main,
+.app-shell__navigation-list,
+.progress-screen,
+.onboarding-screen {
+  width: min(100%, var(--content-max-width));
+  margin-inline: auto;
+}
+
+.app-shell__header,
+.app-shell__main {
+  padding-inline: var(--page-padding-inline);
+}
+
+/* Las acciones primarias conservan un blanco táctil mínimo de 44 × 44 px. */
+.primary-button {
+  min-width: var(--control-height-md);
+  min-height: var(--control-height-md);
+}
+
+/* La navegación permanece visible y operable en la parte inferior en móvil. */
+.app-shell__navigation {
+  padding-bottom: max(var(--space-2), env(safe-area-inset-bottom));
+}
+
+.app-shell__navigation-list,
+.app-shell__navigation-list > li,
+.app-shell__navigation-link,
+.app-shell__header-actions,
+.study-screen,
+.study-screen__content,
+.study-screen__help,
+.study-screen__action {
+  min-width: 0;
+}
+
+@media (max-width: 480px) {
+  .app-shell__header {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .app-shell__header-actions {
+    flex-wrap: wrap;
+  }
+
+  .app-shell__navigation-list {
+    align-items: stretch;
+  }
+
+  .app-shell__navigation-link {
+    min-width: var(--control-height-md);
+    min-height: var(--control-height-md);
+    flex-direction: column;
+    line-height: var(--line-height-tight);
+  }
+
+  .app-shell__current-marker {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .study-screen__details {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .study-screen__details dd + dt {
+    margin-top: var(--space-2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

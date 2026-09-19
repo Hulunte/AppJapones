@@ -48,6 +48,11 @@
   --space-6: 24px;
   --space-8: 32px;
 
+  /* Contención responsive y movimiento. */
+  --content-max-width: 960px;
+  --page-padding-inline: var(--space-4);
+  --motion-duration-fast: 160ms;
+
   /* Forma, elevación y controles. */
   --radius-sm: 6px;
   --radius-md: 12px;
@@ -65,6 +70,18 @@
     0 0 0 calc(var(--focus-ring-offset) + var(--focus-ring-width)) var(--color-focus);
 }
 
+@media (min-width: 768px) {
+  :root {
+    --page-padding-inline: var(--space-6);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-duration-fast: 0ms;
+  }
+}
+
 @media (prefers-contrast: more) {
   :root {
     --color-primary: #8f2442;
@@ -76,4 +93,3 @@
     --focus-ring-width: 4px;
   }
 }
-

@@ -91,3 +91,20 @@ Ejemplo de implementación:
 ## Inventario de tokens
 
 `tokens.css` define la paleta base, todos los colores semánticos obligatorios (`--color-bg`, `--color-surface`, `--color-primary`, `--color-accent`, `--color-text`, `--color-success`, `--color-error`), tipografías, tamaños y pesos, alturas de línea, los seis espacios, radios, sombras, alturas y relleno de controles, y las medidas del foco.
+
+## Layout responsive y movimiento
+
+`src/ui/styles/layout.css` aplica el modelo de caja global, evita que texto, imágenes, SVG y controles ensanchen el viewport y centraliza los contenedores principales. En escritorio el contenido tiene un ancho máximo de `--content-max-width` (960 px); el relleno lateral es de 16 px en móvil y 24 px desde 768 px.
+
+Los botones principales mantienen un área mínima de 44 × 44 px. En pantallas de hasta 480 px, la cabecera puede envolver sus acciones, los detalles de estudio pasan a una columna y la navegación inferior conserva enlaces táctiles de al menos 44 × 44 px. La navegación usa el área segura inferior del dispositivo y permanece visible mediante su posición `sticky`.
+
+Con `prefers-reduced-motion: reduce`, las animaciones y transiciones se reducen a una única actualización prácticamente instantánea y se desactiva el desplazamiento suave. Los estados de carga, éxito, error y página actual siguen expresándose mediante texto, atributos accesibles y marcadores estáticos; ninguna animación es necesaria para interpretarlos.
+
+### Tamaños de revisión manual
+
+| Viewport | Navegador | Comprobaciones requeridas |
+| --- | --- | --- |
+| 375 × 667 px | Chrome o Edge | Ausencia de desplazamiento horizontal; navegación inferior accesible; botones principales de al menos 44 × 44 px; contenido y textos contenidos. |
+| 1280 × 800 px | Chrome o Edge | Contenido centrado con máximo de 960 px; navegación y acciones accesibles; distribución de escritorio estable. |
+
+La revisión permanece pendiente porque Chrome y Edge no estuvieron disponibles en la sesión de validación del 19 de septiembre de 2026. No se registra un resultado manual sin haberlo observado en uno de los navegadores requeridos.
