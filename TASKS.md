@@ -1761,9 +1761,137 @@
         - no usar mocks del repositorio;
         - comprobar que la lectura posterior a la reapertura provenga de IndexedDB persistente.
 
-- [ ] Crear validación automática de integridad de datos
-      Objetivo: detectar kanji duplicados, lecturas vacías, significados vacíos y referencias inválidas.
-      Validación: introducir deliberadamente datos inválidos en fixtures de prueba y comprobar que sean rechazados.
+- [x] Crear validación automática de integridad de datos
+      Objetivo: validar la estructura completa del catálogo, el progreso persistido y el historial de respuestas, detectando referencias inválidas y datos incoherentes.
+
+      Archivos obligatorios:
+        - `src/data/integrity/DataIntegrityValidator.ts`
+        - `src/data/integrity/DataIntegrityValidator.test.ts`
+
+      API obligatoria:
+        ```ts
+        validateCatalogIntegrity(records: unknown): IntegrityValidationResult
+
+        validateProgressIntegrity(
+          records: unknown,
+          catalogIds: readonly string[],
+          nowMs: number,
+        ): IntegrityValidationResult
+
+        validateAnswerHistoryIntegrity(
+          records: unknown,
+          catalogIds: readonly string[],
+          nowMs: number,
+        ): IntegrityValidationResult
+        ```
+
+      Tipos obligatorios:
+        ```ts
+        type IntegrityCollection = 'catalog' | 'progress' | 'answers'
+
+        type IntegrityErrorCode =
+          | 'INVALID_ROOT'
+          | 'INVALID_RECORD'
+          | 'MISSING_FIELD'
+          | 'INVALID_TYPE'
+          | 'EMPTY_VALUE'
+          | 'DUPLICATE_ID'
+          | 'DUPLICATE_CHARACTER'
+          | 'INVALID_REFERENCE'
+          | 'INVALID_STATE'
+          | 'INVALID_COUNT'
+          | 'INVALID_TIMESTAMP'
+          | 'FUTURE_TIMESTAMP'
+          | 'INVALID_DATE_ORDER'
+
+        interface IntegrityValidationError {
+          collection: IntegrityCollection
+          index: number
+          field: string
+          code: IntegrityErrorCode
+          message: string
+        }
+
+        interface IntegrityValidationResult {
+          valid: boolean
+          errors: IntegrityValidationError[]
+        }
+        ```
+
+      Reglas comunes:
+        - la raíz debe ser un arreglo; si no, devolver `INVALID_ROOT` con índice `-1`;
+        - cada elemento debe ser un objeto no nulo y no puede ser un arreglo;
+        - acumular todos los errores sin lanzar excepciones;
+        - conservar el índice original de cada elemento;
+        - `valid` es `true` únicamente cuando `errors` está vacío.
+
+      Reglas del catálogo:
+        - reutilizar `validateKanjiRecords`;
+        - propagar sus errores conservando índice, campo y código;
+        - rechazar `id` duplicado con `DUPLICATE_ID`;
+        - rechazar `character` duplicado con `DUPLICATE_CHARACTER`;
+        - rechazar `targetReading.kana` o `targetReading.romaji` ausentes, no textuales o vacíos;
+        - rechazar equivalencias vacías o repetidas;
+        - rechazar `meaningEs.text` ausente, no textual, vacío o marcador ficticio.
+
+      Contrato exacto de progreso (`KanjiProgress`):
+        - campos obligatorios:
+          `kanjiId`, `state`, `correctCount`, `incorrectCount`,
+          `correctStreak`, `incorrectStreak`, `lastReviewedAt`,
+          `nextReviewAt`;
+        - `kanjiId`: cadena no vacía e incluida en `catalogIds`; de lo contrario `INVALID_REFERENCE`;
+        - no puede haber dos registros con el mismo `kanjiId`; el segundo produce `DUPLICATE_ID`;
+        - `state` solo puede ser `new`, `kana`, `no-kana` o `review`; de lo contrario `INVALID_STATE`;
+        - los cuatro contadores deben ser enteros mayores o iguales a cero; de lo contrario `INVALID_COUNT`;
+        - `lastReviewedAt` y `nextReviewAt` deben ser `null` o timestamps Unix en milisegundos enteros;
+        - un timestamp inválido produce `INVALID_TIMESTAMP`;
+        - un timestamp mayor que `nowMs` produce `FUTURE_TIMESTAMP`;
+        - si ambos timestamps existen, `nextReviewAt` no puede ser menor que `lastReviewedAt`; produce `INVALID_DATE_ORDER`.
+
+      Contrato exacto de respuesta (`AnswerRecord`):
+        - campos obligatorios:
+          `id`, `kanjiId`, `submittedAnswer`, `isCorrect`,
+          `answeredAt`, `learningState`;
+        - `id`: cadena no vacía; su ausencia o tipo incorrecto produce `MISSING_FIELD`, `INVALID_TYPE` o `EMPTY_VALUE`;
+        - no puede haber dos respuestas con el mismo `id`; el segundo produce `DUPLICATE_ID`;
+        - `kanjiId`: cadena no vacía incluida en `catalogIds`; de lo contrario `INVALID_REFERENCE`;
+        - `submittedAnswer`: debe ser una cadena; no se rechaza una cadena vacía porque representa un envío sin respuesta;
+        - `isCorrect`: debe ser booleano; de lo contrario `INVALID_TYPE`;
+        - `answeredAt`: entero Unix en milisegundos mayor que cero y no mayor que `nowMs`;
+        - timestamp inválido produce `INVALID_TIMESTAMP`;
+        - timestamp futuro produce `FUTURE_TIMESTAMP`;
+        - `learningState` solo puede ser `new`, `kana`, `no-kana` o `review`; de lo contrario `INVALID_STATE`.
+
+      Restricciones:
+        - no modificar ni normalizar los datos de entrada;
+        - no eliminar duplicados;
+        - no ordenar las colecciones;
+        - no modificar entidades ni repositorios existentes;
+        - `catalogIds` debe tratarse como conjunto de referencias válidas.
+
+      Fixtures obligatorios:
+        - catálogo válido;
+        - catálogo con `id` y `character` duplicados;
+        - catálogo con lectura vacía y significado vacío;
+        - progreso válido en cada estado;
+        - progreso con campo ausente, tipo incorrecto, estado inválido y contador negativo;
+        - progreso con `kanjiId` inexistente;
+        - progreso duplicado;
+        - progreso con timestamp futuro y fechas invertidas;
+        - respuesta válida correcta e incorrecta;
+        - respuesta con campo ausente, tipo incorrecto y estado inválido;
+        - respuesta con `kanjiId` inexistente;
+        - respuesta duplicada;
+        - respuesta con `answeredAt` futuro o inválido;
+        - registros `null`, primitivos y arreglos;
+        - colecciones vacías válidas.
+
+      Validación obligatoria:
+        - ejecutar:
+          `npm test -- src/data/integrity/DataIntegrityValidator.test.ts`
+        - todas las pruebas deben pasar;
+        - verificar que cada error contenga `collection`, `index`, `field`, `code` y `message`;
+        - ejecutar `git diff --check`.
 
 ## Fase 12: preparación de producción
 
