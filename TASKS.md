@@ -1719,9 +1719,47 @@
       Objetivo: comprobar el flujo primera exposición → ejercicio con kana → ejercicio sin kana → resultado → siguiente ejercicio.
       Validación: ejecutar el flujo completo sin intervención manual.
 
-- [ ] Crear pruebas de persistencia del progreso
-      Objetivo: comprobar que los resultados sobrevivan al cierre y reapertura de la aplicación.
-      Validación: guardar progreso, recargar datos y comparar los estados.
+- [x] Crear pruebas de persistencia del progreso
+      Objetivo: comprobar que el progreso sobreviva al cierre y reapertura de la aplicación.
+
+      Archivos obligatorios:
+        - `src/data/repositories/IndexedDbProgressRepository.persistence.test.ts`
+        - actualizar `package.json` y `package-lock.json` para añadir `fake-indexeddb` como dependencia de desarrollo.
+
+      Entorno obligatorio:
+        - utilizar `fake-indexeddb` para proporcionar IndexedDB en Vitest;
+        - utilizar la base `app-japones`;
+        - utilizar la versión `1`;
+        - utilizar el object store `kanjiProgress`;
+        - utilizar `kanjiId` como clave primaria;
+        - borrar la base antes y después de cada prueba.
+
+      Simulación de cierre y reapertura:
+        1. crear una instancia de `IndexedDbProgressRepository`;
+        2. guardar un progreso;
+        3. cerrar la conexión IndexedDB;
+        4. crear una nueva instancia del repositorio;
+        5. leer el progreso con `get()`;
+        6. comprobar que los datos coincidan exactamente.
+
+      Estados obligatorios:
+        - `"new"` con contadores en cero;
+        - `"kana"` con una racha correcta;
+        - `"no-kana"` con aciertos y errores;
+        - `"review"` con `lastReviewedAt` y `nextReviewAt`.
+
+      Casos adicionales:
+        - progreso inexistente;
+        - varios kanji en `getAll()`;
+        - reemplazo del mismo `kanjiId`;
+        - conservación exacta de timestamps;
+        - conservación exacta de contadores y rachas.
+
+      Validación:
+        - ejecutar `npm test -- src/data/repositories/IndexedDbProgressRepository.persistence.test.ts`;
+        - todas las pruebas deben pasar;
+        - no usar mocks del repositorio;
+        - comprobar que la lectura posterior a la reapertura provenga de IndexedDB persistente.
 
 - [ ] Crear validación automática de integridad de datos
       Objetivo: detectar kanji duplicados, lecturas vacías, significados vacíos y referencias inválidas.

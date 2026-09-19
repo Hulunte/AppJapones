@@ -76,7 +76,12 @@ describe('IndexedDbProgressRepository persistence', () => {
     }
     await closeDatabaseConnection()
 
-    await expect(new IndexedDbProgressRepository().getAll()).resolves.toEqual(progress)
+    const persisted = await new IndexedDbProgressRepository().getAll()
+
+    const sortByKanjiId = (items: readonly typeof progress[number][]) =>
+      [...items].sort((a, b) => a.kanjiId.localeCompare(b.kanjiId))
+
+    expect(sortByKanjiId(persisted)).toEqual(sortByKanjiId(progress))
   })
 
   it('reemplaza el progreso con el mismo kanjiId y conserva sus valores exactos tras reabrir', async () => {
