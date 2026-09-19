@@ -75,5 +75,6 @@ describe('RomajiInput', () => {
     expect(input.props.inputMode).toBe('latin')
     expect(input.props.autoComplete).toBe('off')
     expect(input.props.spellCheck).toBe(false)
+    expect(input.props.style).toMatchObject({ minWidth: 44, minHeight: 44, fontSize: 16 })
   })
 })

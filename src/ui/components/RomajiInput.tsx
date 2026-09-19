@@ -28,11 +28,17 @@ export function RomajiInput({
         id="romaji-input"
         type="text"
         value={value}
-        inputMode="latin"
+        inputMode={'latin' as never}
         autoComplete="off"
         spellCheck={false}
         disabled={disabled}
         autoFocus={autoFocus}
+        style={{
+          boxSizing: 'border-box',
+          minWidth: 44,
+          minHeight: 44,
+          fontSize: 16,
+        }}
         onChange={(event) => onChange(event.target.value)}
         onKeyDown={handleKeyDown}
       />

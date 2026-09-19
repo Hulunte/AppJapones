@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import type { StudyPrompt, StudyResult, SubmitAnswerCommand } from '../../learning/StudySession'
 import { AnswerFeedback } from '../components/AnswerFeedback'
 import { RomajiInput } from '../components/RomajiInput'
@@ -40,26 +40,32 @@ export function NoKanaExerciseScreen({
   const [value, setValue] = useState('')
   const [disabled, setDisabled] = useState(false)
   const [hasSubmitError, setHasSubmitError] = useState(false)
+  const isSubmitting = useRef(false)
 
   if (prompt.state !== 'no-kana') {
     return <main role="alert">Este ejercicio no está disponible para el estado de aprendizaje actual.</main>
   }
 
   const handleSubmit = () => {
-    if (disabled) {
+    if (isSubmitting.current) {
       return
     }
 
+    isSubmitting.current = true
     setDisabled(true)
     void submitNoKanaAnswer({
       command: { kanjiId: prompt.kanjiId, answer: value },
       onSubmit,
       onResult: (result) => {
+        setValue('')
         setHasSubmitError(false)
         onResult(result)
       },
       onFailure: () => setHasSubmitError(true),
-    }).finally(() => setDisabled(false))
+    }).finally(() => {
+      isSubmitting.current = false
+      setDisabled(false)
+    })
   }
 
   return (

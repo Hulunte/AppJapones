@@ -110,6 +110,13 @@ export function StudyFlow({ session }: StudyFlowProps) {
   const [endError, setEndError] = React.useState<string | null>(null)
   const [isEnding, setIsEnding] = React.useState(false)
   const hasEnded = React.useRef(false)
+  const resultContainerRef = React.useRef<HTMLDivElement>(null)
+
+  React.useEffect(() => {
+    if (view.kind === 'result') {
+      resultContainerRef.current?.querySelector<HTMLButtonElement>('button')?.focus()
+    }
+  }, [view])
 
   const showPrompt = React.useCallback((prompt: StudyPrompt) => {
     if (!hasEnded.current) {
@@ -193,12 +200,12 @@ export function StudyFlow({ session }: StudyFlowProps) {
   if (view.kind === 'result') {
     const ResultScreen = view.result.isCorrect ? CorrectAnswerResult : IncorrectAnswerResult
     return (
-      <>
+      <div ref={resultContainerRef}>
         <ResultScreen result={view.result} onContinue={handleContinue} disabled={isAdvancing} />
         <button type="button" onClick={handleEnd} disabled={isEnding}>Finalizar sesión</button>
         {nextError === null ? null : <p role="alert">{nextError}</p>}
         {endError === null ? null : <p role="alert">{endError}</p>}
-      </>
+      </div>
     )
   }
 

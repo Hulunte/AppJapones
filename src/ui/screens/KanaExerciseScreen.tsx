@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import type { StudyPrompt, SubmitAnswerCommand } from '../../learning/StudySession'
 import { AnswerFeedback } from '../components/AnswerFeedback'
 import { RomajiInput } from '../components/RomajiInput'
@@ -12,20 +12,30 @@ export type KanaExerciseScreenProps = {
 export function KanaExerciseScreen({ prompt, onSubmit }: KanaExerciseScreenProps) {
   const [value, setValue] = useState('')
   const [disabled, setDisabled] = useState(false)
+  const [hasSubmitError, setHasSubmitError] = useState(false)
+  const isSubmitting = useRef(false)
 
   if (prompt.state !== 'kana') {
     return null
   }
 
-  const handleSubmit = () => {
-    if (disabled) {
+  const handleSubmit = async () => {
+    if (isSubmitting.current) {
       return
     }
 
+    isSubmitting.current = true
     setDisabled(true)
-    void onSubmit({ kanjiId: prompt.kanjiId, answer: value }).finally(() => {
+    try {
+      await onSubmit({ kanjiId: prompt.kanjiId, answer: value })
+      setValue('')
+      setHasSubmitError(false)
+    } catch {
+      setHasSubmitError(true)
+    } finally {
+      isSubmitting.current = false
       setDisabled(false)
-    })
+    }
   }
 
   return (
@@ -41,6 +51,7 @@ export function KanaExerciseScreen({ prompt, onSubmit }: KanaExerciseScreenProps
         autoFocus
       />
       <button type="button" onClick={handleSubmit} disabled={disabled}>Responder</button>
+      {hasSubmitError ? <p role="alert">No se pudo registrar la respuesta. Inténtalo de nuevo.</p> : null}
     </main>
   )
 }
