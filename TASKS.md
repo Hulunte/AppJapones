@@ -1895,10 +1895,57 @@
 
 ## Fase 12: preparación de producción
 
-- [ ] Revisar configuración de producción
-      Objetivo: identificar configuraciones de desarrollo que no deben llegar a la versión de producción.
-      Regla: no introducir servicios de analítica, publicidad, autenticación o pagos sin una tarea específica.
-      Validación: ejecutar el build de producción disponible en el proyecto.
+- [x] Revisar configuración de producción
+      Objetivo: verificar que la aplicación pueda generarse y ejecutarse como producción sin configuraciones exclusivas de desarrollo.
+
+      Alcance obligatorio:
+        - `package.json` y `package-lock.json`;
+        - `vite.config.ts`;
+        - `tsconfig.json`, `tsconfig.app.json` y `tsconfig.node.json`;
+        - configuración PWA/service worker;
+        - imports y código de `src/`;
+        - archivos `.env*` versionados;
+        - configuración de pruebas y herramientas de desarrollo.
+
+      Criterios concretos:
+        - `npm run build` debe completar sin errores TypeScript ni Vite;
+        - el build debe generar `dist/`;
+        - no debe haber secretos, tokens, contraseñas ni credenciales en el repositorio;
+        - no deben existir URLs de localhost, puertos de desarrollo ni rutas absolutas locales en el bundle de producción;
+        - no deben quedar `console.log`, `debugger` ni mocks activos en código de producción;
+        - no deben activarse Vitest, jsdom, fake-indexeddb ni herramientas de prueba durante `npm run build`;
+        - no deben incluirse servicios de analítica, publicidad, autenticación, pagos o backend;
+        - las dependencias de ejecución deben estar en `dependencies` y las herramientas de desarrollo en `devDependencies`;
+        - no se deben cambiar las reglas de IndexedDB, PWA ni funcionamiento offline definido por la arquitectura;
+        - la configuración de TypeScript debe mantener `strict: true` y no introducir `any` para ocultar errores;
+        - el service worker y el manifiesto PWA deben seguir siendo generados correctamente.
+
+      Entregable obligatorio:
+        - crear `docs/PRODUCTION-CHECKLIST.md`;
+        - registrar cada criterio con estado `PASS`, `FAIL` o `N/A`;
+        - incluir los comandos ejecutados y sus resultados;
+        - listar explícitamente cualquier cambio realizado en configuración;
+        - si no se requieren cambios, indicarlo expresamente;
+        - incluir la fecha de revisión y la versión de Node/npm utilizada.
+
+      Restricciones:
+        - no añadir servicios externos;
+        - no modificar la lógica funcional de aprendizaje;
+        - no eliminar pruebas existentes;
+        - no ocultar fallos mediante exclusiones de TypeScript o Vite;
+        - cualquier cambio de configuración debe ser mínimo y justificarse en el checklist.
+
+      Validación obligatoria:
+        - ejecutar `npm test`;
+        - ejecutar `npm run build`;
+        - ejecutar `git diff --check`;
+        - comprobar que exista `dist/`;
+        - revisar que no haya secretos ni referencias a localhost:
+          ```powershell
+          rg -n -i "localhost|127\.0\.0\.1|password|passwd|secret|token|api[_-]?key|debugger|console\.log" src package.json vite.config.ts .env* 2>$null
+          ```
+        - todas las pruebas y el build deben finalizar correctamente;
+        - marcar la tarea como completada solo cuando `docs/PRODUCTION-CHECKLIST.md` esté creado y todos los criterios aplicables tengan estado `PASS`.
 
 - [ ] Revisar manejo de errores
       Objetivo: garantizar que errores de datos, almacenamiento o lógica no provoquen cierres inesperados sin información útil.
