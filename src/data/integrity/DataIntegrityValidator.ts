@@ -34,7 +34,7 @@ const states = new Set(['new', 'kana', 'no-kana', 'review'])
 
 export function validateCatalogIntegrity(records: unknown): IntegrityValidationResult {
   const validation = validateKanjiRecords(records)
-  const errors = validation.errors.map((validationError) => ({
+  const errors: IntegrityValidationError[] = validation.errors.map((validationError) => ({
     collection: 'catalog' as const,
     index: validationError.index,
     field: validationError.field,

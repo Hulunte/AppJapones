@@ -4,20 +4,20 @@ import type { AppSettingsRepository } from './AppSettingsRepository'
 
 describe('IndexedDbAppSettingsRepository', () => {
   it('coincide con el contrato AppSettingsRepository', () => {
-    const repository: AppSettingsRepository = new IndexedDbAppSettingsRepository(createIndexedDb() as IDBFactory)
+    const repository: AppSettingsRepository = new IndexedDbAppSettingsRepository(createIndexedDb() as unknown as IDBFactory)
 
     expect(repository).toBeInstanceOf(IndexedDbAppSettingsRepository)
   })
 
   it('considera pendiente el onboarding cuando no existe configuración', async () => {
-    const repository = new IndexedDbAppSettingsRepository(createIndexedDb() as IDBFactory)
+    const repository = new IndexedDbAppSettingsRepository(createIndexedDb() as unknown as IDBFactory)
 
     await expect(repository.get()).resolves.toEqual({ onboardingCompleted: false })
   })
 
   it('guarda y recupera la configuración en el object store appSettings', async () => {
     const indexedDb = createIndexedDb()
-    const repository = new IndexedDbAppSettingsRepository(indexedDb as IDBFactory)
+    const repository = new IndexedDbAppSettingsRepository(indexedDb as unknown as IDBFactory)
 
     await repository.save({ onboardingCompleted: true })
 
@@ -26,7 +26,7 @@ describe('IndexedDbAppSettingsRepository', () => {
   })
 
   it('reemplaza la configuración sin mutar el objeto recibido', async () => {
-    const repository = new IndexedDbAppSettingsRepository(createIndexedDb() as IDBFactory)
+    const repository = new IndexedDbAppSettingsRepository(createIndexedDb() as unknown as IDBFactory)
     const settings = { onboardingCompleted: true }
 
     await repository.save(settings)

@@ -6,6 +6,7 @@ export type AnswerFeedbackProps = {
 const feedbackByStatus = {
   question: {
     text: 'Escribe la lectura en romaji.',
+    icon: undefined,
     role: 'status',
     live: 'polite',
     style: { backgroundColor: '#f3f4f6', color: '#1f2937' },

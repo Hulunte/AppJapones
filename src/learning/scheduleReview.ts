@@ -46,7 +46,7 @@ function scheduleProgress(
   isCorrect: boolean,
   now: number | undefined,
 ): KanjiProgress {
-  if (!Number.isInteger(now) || now <= 0) {
+  if (typeof now !== 'number' || !Number.isInteger(now) || now <= 0) {
     throw new TypeError('now debe ser un timestamp Unix en milisegundos mayor que 0.')
   }
 

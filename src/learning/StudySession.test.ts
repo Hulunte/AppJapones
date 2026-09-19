@@ -136,17 +136,16 @@ describe('StudySession contract', () => {
     await Promise.resolve()
 
     expect(saveAnswerAndProgress).toHaveBeenCalledOnce()
-    expect(saveAnswerAndProgress.mock.calls[0]?.[0]).toMatchObject({
+    expect(saveAnswerAndProgress).toHaveBeenCalledWith(expect.objectContaining({
       isCorrect: false,
       kanjiId: kanji.id,
       submittedAnswer: 'incorrecta',
-    })
-    expect(saveAnswerAndProgress.mock.calls[0]?.[1]).toMatchObject({
+    }), expect.objectContaining({
       state: 'kana',
       incorrectCount: 1,
       correctStreak: 0,
       nextReviewAt: 1_700_086_400_000,
-    })
+    }))
 
     let resolved = false
     void resultPromise.then(() => { resolved = true })

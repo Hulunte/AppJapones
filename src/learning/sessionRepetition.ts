@@ -107,7 +107,7 @@ function validateKanjiId(kanjiId: unknown, index: number): void {
 }
 
 function validateTimestamp(value: unknown, field: string, index: number, now: number): void {
-  if (!Number.isInteger(value) || value <= 0) {
+  if (typeof value !== 'number' || !Number.isInteger(value) || value <= 0) {
     throw new SessionRepetitionError(
       index,
       field,
@@ -121,7 +121,7 @@ function validateTimestamp(value: unknown, field: string, index: number, now: nu
 }
 
 function validateSequence(sequence: unknown, index: number, sequences: Set<number>): void {
-  if (!Number.isInteger(sequence) || sequence <= 0) {
+  if (typeof sequence !== 'number' || !Number.isInteger(sequence) || sequence <= 0) {
     throw new SessionRepetitionError(index, 'sequence', 'debe ser un entero positivo')
   }
 

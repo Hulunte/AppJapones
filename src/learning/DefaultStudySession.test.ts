@@ -132,6 +132,9 @@ describe('DefaultStudySession', () => {
     const firstSession = new DefaultStudySession(dependencies)
     await firstSession.start(NOW)
     const savedResult = await firstSession.submit({ kanjiId: kanji.id, answer: 'hi' }, NOW)
+    if (typeof savedResult.nextReviewAt !== 'number') {
+      throw new Error('El resultado debe incluir nextReviewAt.')
+    }
 
     const restartedSession = new DefaultStudySession(dependencies)
     const recoveredPrompt = await restartedSession.start(new Date(savedResult.nextReviewAt))

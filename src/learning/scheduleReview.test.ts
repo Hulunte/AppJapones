@@ -6,7 +6,7 @@ describe('scheduleReview', () => {
   it('aumenta el intervalo de forma progresiva tras una secuencia de aciertos', () => {
     const day = 24 * 60 * 60 * 1000
     let now = 1_700_000_000_000
-    let progress = {
+    let progress: ReturnType<typeof createInitialProgress> = {
       ...createInitialProgress('日'),
       lastReviewedAt: now - day,
       nextReviewAt: now,
