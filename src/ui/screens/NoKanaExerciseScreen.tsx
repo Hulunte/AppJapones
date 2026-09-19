@@ -83,7 +83,7 @@ export function NoKanaExerciseScreen({
       />
       <button type="button" onClick={handleSubmit} disabled={disabled}>Responder</button>
       {hasSubmitError
-        ? <ErrorMessage message="No se pudo registrar la respuesta." onRetry={handleSubmit} />
+        ? <ErrorMessage message="No se pudo guardar tu progreso. Inténtalo de nuevo." onRetry={handleSubmit} />
         : null}
     </main>
   )

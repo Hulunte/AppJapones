@@ -191,7 +191,7 @@ describe('integración del flujo de estudio', () => {
       enterAnswer(container!.querySelector('input')!, 'hi')
       click(buttonNamed('Responder')!)
     })
-    await vi.waitFor(() => expect(container?.querySelector('[role="alert"] p')?.textContent).toBe('No se pudo registrar la respuesta.'))
+    await vi.waitFor(() => expect(container?.querySelector('[role="alert"] p')?.textContent).toBe('No se pudo guardar tu progreso. Inténtalo de nuevo.'))
     expect((container?.querySelector('input') as HTMLInputElement).value).toBe('hi')
     expect(container?.textContent).not.toContain('Respuesta correcta')
     expect(container?.textContent).not.toContain('ConstraintError')

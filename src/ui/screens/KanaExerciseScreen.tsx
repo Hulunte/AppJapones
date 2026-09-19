@@ -54,7 +54,7 @@ export function KanaExerciseScreen({ prompt, onSubmit }: KanaExerciseScreenProps
       />
       <button type="button" onClick={handleSubmit} disabled={disabled}>Responder</button>
       {hasSubmitError
-        ? <ErrorMessage message="No se pudo registrar la respuesta." onRetry={() => { void handleSubmit() }} />
+        ? <ErrorMessage message="No se pudo guardar tu progreso. Inténtalo de nuevo." onRetry={() => { void handleSubmit() }} />
         : null}
     </main>
   )

@@ -109,13 +109,22 @@ describe('selectNextKanji', () => {
     expect(result?.id).toBe('vencido')
   })
 
-  it('devuelve undefined cuando no hay repasos pendientes ni kanji nuevos', () => {
+  it('reanuda un ejercicio iniciado sin fecha de repaso antes de presentar kanji nuevos', () => {
     const result = selectNextKanji(
-      [createKanji('futuro', 50, 1), createKanji('sin-fecha', 50, 2)],
+      [createKanji('nuevo', 100, 1), createKanji('sin-fecha', 50, 2)],
       [
-        createProgress('futuro', 'review', now + 1),
         createProgress('sin-fecha', 'kana', null),
       ],
+      now,
+    )
+
+    expect(result?.id).toBe('sin-fecha')
+  })
+
+  it('devuelve undefined cuando solo hay repasos futuros', () => {
+    const result = selectNextKanji(
+      [createKanji('futuro', 50, 1)],
+      [createProgress('futuro', 'review', now + 1)],
       now,
     )
 

@@ -60,6 +60,17 @@ export function rankNextKanjiCandidates(
     return [...pendingReviews].sort(comparePendingReviews).map(({ kanji: item }) => item)
   }
 
+  const activeLearning = candidates.filter(
+    ({ progress: itemProgress }) =>
+      itemProgress !== undefined &&
+      (itemProgress.state === 'kana' || itemProgress.state === 'no-kana') &&
+      itemProgress.nextReviewAt === null,
+  )
+
+  if (activeLearning.length > 0) {
+    return orderInitialKanji(activeLearning.map(({ kanji: item }) => item))
+  }
+
   const newKanji = candidates.filter(
     ({ progress: itemProgress }) => itemProgress === undefined || itemProgress.state === 'new',
   )
