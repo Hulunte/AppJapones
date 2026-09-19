@@ -1,12 +1,19 @@
 import type { StudyResult } from '../../learning/StudySession'
 import { AnswerFeedback } from '../components/AnswerFeedback'
-import '../accessibility/accessibility.css'
+import { AppShell } from '../components/AppShell'
+import { AxolotlMascot } from '../components/AxolotlMascot'
+import { PrimaryButton } from '../components/PrimaryButton'
+import './StudyScreens.css'
 
 export type CorrectAnswerResultProps = {
   result: StudyResult
   onContinue: () => void
   disabled?: boolean
 }
+
+const studyNavigation = [
+  { label: 'Estudio', href: '#estudio', current: true },
+] as const
 
 function hasCorrectAnswerDetails(
   result: StudyResult,
@@ -25,16 +32,40 @@ function hasCorrectAnswerDetails(
 /** Muestra un resultado correcto que ya ha sido resuelto y persistido por la sesión. */
 export function CorrectAnswerResult({ result, onContinue, disabled = false }: CorrectAnswerResultProps) {
   if (!hasCorrectAnswerDetails(result)) {
-    return <main role="alert">El resultado de estudio no es válido para una respuesta correcta.</main>
+    return (
+      <AppShell title="Resultado no disponible" navigationItems={studyNavigation}>
+        <p role="alert">El resultado de estudio no es válido para una respuesta correcta.</p>
+      </AppShell>
+    )
   }
 
   return (
-    <main>
-      <AnswerFeedback status="correct" />
-      <h1>{result.character}</h1>
-      <p>{result.targetReading.romaji}</p>
-      <p>{result.meaningEs}</p>
-      <button type="button" onClick={onContinue} disabled={disabled} autoFocus>Continuar</button>
-    </main>
+    <AppShell title="¡Muy bien!" navigationItems={studyNavigation}>
+      <div className="study-screen">
+        <section className="study-screen__content" aria-label="Kanji respondido correctamente">
+          <div className="study-screen__mascot">
+            <AxolotlMascot size="sm" mood="celebrating" />
+          </div>
+          <div className="study-screen__prompt">
+            <p className="study-screen__eyebrow">Respuesta correcta</p>
+            <p className="study-screen__kanji" lang="ja">{result.character}</p>
+          </div>
+        </section>
+
+        <section className="study-screen__help" aria-label="Detalles de la respuesta">
+          <div className="study-screen__feedback"><AnswerFeedback status="correct" /></div>
+          <dl className="study-screen__details">
+            <dt>Lectura</dt>
+            <dd>{result.targetReading.romaji}</dd>
+            <dt>Significado</dt>
+            <dd>{result.meaningEs}</dd>
+          </dl>
+        </section>
+
+        <div className="study-screen__action">
+          <PrimaryButton onClick={onContinue} disabled={disabled} autoFocus>Continuar</PrimaryButton>
+        </div>
+      </div>
+    </AppShell>
   )
 }

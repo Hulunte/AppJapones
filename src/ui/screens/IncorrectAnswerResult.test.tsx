@@ -1,6 +1,8 @@
+import { Children, isValidElement, type ReactElement, type ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 import type { StudyResult } from '../../learning/StudySession'
+import { PrimaryButton } from '../components/PrimaryButton'
 import { IncorrectAnswerResult } from './IncorrectAnswerResult'
 
 const incorrectResult: StudyResult = {
@@ -12,6 +14,13 @@ const incorrectResult: StudyResult = {
   isCorrect: false,
   nextState: 'kana',
   nextReviewAt: 1_700_086_400_000,
+}
+
+function findElement(node: ReactNode, type: ReactElement['type']): ReactElement | undefined {
+  if (!isValidElement(node)) return undefined
+  if (node.type === type) return node
+  const props = node.props as { children?: ReactNode }
+  return Children.toArray(props.children).map((child) => findElement(child, type)).find(Boolean)
 }
 
 describe('IncorrectAnswerResult', () => {
@@ -36,14 +45,17 @@ describe('IncorrectAnswerResult', () => {
     expect(markup).toContain('día')
     expect(markup).toContain(`Próximo repaso: ${new Date(incorrectResult.nextReviewAt!).toLocaleString('es-ES')}`)
     expect(markup).toContain('>Continuar</button>')
+    expect(markup).toContain('<main class="app-shell__main"')
+    expect(markup).toContain('aria-label="Kanji que necesita práctica"')
+    expect(markup).toContain('class="study-screen__action"')
+    expect(markup).toContain('class="primary-button"')
   })
 
   it('ejecuta onContinue una sola vez sin registrar otra respuesta', () => {
     const onContinue = vi.fn()
     const element = IncorrectAnswerResult({ result: incorrectResult, onContinue })
-    const button = element.props.children[6]
-
-    button.props.onClick()
+    const button = findElement(element, PrimaryButton)
+    ;(button?.props as { onClick?: () => void }).onClick?.()
 
     expect(onContinue).toHaveBeenCalledOnce()
   })

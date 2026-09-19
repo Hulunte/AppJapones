@@ -29,8 +29,21 @@ describe('NoKanaExerciseScreen', () => {
     expect(markup).toContain('日')
     expect(markup).toContain('Escribe la lectura en romaji.')
     expect(markup).not.toContain('ひ')
-    expect(markup).not.toContain('hi')
-    expect(markup).not.toContain('día')
+    expect(markup).not.toContain('>hi<')
+    expect(markup).not.toContain('>día<')
+  })
+
+  it('presenta el contenido principal y la acción primaria en regiones separadas', () => {
+    const markup = renderToStaticMarkup(
+      <NoKanaExerciseScreen prompt={noKanaPrompt} onSubmit={vi.fn()} onResult={vi.fn()} />,
+    )
+
+    expect(markup).toContain('<main class="app-shell__main"')
+    expect(markup).toContain('aria-label="Kanji del ejercicio"')
+    expect(markup).toContain('aria-label="Instrucciones del ejercicio"')
+    expect(markup).toContain('class="study-screen__action"')
+    expect(markup).toContain('class="primary-button"')
+    expect(markup).toContain('>Responder</button>')
   })
 
   it('genera el comando correcto, lo entrega a onSubmit y comunica el resultado', async () => {
@@ -54,8 +67,9 @@ describe('NoKanaExerciseScreen', () => {
       <NoKanaExerciseScreen prompt={prompt} onSubmit={vi.fn()} onResult={vi.fn()} />,
     )
 
-    expect(markup).toBe(
-      '<main><p role="alert">Este ejercicio no está disponible para el estado de aprendizaje actual.</p></main>',
+    expect(markup).toContain('<main class="app-shell__main"')
+    expect(markup).toContain(
+      '<p role="alert">Este ejercicio no está disponible para el estado de aprendizaje actual.</p>',
     )
   })
 

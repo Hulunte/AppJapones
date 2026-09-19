@@ -1,12 +1,19 @@
 import type { StudyResult } from '../../learning/StudySession'
 import { AnswerFeedback } from '../components/AnswerFeedback'
-import '../accessibility/accessibility.css'
+import { AppShell } from '../components/AppShell'
+import { AxolotlMascot } from '../components/AxolotlMascot'
+import { PrimaryButton } from '../components/PrimaryButton'
+import './StudyScreens.css'
 
 export type IncorrectAnswerResultProps = {
   result: StudyResult
   onContinue: () => void
   disabled?: boolean
 }
+
+const studyNavigation = [
+  { label: 'Estudio', href: '#estudio', current: true },
+] as const
 
 function hasIncorrectAnswerDetails(
   result: StudyResult,
@@ -30,18 +37,42 @@ function hasIncorrectAnswerDetails(
 /** Muestra un error ya persistido, sin volver a registrar ni avanzar la sesión. */
 export function IncorrectAnswerResult({ result, onContinue, disabled = false }: IncorrectAnswerResultProps) {
   if (!hasIncorrectAnswerDetails(result)) {
-    return <main role="alert">El resultado de estudio no es válido para una respuesta incorrecta.</main>
+    return (
+      <AppShell title="Resultado no disponible" navigationItems={studyNavigation}>
+        <p role="alert">El resultado de estudio no es válido para una respuesta incorrecta.</p>
+      </AppShell>
+    )
   }
 
   return (
-    <main>
-      <AnswerFeedback status="incorrect" />
-      <h1>{result.character}</h1>
-      <p>{result.submittedAnswer}</p>
-      <p>{result.correctReading}</p>
-      <p>{result.meaningEs}</p>
-      <p role="status">Próximo repaso: {new Date(result.nextReviewAt).toLocaleString('es-ES')}</p>
-      <button type="button" onClick={onContinue} disabled={disabled} autoFocus>Continuar</button>
-    </main>
+    <AppShell title="Sigue practicando" navigationItems={studyNavigation}>
+      <div className="study-screen">
+        <section className="study-screen__content" aria-label="Kanji que necesita práctica">
+          <div className="study-screen__mascot">
+            <AxolotlMascot size="sm" mood="encouraging" />
+          </div>
+          <div className="study-screen__prompt">
+            <p className="study-screen__eyebrow">Vamos a repasarlo</p>
+            <p className="study-screen__kanji" lang="ja">{result.character}</p>
+          </div>
+        </section>
+
+        <section className="study-screen__help" aria-label="Corrección de la respuesta">
+          <div className="study-screen__feedback"><AnswerFeedback status="incorrect" /></div>
+          <p className="study-screen__answer">Tu respuesta: <strong>{result.submittedAnswer}</strong></p>
+          <dl className="study-screen__details">
+            <dt>Lectura correcta</dt>
+            <dd>{result.correctReading}</dd>
+            <dt>Significado</dt>
+            <dd>{result.meaningEs}</dd>
+          </dl>
+          <p role="status">Próximo repaso: {new Date(result.nextReviewAt).toLocaleString('es-ES')}</p>
+        </section>
+
+        <div className="study-screen__action">
+          <PrimaryButton onClick={onContinue} disabled={disabled} autoFocus>Continuar</PrimaryButton>
+        </div>
+      </div>
+    </AppShell>
   )
 }

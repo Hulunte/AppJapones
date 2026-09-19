@@ -1,15 +1,22 @@
 import { useRef, useState } from 'react'
 import type { StudyPrompt, StudyResult, SubmitAnswerCommand } from '../../learning/StudySession'
 import { AnswerFeedback } from '../components/AnswerFeedback'
+import { AppShell } from '../components/AppShell'
+import { AxolotlMascot } from '../components/AxolotlMascot'
 import { ErrorMessage } from '../components/ErrorMessage'
+import { PrimaryButton } from '../components/PrimaryButton'
 import { RomajiInput } from '../components/RomajiInput'
-import '../accessibility/accessibility.css'
+import './StudyScreens.css'
 
 export type NoKanaExerciseScreenProps = {
   prompt: StudyPrompt
   onSubmit: (command: SubmitAnswerCommand) => Promise<StudyResult>
   onResult: (result: StudyResult) => void
 }
+
+const studyNavigation = [
+  { label: 'Estudio', href: '#estudio', current: true },
+] as const
 
 type SubmitNoKanaAnswerOptions = {
   command: SubmitAnswerCommand
@@ -45,7 +52,11 @@ export function NoKanaExerciseScreen({
   const isSubmitting = useRef(false)
 
   if (prompt.state !== 'no-kana' && prompt.state !== 'review') {
-    return <main><p role="alert">Este ejercicio no está disponible para el estado de aprendizaje actual.</p></main>
+    return (
+      <AppShell title="Ejercicio no disponible" navigationItems={studyNavigation}>
+        <p role="alert">Este ejercicio no está disponible para el estado de aprendizaje actual.</p>
+      </AppShell>
+    )
   }
 
   const handleSubmit = () => {
@@ -71,20 +82,37 @@ export function NoKanaExerciseScreen({
   }
 
   return (
-    <main>
-      <AnswerFeedback status="question" />
-      <h1>{prompt.character}</h1>
-      <RomajiInput
-        value={value}
-        onChange={setValue}
-        onSubmit={handleSubmit}
-        disabled={disabled}
-        autoFocus
-      />
-      <button type="button" onClick={handleSubmit} disabled={disabled}>Responder</button>
-      {hasSubmitError
-        ? <ErrorMessage message="No se pudo guardar tu progreso. Inténtalo de nuevo." onRetry={handleSubmit} />
-        : null}
-    </main>
+    <AppShell title="Recuerda la lectura" navigationItems={studyNavigation}>
+      <div className="study-screen">
+        <section className="study-screen__content" aria-label="Kanji del ejercicio">
+          <div className="study-screen__mascot">
+            <AxolotlMascot size="sm" mood="encouraging" />
+          </div>
+          <div className="study-screen__prompt">
+            <p className="study-screen__eyebrow">Sin pistas</p>
+            <p className="study-screen__kanji" lang="ja">{prompt.character}</p>
+          </div>
+        </section>
+
+        <section className="study-screen__help" aria-label="Instrucciones del ejercicio">
+          <div className="study-screen__feedback"><AnswerFeedback status="question" /></div>
+          <p>Recuerda la lectura sin ayuda y escríbela en romaji.</p>
+        </section>
+
+        <div className="study-screen__action">
+          <RomajiInput
+            value={value}
+            onChange={setValue}
+            onSubmit={handleSubmit}
+            disabled={disabled}
+            autoFocus
+          />
+          <PrimaryButton onClick={handleSubmit} disabled={disabled}>Responder</PrimaryButton>
+          {hasSubmitError
+            ? <ErrorMessage message="No se pudo guardar tu progreso. Inténtalo de nuevo." onRetry={handleSubmit} />
+            : null}
+        </div>
+      </div>
+    </AppShell>
   )
 }

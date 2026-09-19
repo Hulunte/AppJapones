@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { readFileSync } from 'node:fs'
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import axe from 'axe-core'
@@ -81,11 +82,20 @@ describe('accesibilidad de las pantallas de estudio y progreso', () => {
     const onSubmit = vi.fn()
     const screen = await renderAndCheck(<KanaExerciseScreen prompt={kanaPrompt} onSubmit={onSubmit} />)
     const input = screen.querySelector('input')
-    const button = screen.querySelector('button')
+    const button = screen.querySelector('.primary-button') as HTMLButtonElement | null
+    const focusableElements = Array.from(
+      screen.querySelectorAll<HTMLElement>('a[href], input:not([disabled]), button:not([disabled])'),
+    )
 
     expect(input?.labels?.[0]?.textContent).toBe('Escribe la lectura en romaji')
     expect(input?.tabIndex).toBe(0)
     expect(button?.tabIndex).toBe(0)
+    expect(focusableElements.map((element) => element.textContent?.trim())).toEqual([
+      'Saltar al contenido principal',
+      '',
+      'Responder',
+      'Estudio●',
+    ])
     input?.focus()
     expect(document.activeElement).toBe(input)
     button?.focus()
@@ -94,6 +104,16 @@ describe('accesibilidad de las pantallas de estudio y progreso', () => {
       button?.dispatchEvent(new MouseEvent('click', { bubbles: true }))
     })
     expect(onSubmit).toHaveBeenCalledOnce()
+  })
+
+  it('define foco visible para la entrada y la acción primaria mediante los tokens visuales', () => {
+    const studyCss = readFileSync('src/ui/screens/StudyScreens.css', 'utf8')
+    const componentsCss = readFileSync('src/ui/components/ReusableComponents.css', 'utf8')
+
+    expect(studyCss).toContain('.study-screen__action .romaji-input:focus-visible')
+    expect(studyCss).toContain('box-shadow: var(--focus-ring)')
+    expect(componentsCss).toContain('.primary-button:focus-visible')
+    expect(componentsCss).toContain('box-shadow: var(--focus-ring)')
   })
 
   it('expone los anuncios informativos y de error con sus roles accesibles', async () => {

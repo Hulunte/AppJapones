@@ -21,8 +21,19 @@ describe('KanaExerciseScreen', () => {
     expect(markup).toContain('日')
     expect(markup).toContain('ひ')
     expect(markup).toContain('Escribe la lectura en romaji.')
-    expect(markup).not.toContain('hi')
-    expect(markup).not.toContain('día')
+    expect(markup).not.toContain('>hi<')
+    expect(markup).not.toContain('>día<')
+  })
+
+  it('presenta el contenido principal y la acción primaria en regiones separadas', () => {
+    const markup = renderToStaticMarkup(<KanaExerciseScreen prompt={kanaPrompt} onSubmit={vi.fn()} />)
+
+    expect(markup).toContain('<main class="app-shell__main"')
+    expect(markup).toContain('aria-label="Kanji del ejercicio"')
+    expect(markup).toContain('aria-label="Ayuda del ejercicio"')
+    expect(markup).toContain('class="study-screen__action"')
+    expect(markup).toContain('class="primary-button"')
+    expect(markup).toContain('>Responder</button>')
   })
 
   it('conecta RomajiInput con el estado local de la pantalla', () => {

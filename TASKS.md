@@ -2176,7 +2176,7 @@ Reglas generales de la fase:
         - comprobar nombres accesibles;
         - ejecutar las pruebas de accesibilidad existentes.
 
-- [ ] Rediseñar las pantallas de estudio
+- [x] Rediseñar las pantallas de estudio
       Componentes afectados: - `src/ui/screens/FirstExposureScreen.tsx` - `src/ui/screens/KanaExerciseScreen.tsx` - `src/ui/screens/NoKanaExerciseScreen.tsx` - `src/ui/screens/CorrectAnswerResult.tsx` - `src/ui/screens/IncorrectAnswerResult.tsx`
 
       Reglas visuales:
