@@ -2036,10 +2036,75 @@
         - ejecutar `git diff --check`;
         - marcar la tarea como completada solo si todas las pruebas pasan y cada fallo obligatorio tiene cobertura.
 
-- [ ] Ejecutar validación final del MVP
-      Objetivo: verificar que el flujo principal de aprendizaje funcione de extremo a extremo.
-      Flujo mínimo: abrir aplicación → seleccionar kanji nuevo → primera exposición → ejercicio con kana → responder → resultado → ejercicio sin kana → responder → registrar progreso → programar repaso → cerrar aplicación → abrir aplicación → recuperar progreso.
-      Validación: ejecutar el flujo completo y comprobar que todos los resultados coincidan con las reglas definidas en este archivo.
+- [x] Ejecutar validación final del MVP
+      Objetivo: verificar automáticamente y manualmente el flujo principal de aprendizaje y la persistencia del progreso.
+
+      Alcance:
+        - flujo de primera exposición;
+        - ejercicio con kana;
+        - evaluación de respuesta;
+        - resultado correcto e incorrecto;
+        - ejercicio sin kana;
+        - registro del progreso;
+        - programación del siguiente repaso;
+        - cierre y reapertura de la aplicación;
+        - recuperación del progreso desde IndexedDB.
+
+      Validación automatizada obligatoria:
+        - ejecutar:
+          `npm test -- src/ui/flows/StudyFlow.integration.test.tsx`
+        - ejecutar:
+          `npm test -- src/data/repositories/IndexedDbProgressRepository.persistence.test.ts`
+        - ejecutar:
+          `npm test`
+        - ejecutar:
+          `npm run build`
+        - todas las pruebas deben pasar;
+        - el build debe generar `dist/`.
+
+      Fallo controlado reproducible:
+        - implementar un adaptador de prueba activado únicamente cuando
+          `import.meta.env.DEV` sea `true` y la URL contenga
+          `?simulateStorageError=1`;
+        - con ese parámetro, la siguiente operación de lectura o guardado de
+          IndexedDB debe rechazar con un `DOMException` de tipo
+          `QuotaExceededError`;
+        - el adaptador no debe incluirse ni activarse en el build de producción;
+        - eliminar el parámetro de la URL debe restaurar el comportamiento normal;
+        - no modificar ni borrar datos reales automáticamente.
+
+      Validación manual del fallo:
+        1. ejecutar `npm run dev -- --host 127.0.0.1`;
+        2. abrir la aplicación en Chrome o Edge con viewport 375x667;
+        3. añadir `?simulateStorageError=1` a la URL;
+        4. iniciar un ejercicio y enviar una respuesta;
+        5. comprobar que aparece exactamente:
+           `No se pudo guardar tu progreso. Inténtalo de nuevo.`;
+        6. comprobar que el ejercicio activo y la respuesta permanecen visibles;
+        7. comprobar que aparece el botón accesible `Reintentar`;
+        8. pulsar `Reintentar` y verificar que el fallo se reproduce sin duplicar
+           el `AnswerRecord`;
+        9. quitar `?simulateStorageError=1`, recargar y repetir el envío;
+        10. comprobar que el guardado funciona y que la aplicación avanza al
+            resultado correspondiente.
+
+      Entregable obligatorio:
+        - crear `docs/FINAL-MVP-VALIDATION.md`;
+        - registrar fecha, commit validado, sistema operativo, versión de Node/npm y navegador;
+        - incluir una tabla con cada paso, resultado esperado, resultado observado y estado `PASS` o `FAIL`;
+        - incluir los comandos automatizados ejecutados y sus resultados;
+        - incluir cualquier incidencia encontrada y su resolución;
+        - declarar explícitamente si el MVP está `APTO` o `NO APTO`.
+
+      Criterios de aceptación:
+        - la prueba automatizada de integración pasa;
+        - la prueba de persistencia pasa;
+        - `npm test` y `npm run build` pasan;
+        - el flujo manual completo termina sin errores;
+        - el progreso sobrevive al cierre y reapertura;
+        - no se pierde ni duplica una respuesta;
+        - `docs/FINAL-MVP-VALIDATION.md` contiene todos los resultados;
+        - marcar la tarea como completada solo si todos los pasos aplicables tienen estado `PASS`.
 
 ## Fuera del MVP actual
 
