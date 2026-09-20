@@ -2234,6 +2234,221 @@ Reglas generales de la fase:
         - comprobar manualmente 375x667 y 1280x800;
         - marcar la tarea como completada solo si no hay regresiones funcionales ni accesibles.
 
+## Fase 14: aplicación de escritorio para Windows
+
+Reglas generales:
+
+- reutilizar la aplicación React/Vite existente;
+- usar Tauri 2 como contenedor de escritorio;
+- generar únicamente Windows x64 en esta fase;
+- no modificar la lógica de aprendizaje ni los repositorios;
+- mantener funcionamiento offline;
+- no crear todavía versiones Android o Apple;
+- no crear todavía el logo definitivo;
+- usar un icono temporal basado en la mascota ajolote;
+- no incluir analítica, publicidad, autenticación ni servicios externos.
+
+- [x] Preparar y verificar el entorno de compilación de Windows
+      Objetivo: comprobar que el equipo puede compilar una aplicación Tauri 2 antes de integrarla en este repositorio.
+
+      Requisitos:
+        - Windows 10 u 11 de 64 bits;
+        - Node.js y npm;
+        - Rust estable mediante `rustup`;
+        - Microsoft Visual Studio Build Tools con:
+          - Desktop development with C++;
+          - Windows 10/11 SDK;
+        - WebView2 Runtime Evergreen.
+
+      Entregable:
+        - crear o actualizar `docs/WINDOWS-DESKTOP.md`;
+        - registrar fecha, sistema operativo, arquitectura y versiones de:
+          Node.js, npm, Rust, Cargo, `@tauri-apps/cli` y WebView2;
+        - registrar los comandos ejecutados y sus resultados;
+        - documentar cualquier requisito faltante sin modificar todavía la aplicación.
+
+      Comprobación de herramientas:
+        ```powershell
+        node --version
+        npm --version
+        rustc --version
+        cargo --version
+        rustup show active-toolchain
+        npx @tauri-apps/cli@2 --version
+        ```
+
+      Comprobación de Visual Studio Build Tools:
+        ```powershell
+        Get-Command cl.exe -ErrorAction SilentlyContinue
+        Get-Command link.exe -ErrorAction SilentlyContinue
+        ```
+        - ambos comandos deben devolver una ruta válida;
+        - si no devuelven ruta, iniciar PowerShell desde
+          `Developer PowerShell for VS` o instalar el workload requerido.
+
+      Comprobación exacta de WebView2:
+        ```powershell
+        $roots = @(
+          'HKLM:\SOFTWARE\Microsoft\EdgeUpdate\Clients',
+          'HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients',
+          'HKCU:\Software\Microsoft\EdgeUpdate\Clients'
+        )
+
+        $webView2 = foreach ($root in $roots) {
+          Get-ChildItem $root -ErrorAction SilentlyContinue |
+            ForEach-Object {
+              Get-ItemProperty $_.PSPath -ErrorAction SilentlyContinue
+            } |
+            Where-Object {
+              $_.name -match 'WebView2'
+            } |
+            Select-Object name, pv
+        }
+
+        $webView2
+        if (-not $webView2) {
+          throw 'WebView2 Runtime no encontrado.'
+        }
+        ```
+        - debe aparecer `Microsoft Edge WebView2 Runtime`;
+        - `pv` debe contener una versión numérica;
+        - registrar ese valor en `docs/WINDOWS-DESKTOP.md`.
+
+      Comprobación de compilación Tauri antes de integrar la aplicación:
+        - no modificar todavía `src/`, `src-tauri/` ni `package.json` del proyecto;
+        - crear un proyecto Tauri desechable fuera del repositorio:
+          ```powershell
+          $smokePath = Join-Path $env:TEMP 'app-japones-tauri-smoke'
+          if (Test-Path $smokePath) {
+            Remove-Item -LiteralPath $smokePath -Recurse -Force
+          }
+
+          npm create tauri-app@latest $smokePath
+          ```
+        - seleccionar durante el asistente:
+          - TypeScript/JavaScript;
+          - Vite;
+          - npm;
+          - plantilla mínima;
+        - compilar el proyecto desechable:
+          ```powershell
+          Push-Location $smokePath
+          npm install
+          npm run tauri build
+          Pop-Location
+          ```
+        - la comprobación es correcta solo si `npm run tauri build` termina con código 0 y crea un instalador dentro de:
+          `src-tauri\target\release\bundle\`;
+        - eliminar el proyecto desechable después de registrar el resultado.
+
+      Restricciones:
+        - no integrar Tauri todavía;
+        - no modificar la lógica de aprendizaje;
+        - no instalar Android Studio, Xcode ni herramientas móviles;
+        - no aceptar una comprobación basada únicamente en `rustc`;
+        - no marcar la tarea como completada si WebView2 o la compilación smoke fallan.
+
+      Validación final:
+        - ejecutar todos los comandos anteriores;
+        - ejecutar `git diff --check`;
+        - confirmar que el repositorio no tenga cambios funcionales;
+        - marcar la tarea como completada únicamente si las herramientas,
+          WebView2 y la compilación Tauri desechable tienen estado `PASS`.
+
+- [ ] Integrar Tauri 2 con Vite
+      Archivos obligatorios: - `src-tauri/tauri.conf.json`; - `src-tauri/Cargo.toml`; - `src-tauri/src/main.rs`; - configuración necesaria en `package.json`; - actualización de `docs/WINDOWS-DESKTOP.md`.
+
+      Reglas:
+        - el frontend de desarrollo debe usar el servidor Vite existente;
+        - la compilación debe usar `dist/`;
+        - configurar una ventana inicial de 1280x800;
+        - tamaño mínimo de 375x667;
+        - impedir ventanas múltiples;
+        - permitir almacenamiento local e IndexedDB;
+        - no habilitar comandos nativos que la aplicación no necesite;
+        - mantener una política de seguridad restrictiva.
+
+      Validación:
+        - `npm run build`;
+        - `npm run tauri -- info`;
+        - comprobar que Tauri detecte correctamente el frontend.
+
+- [ ] Añadir iconos temporales de la aplicación
+      Archivos obligatorios: - `src-tauri/icons/`; - documentación de los archivos usados.
+
+      Reglas:
+        - usar una ilustración original del ajolote;
+        - generar iconos `.ico` para Windows;
+        - no presentarlos como logo definitivo;
+        - conservar la misma identidad visual en ventana, instalador y accesos directos.
+
+      Validación:
+        - comprobar que el instalador incluya el icono;
+        - comprobar que no haya referencias a rutas locales;
+        - ejecutar `git diff --check`.
+
+- [ ] Crear scripts de desarrollo y empaquetado
+      Scripts obligatorios en `package.json`: - `tauri:dev`; - `tauri:build`; - `tauri:info`.
+
+      Reglas:
+        - `tauri:dev` debe abrir la aplicación de escritorio conectada a Vite;
+        - `tauri:build` debe generar instaladores Windows;
+        - no reemplazar los scripts `dev`, `test` ni `build`;
+        - documentar los artefactos generados.
+
+      Validación:
+        - ejecutar `npm test`;
+        - ejecutar `npm run build`;
+        - ejecutar `npm run tauri:build`;
+        - comprobar que exista al menos uno de estos artefactos:
+          - `src-tauri/target/release/bundle/msi/*.msi`;
+          - `src-tauri/target/release/bundle/nsis/*.exe`.
+
+- [ ] Verificar persistencia y funcionamiento offline en Windows
+      Entorno: - Windows 10 u 11 x64; - instalador generado por Tauri; - aplicación sin conexión de red.
+
+      Casos obligatorios:
+        - instalar la aplicación;
+        - abrirla sin servidor Vite;
+        - completar onboarding;
+        - realizar una sesión de estudio;
+        - cerrar y volver a abrir la aplicación;
+        - comprobar que el progreso persista en IndexedDB;
+        - desconectar la red;
+        - comprobar que el flujo principal siga funcionando;
+        - desinstalar la aplicación;
+        - comprobar que el desinstalador finalice correctamente.
+
+      Entregable:
+        - registrar cada caso en `docs/WINDOWS-DESKTOP.md`;
+        - incluir resultado `PASS` o `FAIL`;
+        - registrar versión del instalador y sistema operativo utilizado.
+
+- [ ] Verificar seguridad y distribución del ejecutable
+      Criterios: - el bundle no debe contener secretos; - no debe incluir `localhost` ni URLs de desarrollo; - no debe abrir puertos de escucha en producción; - no debe solicitar permisos administrativos salvo durante instalación; - el ejecutable debe funcionar con el usuario estándar; - documentar que el instalador no está firmado digitalmente en esta fase; - documentar que la firma de código será una tarea futura.
+
+      Validación:
+        ```powershell
+        rg -n -i "localhost|127\.0\.0\.1|password|secret|token|api[_-]?key|debugger|console\.log" src src-tauri package.json
+        ```
+        - ejecutar `npm run build`;
+        - ejecutar `npm run tauri:build`;
+        - comprobar el instalador en una máquina o usuario limpio.
+
+- [ ] Validar y documentar la aplicación Windows
+      Entregable final: - completar `docs/WINDOWS-DESKTOP.md`; - incluir requisitos, instalación, ejecución, desinstalación,
+      persistencia, modo offline, limitaciones y artefactos; - registrar fecha, commit, versiones y resultados.
+
+      Validación obligatoria:
+        - `npm test`;
+        - `npm run build`;
+        - `npm run tauri:build`;
+        - `git diff --check`;
+        - instalación y desinstalación manual;
+        - prueba offline;
+        - prueba de persistencia después de cerrar y abrir;
+        - marcar la tarea como completada solo cuando todos los casos tengan `PASS`.
+
 ## Fuera del MVP actual
 
 Las siguientes características no deben implementarse hasta que exista una tarea específica para ellas:
