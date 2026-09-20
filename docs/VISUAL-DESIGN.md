@@ -114,9 +114,9 @@ Con `prefers-reduced-motion: reduce`, las animaciones y transiciones se reducen 
 | Dato | Valor |
 | --- | --- |
 | Fecha | 19 de septiembre de 2026 |
-| Commit revisado | `2f5845a` |
+| Commit revisado | `0313c56` |
 | Node / npm | Node `v24.16.0` / npm `11.13.0` |
-| Navegador | No disponible en la sesión; la conexión no expuso navegador integrado, Chrome ni Edge |
+| Navegador | No disponible en la sesión; la aplicación inició con Vite en `http://127.0.0.1:4173/`, pero la conexión no expuso navegador integrado, Chrome ni Edge |
 | Viewport móvil | 375 × 667 px — `BLOCKED`, no observado manualmente |
 | Viewport escritorio | 1280 × 800 px — `BLOCKED`, no observado manualmente |
 | Resultado global | `NO COMPLETADA` |
