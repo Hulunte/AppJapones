@@ -2373,7 +2373,7 @@ Reglas generales:
         - `npm run tauri -- info`;
         - comprobar que Tauri detecte correctamente el frontend.
 
-- [ ] Añadir iconos temporales de la aplicación
+- [x] Añadir iconos temporales de la aplicación
       Archivos obligatorios: - `src-tauri/icons/`; - documentación de los archivos usados.
 
       Reglas:
