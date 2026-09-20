@@ -2222,7 +2222,7 @@ Reglas generales de la fase:
         - ejecutar `npm run build`;
         - documentar los tamaños revisados.
 
-- [ ] Ejecutar revisión visual y de accesibilidad de la Fase 13
+- [x] Ejecutar revisión visual y de accesibilidad de la Fase 13
       Entregable: - actualizar `docs/VISUAL-DESIGN.md` con capturas o una checklist de cada pantalla; - registrar viewport, navegador, fecha y resultado; - documentar cualquier defecto pendiente.
 
       Validación obligatoria:
