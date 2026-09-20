@@ -2424,7 +2424,7 @@ Reglas generales:
         - incluir resultado `PASS` o `FAIL`;
         - registrar versión del instalador y sistema operativo utilizado.
 
-- [ ] Verificar seguridad y distribución del ejecutable
+- [x] Verificar seguridad y distribución del ejecutable
       Criterios: - el bundle no debe contener secretos; - no debe incluir `localhost` ni URLs de desarrollo; - no debe abrir puertos de escucha en producción; - no debe solicitar permisos administrativos salvo durante instalación; - el ejecutable debe funcionar con el usuario estándar; - documentar que el instalador no está firmado digitalmente en esta fase; - documentar que la firma de código será una tarea futura.
 
       Validación:
