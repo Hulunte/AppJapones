@@ -6,15 +6,20 @@ import type {
   StudySession,
   SubmitAnswerCommand,
 } from '../../learning/StudySession'
+import type { ProgressRepository } from '../../data/repositories/ProgressRepository'
+import type { Kanji } from '../../domain/kanji/Kanji'
 import { CorrectAnswerResult } from '../screens/CorrectAnswerResult'
 import { IncorrectAnswerResult } from '../screens/IncorrectAnswerResult'
 import { KanaExerciseScreen } from '../screens/KanaExerciseScreen'
 import { NoKanaExerciseScreen } from '../screens/NoKanaExerciseScreen'
 import { StudyCompleteScreen } from '../screens/StudyCompleteScreen'
 import { ErrorMessage } from '../components/ErrorMessage'
+import { FirstExposureFlow } from './FirstExposureFlow'
 
 export type StudyFlowProps = {
   session: StudySession
+  kanji: readonly Kanji[]
+  repository: ProgressRepository
   onBack?: () => void
   onDiagnostic?: (code: string) => void
 }
@@ -107,7 +112,13 @@ export function createEndSessionHandler({
 }
 
 /** Coordina la sesión; las pantallas sólo presentan y envían acciones del usuario. */
-export function StudyFlow({ session, onBack = () => undefined, onDiagnostic = defaultDiagnostic }: StudyFlowProps) {
+export function StudyFlow({
+  session,
+  kanji,
+  repository,
+  onBack = () => undefined,
+  onDiagnostic = defaultDiagnostic,
+}: StudyFlowProps) {
   const [view, setView] = React.useState<StudyView>({ kind: 'loading' })
   const [nextError, setNextError] = React.useState<string | null>(null)
   const [startError, setStartError] = React.useState<'catalog' | 'session' | null>(null)
@@ -229,6 +240,22 @@ export function StudyFlow({ session, onBack = () => undefined, onDiagnostic = de
     )
   }
 
+  if (view.prompt.state === 'new') {
+    const exposedKanji = kanji.find((item) => item.id === view.prompt.kanjiId)
+
+    if (exposedKanji !== undefined) {
+      return (
+        <FirstExposureFlow
+          kanji={exposedKanji}
+          repository={repository}
+          onStartKanaExercise={() => {
+            setView({ kind: 'prompt', prompt: toKanaPrompt(view.prompt) })
+          }}
+        />
+      )
+    }
+  }
+
   if (view.prompt.state === 'kana') {
     return (
       <>
@@ -250,6 +277,18 @@ export function StudyFlow({ session, onBack = () => undefined, onDiagnostic = de
   }
 
   return <UnavailableExercise onBack={onBack} onDiagnostic={onDiagnostic} />
+}
+
+function toKanaPrompt(prompt: StudyPrompt): StudyPrompt {
+  return {
+    kanjiId: prompt.kanjiId,
+    character: prompt.character,
+    targetReading: { kana: prompt.targetReading.kana },
+    state: 'kana',
+    showKana: true,
+    showRomaji: false,
+    showMeaning: false,
+  }
 }
 
 function UnavailableExercise({

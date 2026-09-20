@@ -2435,7 +2435,7 @@ Reglas generales:
         - ejecutar `npm run tauri:build`;
         - comprobar el instalador en una máquina o usuario limpio.
 
-- [ ] Integrar la primera exposición de kanji nuevos durante una sesión
+- [x] Integrar la primera exposición de kanji nuevos durante una sesión
       Archivos principales: `src/ui/flows/StudyFlow.tsx`, `src/ui/App.tsx` y `src/ui/flows/StudyFlow.integration.test.tsx`. Reutilizar `FirstExposureFlow` y `startFirstExposure`.
 
       Comportamiento: cuando `session.next()` devuelva un prompt con `state: "new"`, mostrar la primera exposición de ese kanji. Al continuar, guardar la transición `new → kana` en IndexedDB y mostrar el ejercicio con kana del mismo kanji. Si no quedan ejercicios, mostrar la pantalla de sesión completada, nunca «No hay un ejercicio disponible» por recibir un prompt `new`.

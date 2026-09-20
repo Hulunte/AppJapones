@@ -26,7 +26,7 @@ type AppState =
   | { kind: 'loading' }
   | { kind: 'error' }
   | { kind: 'first-exposure'; kanji: Kanji }
-  | { kind: 'study'; session: StudySession }
+  | { kind: 'study'; session: StudySession; progressRepository: IndexedDbProgressRepository }
 
 /** Compone los flujos del MVP con sus repositorios persistentes reales. */
 export default function App() {
@@ -55,6 +55,7 @@ export default function App() {
 
         setState({
           kind: 'study',
+          progressRepository,
           session: new DefaultStudySession({
             catalog,
             progressRepository,
@@ -89,6 +90,7 @@ export default function App() {
           void createStudyRepository().then((studyRepository) => {
             setState({
               kind: 'study',
+              progressRepository,
               session: new DefaultStudySession({
                 catalog,
                 progressRepository,
@@ -103,7 +105,7 @@ export default function App() {
     )
   }
 
-  return <StudyFlow session={state.session} />
+  return <StudyFlow session={state.session} kanji={catalogItems} repository={state.progressRepository} />
 }
 
 function findFirstNewKanji(progress: readonly KanjiProgress[]): Kanji | undefined {

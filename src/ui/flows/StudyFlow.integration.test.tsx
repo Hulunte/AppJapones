@@ -1,14 +1,18 @@
 // @vitest-environment jsdom
+import 'fake-indexeddb/auto'
 import * as React from 'react'
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { KanjiDataImportError } from '../../data/kanji/KanjiDataImporter'
+import { IndexedDbProgressRepository } from '../../data/repositories/IndexedDbProgressRepository'
+import { IndexedDbStudyRepository } from '../../data/repositories/IndexedDbStudyRepository'
 import type { ProgressRepository } from '../../data/repositories/ProgressRepository'
 import { Kanji } from '../../domain/kanji/Kanji'
-import { createInitialProgress, type KanjiProgress } from '../../domain/progress/KanjiProgress'
+import { createInitialProgress } from '../../domain/progress/KanjiProgress'
+import { DefaultStudySession } from '../../learning/DefaultStudySession'
+import { createReviewEngine } from '../../learning/ReviewEngine'
 import type { StudyPrompt, StudyResult, StudySession } from '../../learning/StudySession'
-import { FirstExposureFlow } from './FirstExposureFlow'
 import { StudyFlow } from './StudyFlow'
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
@@ -21,15 +25,14 @@ const firstKanji = new Kanji({
   learningOrder: 1,
   priority: 50,
 })
-const nextKanjiPrompt: StudyPrompt = {
-  kanjiId: 'tsuki',
+const secondKanji = new Kanji({
+  id: 'tsuki',
   character: '月',
-  targetReading: { kana: 'つき' },
-  state: 'kana',
-  showKana: true,
-  showRomaji: false,
-  showMeaning: false,
-}
+  targetReading: { kana: 'つき', romaji: 'tsuki', acceptedEquivalents: [] },
+  meaningEs: { text: 'luna' },
+  learningOrder: 2,
+  priority: 50,
+})
 const kanaPrompt: StudyPrompt = {
   kanjiId: firstKanji.id,
   character: firstKanji.character,
@@ -39,28 +42,27 @@ const kanaPrompt: StudyPrompt = {
   showRomaji: false,
   showMeaning: false,
 }
-const noKanaPrompt: StudyPrompt = {
-  ...kanaPrompt,
-  state: 'no-kana',
-  showKana: false,
-}
-
 let root: Root | undefined
 let container: HTMLDivElement | undefined
+
+beforeEach(async () => {
+  await deleteDatabase()
+})
 
 afterEach(async () => {
   await act(async () => root?.unmount())
   container?.remove()
   root = undefined
   container = undefined
+  await deleteDatabase()
 })
 
-function StudyJourney({ repository, session }: { repository: ProgressRepository; session: StudySession }) {
-  const [started, setStarted] = React.useState(false)
-
-  return started
-    ? <StudyFlow session={session} />
-    : <FirstExposureFlow kanji={firstKanji} repository={repository} onStartKanaExercise={() => setStarted(true)} />
+function createRepository(): ProgressRepository {
+  return {
+    getAll: vi.fn().mockResolvedValue([]),
+    get: vi.fn().mockResolvedValue(undefined),
+    save: vi.fn().mockResolvedValue(undefined),
+  }
 }
 
 function click(element: Element) {
@@ -74,67 +76,61 @@ function enterAnswer(input: HTMLInputElement, answer: string) {
 }
 
 describe('integración del flujo de estudio', () => {
-  it('recorre primera exposición, kana, sin kana, resultado y siguiente ejercicio automáticamente', async () => {
-    const progress = new Map<string, KanjiProgress>()
-    const repository: ProgressRepository = {
-      getAll: vi.fn(async () => [...progress.values()]),
-      get: vi.fn(async (kanjiId: string) => progress.get(kanjiId)),
-      save: vi.fn(async (item: KanjiProgress) => { progress.set(item.kanjiId, item) }),
+  it('integra la primera exposición del siguiente kanji y persiste su estado kana sin duplicar respuestas', async () => {
+    const kanji = [firstKanji, secondKanji]
+    const progressRepository = new IndexedDbProgressRepository()
+    const studyRepository = new IndexedDbStudyRepository()
+    const catalog = {
+      list: async () => kanji,
+      getById: async (kanjiId: string) => kanji.find((item) => item.id === kanjiId),
     }
-    const kanaResult: StudyResult = {
-      kanjiId: firstKanji.id, isCorrect: true, nextState: 'no-kana', character: '日',
-      targetReading: { romaji: 'hi' }, meaningEs: 'día',
-    }
-    const noKanaResult: StudyResult = { ...kanaResult, nextState: 'review' }
-    let submittedAnswers = 0
-    const submit = vi.fn(async () => {
-      submittedAnswers += 1
-      return submittedAnswers === 1 ? kanaResult : noKanaResult
+    const session = new DefaultStudySession({
+      catalog,
+      progressRepository,
+      studyRepository,
+      reviewEngine: createReviewEngine(),
+      answerIdGenerator: {
+        next: ({ sequence }) => `answer-${sequence}`,
+      },
     })
-    const session: StudySession = {
-      start: vi.fn(async () => kanaPrompt),
-      submit,
-      next: vi.fn()
-        .mockResolvedValueOnce(noKanaPrompt)
-        .mockResolvedValueOnce(nextKanjiPrompt),
-      end: vi.fn(),
-    }
+    const onDiagnostic = vi.fn()
+    await progressRepository.save({ ...createInitialProgress(firstKanji.id), state: 'kana' })
 
-    container = document.createElement('div')
-    document.body.append(container)
-    root = createRoot(container)
-    await act(async () => root?.render(<StudyJourney repository={repository} session={session} />))
-
-    expect(container.textContent).toContain('日')
-    expect(container.textContent).toContain('ひ')
-    expect(container.textContent).toContain('hi')
-    await act(async () => click(container!.querySelector('button')!))
+    await mount(
+      <StudyFlow
+        session={session}
+        kanji={kanji}
+        repository={progressRepository}
+        onDiagnostic={onDiagnostic}
+      />,
+    )
     await vi.waitFor(() => expect(container?.querySelector('input')).not.toBeNull())
-    expect(repository.save).toHaveBeenCalledWith({ ...createInitialProgress(firstKanji.id), state: 'kana' })
-    expect(container.textContent).toContain('ひ')
 
     await act(async () => {
       enterAnswer(container!.querySelector('input')!, 'hi')
-      click(container!.querySelector('button')!)
-    })
-    await vi.waitFor(() => expect(container?.textContent).toContain('Respuesta correcta'))
-    expect(session.submit).toHaveBeenCalledWith({ kanjiId: 'nichi', answer: 'hi' }, expect.any(Date))
-
-    await act(async () => click(container!.querySelector('button')!))
-    await vi.waitFor(() => expect(container?.querySelector('input')).not.toBeNull())
-    expect(container?.textContent).toContain('日')
-    expect(container?.textContent).not.toContain('ひ')
-
-    await act(async () => {
-      enterAnswer(container!.querySelector('input')!, 'hi')
-      click(container!.querySelector('button')!)
+      click(buttonNamed('Responder')!)
     })
     await vi.waitFor(() => expect(container?.textContent).toContain('Respuesta correcta'))
 
-    await act(async () => click(container!.querySelector('button')!))
-    await vi.waitFor(() => expect(container?.textContent).toContain('月'))
+    await act(async () => click(buttonNamed('Continuar')!))
+    await vi.waitFor(() => expect(container?.textContent).toContain('Kanji nuevo'))
+    expect(container?.textContent).toContain('月')
     expect(container?.textContent).toContain('つき')
-    expect(session.next).toHaveBeenCalledTimes(2)
+    expect(container?.textContent).toContain('tsuki')
+    expect(container?.textContent).toContain('luna')
+
+    await act(async () => click(buttonNamed('Continuar')!))
+    await vi.waitFor(() => expect(container?.querySelector('input')).not.toBeNull())
+    expect(container?.textContent).toContain('月')
+    expect(container?.textContent).toContain('つき')
+    await expect(progressRepository.get(secondKanji.id)).resolves.toEqual({
+      ...createInitialProgress(secondKanji.id),
+      state: 'kana',
+    })
+
+    await expect(studyRepository.getAll()).resolves.toHaveLength(1)
+    expect(container?.textContent).not.toContain('No hay un ejercicio disponible.')
+    expect(onDiagnostic).not.toHaveBeenCalledWith('STUDY_EXERCISE_UNAVAILABLE')
   })
 
   it('captura un catálogo inválido sin iniciar un ejercicio ni mostrar detalles técnicos', async () => {
@@ -144,7 +140,7 @@ describe('integración del flujo de estudio', () => {
       }])),
       submit: vi.fn(), next: vi.fn(), end: vi.fn(),
     }
-    await mount(<StudyFlow session={session} />)
+    await mount(<StudyFlow session={session} kanji={[firstKanji]} repository={createRepository()} />)
 
     await vi.waitFor(() => expect(container?.querySelector('[role="alert"]')).not.toBeNull())
     expect(container?.querySelector('[role="alert"] p')?.textContent).toBe('No se pudieron cargar los datos de kanji.')
@@ -160,7 +156,7 @@ describe('integración del flujo de estudio', () => {
       start: vi.fn().mockRejectedValueOnce(new Error('NotFoundError: answerHistory')).mockResolvedValueOnce(kanaPrompt),
       submit: vi.fn(), next: vi.fn(), end: vi.fn(),
     }
-    await mount(<StudyFlow session={session} onBack={onBack} />)
+    await mount(<StudyFlow session={session} kanji={[firstKanji]} repository={createRepository()} onBack={onBack} />)
 
     await vi.waitFor(() => expect(container?.querySelector('[role="alert"] p')?.textContent).toBe('No se pudo recuperar la sesión.'))
     expect(buttonNamed('Volver a intentar')).not.toBeNull()
@@ -184,7 +180,7 @@ describe('integración del flujo de estudio', () => {
       submit: vi.fn().mockRejectedValueOnce(new Error('ConstraintError stack')).mockResolvedValueOnce(result),
       next: vi.fn(), end: vi.fn(),
     }
-    await mount(<StudyFlow session={session} />)
+    await mount(<StudyFlow session={session} kanji={[firstKanji]} repository={createRepository()} />)
     await vi.waitFor(() => expect(container?.querySelector('input')).not.toBeNull())
 
     await act(async () => {
@@ -209,7 +205,7 @@ describe('integración del flujo de estudio', () => {
       start: vi.fn().mockResolvedValue({ ...kanaPrompt, state: 'new' }),
       submit: vi.fn(), next: vi.fn(), end: vi.fn(),
     }
-    await mount(<StudyFlow session={session} onBack={onBack} onDiagnostic={onDiagnostic} />)
+    await mount(<StudyFlow session={session} kanji={[]} repository={createRepository()} onBack={onBack} onDiagnostic={onDiagnostic} />)
 
     await vi.waitFor(() => expect(container?.querySelector('[role="alert"] p')?.textContent).toBe('No hay un ejercicio disponible.'))
     expect(buttonNamed('Volver al inicio')).not.toBeNull()
@@ -228,4 +224,13 @@ async function mount(node: React.ReactNode): Promise<void> {
 function buttonNamed(name: string): HTMLButtonElement | null {
   return [...(container?.querySelectorAll('button') ?? [])]
     .find((button) => button.textContent === name) as HTMLButtonElement | undefined ?? null
+}
+
+function deleteDatabase(): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.deleteDatabase('app-japones')
+    request.onsuccess = () => resolve()
+    request.onerror = () => reject(request.error)
+    request.onblocked = () => reject(new Error('No se pudo borrar la base de prueba.'))
+  })
 }
