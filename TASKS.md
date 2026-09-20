@@ -2387,7 +2387,7 @@ Reglas generales:
         - comprobar que no haya referencias a rutas locales;
         - ejecutar `git diff --check`.
 
-- [ ] Crear scripts de desarrollo y empaquetado
+- [x] Crear scripts de desarrollo y empaquetado
       Scripts obligatorios en `package.json`: - `tauri:dev`; - `tauri:build`; - `tauri:info`.
 
       Reglas:
