@@ -219,3 +219,54 @@ no existe ningún artefacto MSI o NSIS en el workspace.
 La tarea permanece incompleta. Para repetir esta verificación se necesita un
 instalador generado por Tauri bajo `src-tauri/target/release/bundle/`; después
 debe ejecutarse la secuencia completa sobre una instalación nueva.
+
+## Seguridad y distribución del ejecutable — 19 de septiembre de 2026
+
+Resultado general: **FAIL**. No se generó un bundle ni un instalador y, por
+tanto, no fue posible completar la inspección del artefacto ni la prueba con un
+usuario limpio. La tarea permanece incompleta.
+
+### Revisión de secretos y referencias de desarrollo
+
+El comando requerido con `rg` no pudo ejecutarse porque `rg.exe` no está
+instalado ni disponible en `PATH`. Se realizó el mismo patrón de búsqueda con
+`Select-String` sobre `src`, `src-tauri` y `package.json` para disponer de un
+diagnóstico, sin considerarlo sustituto de la validación obligatoria.
+
+Las coincidencias observadas fueron:
+
+- `127.0.0.1` en dos pruebas del adaptador de error de almacenamiento;
+- `127.0.0.1` en `devUrl`, `devCsp` y el script de Vite, todos exclusivos del
+  flujo de desarrollo;
+- la palabra `secreto` dentro de un dato ficticio de una prueba;
+- `token` en nombres de hojas y pruebas del sistema visual;
+- una coincidencia binaria incidental dentro del icono PNG.
+
+No se identificaron contraseñas, claves de API, tokens de acceso, llamadas a
+`debugger` ni `console.log`. Sin embargo, al no existir un bundle de producción,
+no se pudo confirmar que el artefacto distribuible esté libre de secretos,
+`localhost`, `127.0.0.1` o URLs de desarrollo.
+
+### Compilación y comportamiento de producción
+
+| Comprobación | Resultado | Resultado observado |
+| --- | --- | --- |
+| `npm run build` | FAIL | TypeScript no encontró los tipos de `node:fs` importados por cuatro pruebas existentes. |
+| `npm run tauri:build` | FAIL | El ejecutable local `tauri` no está instalado en `node_modules`, aunque la dependencia está declarada. |
+| Ausencia de puertos de escucha | NO COMPROBADA | El código nativo revisado no crea servidores ni listeners y la CSP de producción restringe conexiones a `'self'`, pero no existe ejecutable para comprobar su comportamiento en ejecución. |
+| Permisos administrativos | NO COMPROBADA | No existe instalador ni ejecutable generado para revisar el manifiesto o distinguir la elevación de instalación de la ejecución normal. |
+| Ejecución con usuario estándar limpio | NO COMPROBADA | No hay instalador disponible para realizar la instalación y el arranque en una máquina o perfil limpio. |
+
+### Firma digital
+
+El instalador **no está firmado digitalmente en esta fase**. La firma de código
+del ejecutable y de los instaladores será una tarea futura, cuando se disponga
+del certificado y del proceso seguro de firma. Esta limitación debe comunicarse
+en cualquier distribución preliminar; Windows puede mostrar advertencias de
+editor desconocido.
+
+Para completar esta verificación deben instalarse las dependencias y el entorno
+de compilación pendientes, generar los instaladores, repetir el comando exacto
+con `rg`, inspeccionar el bundle producido y ejecutar la instalación y la
+aplicación con un usuario estándar limpio. Solo entonces podrán marcarse todos
+los criterios como `PASS`.
