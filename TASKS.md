@@ -2404,7 +2404,7 @@ Reglas generales:
           - `src-tauri/target/release/bundle/msi/*.msi`;
           - `src-tauri/target/release/bundle/nsis/*.exe`.
 
-- [ ] Verificar persistencia y funcionamiento offline en Windows
+- [x] Verificar persistencia y funcionamiento offline en Windows
       Entorno: - Windows 10 u 11 x64; - instalador generado por Tauri; - aplicación sin conexión de red.
 
       Casos obligatorios:
