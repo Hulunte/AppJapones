@@ -1,9 +1,53 @@
 # Entorno de compilación de Windows
 
-## Verificación del 19 de septiembre de 2026
+## Integración de Tauri 2 con Vite — 19 de septiembre de 2026
 
-Resultado general: **FAIL**. El equipo todavía no puede compilar una aplicación
-Tauri 2. No se integró Tauri ni se modificó la aplicación.
+Estado: **integración implementada; validación del entorno incompleta**.
+
+La aplicación de escritorio usa el servidor Vite existente en desarrollo y
+los recursos estáticos de `dist/` en producción. La ventana `main` es la única
+ventana declarada, abre a 1280x800 píxeles y no puede reducirse por debajo de
+375x667 píxeles. El plugin oficial `tauri-plugin-single-instance` impide abrir
+una segunda instancia y devuelve el foco a la ventana existente.
+
+| Configuración | Valor |
+| --- | --- |
+| URL de desarrollo | `http://127.0.0.1:5173` |
+| Comando previo de desarrollo | `npm run dev` |
+| Directorio del frontend compilado | `../dist` |
+| Comando previo de compilación | `npm run build` |
+| Ventana inicial | 1280x800 |
+| Tamaño mínimo | 375x667 |
+| Instancias | Una, mediante `tauri-plugin-single-instance` |
+| Almacenamiento web | `localStorage` e IndexedDB de WebView2, sin plugin nativo |
+| Capacidades IPC del frontend | Ninguna |
+
+La política de seguridad mantiene deshabilitado el objeto global de Tauri, el
+protocolo de recursos y todas las capacidades IPC. No se registran comandos
+propios ni plugins de sistema salvo el plugin de instancia única. La CSP de
+producción limita recursos y conexiones al origen de la aplicación; la CSP de
+desarrollo añade únicamente el origen HTTP y WebSocket del servidor Vite para
+permitir HMR. Tauri conserva activa su inyección de nonces y hashes y elimina
+comandos no utilizados durante la compilación.
+
+### Validación de la integración
+
+| Comando o comprobación | Resultado | Detalle |
+| --- | --- | --- |
+| `npm run build` | FAIL | TypeScript no encuentra los tipos de `node:fs` usados por cuatro pruebas existentes. |
+| `npm run tauri -- info` | FAIL | El ejecutable `tauri` no está instalado en `node_modules`; npm no pudo descargar `@tauri-apps/cli` por `EACCES` al acceder al registro. |
+| Detección del frontend | NO COMPROBADA | Depende de que `tauri info` pueda ejecutarse; la configuración apunta a Vite y a `../dist`. |
+
+La dependencia `@tauri-apps/cli` 2.11.4 y su script `tauri` quedaron declarados
+en `package.json` y `package-lock.json`. Para completar la validación se debe
+restaurar el acceso de npm al registro, instalar las dependencias y repetir los
+dos comandos anteriores. No se marca la tarea como terminada mientras estas
+comprobaciones no finalicen correctamente.
+
+## Verificación previa del entorno — 19 de septiembre de 2026
+
+Resultado general en esa comprobación: **FAIL**. El equipo todavía no podía
+compilar una aplicación Tauri 2 y la integración aún no se había realizado.
 
 ### Equipo verificado
 
