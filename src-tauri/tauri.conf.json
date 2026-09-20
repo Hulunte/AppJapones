@@ -20,8 +20,7 @@
         "height": 800,
         "minWidth": 375,
         "minHeight": 667,
-        "resizable": true,
-        "icon": "icons/icon.png"
+        "resizable": true
       }
     ],
     "security": {
