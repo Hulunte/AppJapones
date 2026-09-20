@@ -2355,7 +2355,7 @@ Reglas generales:
         - marcar la tarea como completada únicamente si las herramientas,
           WebView2 y la compilación Tauri desechable tienen estado `PASS`.
 
-- [ ] Integrar Tauri 2 con Vite
+- [x] Integrar Tauri 2 con Vite
       Archivos obligatorios: - `src-tauri/tauri.conf.json`; - `src-tauri/Cargo.toml`; - `src-tauri/src/main.rs`; - configuración necesaria en `package.json`; - actualización de `docs/WINDOWS-DESKTOP.md`.
 
       Reglas:
