@@ -2435,6 +2435,21 @@ Reglas generales:
         - ejecutar `npm run tauri:build`;
         - comprobar el instalador en una máquina o usuario limpio.
 
+- [ ] Integrar la primera exposición de kanji nuevos durante una sesión
+      Archivos principales: `src/ui/flows/StudyFlow.tsx`, `src/ui/App.tsx` y `src/ui/flows/StudyFlow.integration.test.tsx`. Reutilizar `FirstExposureFlow` y `startFirstExposure`.
+
+      Comportamiento: cuando `session.next()` devuelva un prompt con `state: "new"`, mostrar la primera exposición de ese kanji. Al continuar, guardar la transición `new → kana` en IndexedDB y mostrar el ejercicio con kana del mismo kanji. Si no quedan ejercicios, mostrar la pantalla de sesión completada, nunca «No hay un ejercicio disponible» por recibir un prompt `new`.
+
+      Pruebas de aceptación:
+        - reproducir una sesión con al menos dos kanji;
+        - responder correctamente el primero y pulsar «Continuar»;
+        - verificar que aparece la primera exposición del segundo kanji;
+        - continuar y verificar que aparece su ejercicio con kana;
+        - verificar que IndexedDB guarda el estado `kana`;
+        - verificar que no aparece `STUDY_EXERCISE_UNAVAILABLE` ni se duplica ninguna respuesta.
+
+      Validación: ejecutar la prueba de integración, `npm test`, `npm run build` y `git diff --check`.
+
 - [ ] Validar y documentar la aplicación Windows
       Entregable final: - completar `docs/WINDOWS-DESKTOP.md`; - incluir requisitos, instalación, ejecución, desinstalación,
       persistencia, modo offline, limitaciones y artefactos; - registrar fecha, commit, versiones y resultados.
