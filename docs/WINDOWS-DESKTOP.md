@@ -184,3 +184,38 @@ quedó proyecto desechable que eliminar. La comprobación de compilación es
 
 La tarea no debe marcarse como completada hasta que todas estas comprobaciones
 tengan resultado `PASS`.
+
+## Persistencia y funcionamiento offline — 19 de septiembre de 2026
+
+Resultado general: **FAIL**. La prueba se realizó en Windows 10 Pro 25H2
+(compilación 26200.9457), x64. La versión configurada de la aplicación es
+`0.1.0`, pero no se pudo verificar la versión de un instalador generado porque
+no existe ningún artefacto MSI o NSIS en el workspace.
+
+### Entorno y prerrequisito
+
+| Comprobación | Resultado | Detalle |
+| --- | --- | --- |
+| Sistema operativo compatible | PASS | Windows 10 Pro 25H2, compilación 26200.9457, x64. |
+| Versión del instalador | FAIL | `src-tauri/tauri.conf.json` declara `0.1.0`, pero no hay un instalador generado que permita confirmar esa versión. |
+| Artefacto MSI | FAIL | No existe `src-tauri/target/release/bundle/msi/`. |
+| Artefacto NSIS | FAIL | No existe `src-tauri/target/release/bundle/nsis/`. |
+
+### Casos obligatorios
+
+| Caso | Resultado | Resultado observado |
+| --- | --- | --- |
+| Instalar la aplicación | FAIL | No hay un instalador Tauri MSI o NSIS disponible; la aplicación tampoco figura instalada en Windows. |
+| Abrirla sin servidor Vite | FAIL | No se pudo ejecutar una instalación de producción porque falló el prerrequisito de instalación. |
+| Completar onboarding | FAIL | No ejecutado: requiere abrir la aplicación instalada. |
+| Realizar una sesión de estudio | FAIL | No ejecutado: requiere completar el onboarding en la aplicación instalada. |
+| Cerrar y volver a abrir la aplicación | FAIL | No ejecutado: no existe una instalación que se pueda cerrar y volver a abrir. |
+| Comprobar que el progreso persista en IndexedDB | FAIL | No se pudo crear progreso ni comprobar IndexedDB en una aplicación instalada. |
+| Desconectar la red | FAIL | No se modificó la conectividad del equipo porque no había una aplicación instalada sobre la que ejecutar la prueba offline. |
+| Comprobar que el flujo principal siga funcionando sin red | FAIL | No ejecutado: requiere una instalación válida y la desconexión de red previa. |
+| Desinstalar la aplicación | FAIL | No hay una instalación de la aplicación que se pueda desinstalar. |
+| Comprobar que el desinstalador finalice correctamente | FAIL | No existe un desinstalador generado o registrado en Windows. |
+
+La tarea permanece incompleta. Para repetir esta verificación se necesita un
+instalador generado por Tauri bajo `src-tauri/target/release/bundle/`; después
+debe ejecutarse la secuencia completa sobre una instalación nueva.
