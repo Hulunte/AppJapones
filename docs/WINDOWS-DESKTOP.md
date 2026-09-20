@@ -44,6 +44,20 @@ restaurar el acceso de npm al registro, instalar las dependencias y repetir los
 dos comandos anteriores. No se marca la tarea como terminada mientras estas
 comprobaciones no finalicen correctamente.
 
+### Scripts de desarrollo y empaquetado
+
+| Comando | Función |
+| --- | --- |
+| `npm run tauri:dev` | Inicia la aplicación de escritorio y ejecuta Vite en `http://127.0.0.1:5173` mediante `beforeDevCommand`. |
+| `npm run tauri:build` | Compila el frontend y genera los instaladores Windows configurados. |
+| `npm run tauri:info` | Muestra el diagnóstico del entorno y las versiones utilizadas por Tauri. |
+
+El empaquetado genera uno o ambos de estos artefactos, según las herramientas
+de Windows disponibles:
+
+- Instalador MSI: `src-tauri/target/release/bundle/msi/*.msi`.
+- Instalador NSIS: `src-tauri/target/release/bundle/nsis/*.exe`.
+
 ## Verificación previa del entorno — 19 de septiembre de 2026
 
 Resultado general en esa comprobación: **FAIL**. El equipo todavía no podía
