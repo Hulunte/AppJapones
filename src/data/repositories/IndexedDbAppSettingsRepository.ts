@@ -1,11 +1,12 @@
 import type { AppSettings, AppSettingsRepository } from './AppSettingsRepository'
 
 const databaseName = 'app-japones'
-const databaseVersion = 3
+const databaseVersion = 4
 const settingsStore = 'appSettings'
 const progressStore = 'kanjiProgress'
 const answerHistoryStore = 'answerHistory'
 const settingsKey = 'settings'
+const gameProgressStore = 'gameProgress'
 const defaultSettings: AppSettings = Object.freeze({ onboardingCompleted: false })
 
 /** Persiste las preferencias globales de la aplicación en IndexedDB. */
@@ -58,6 +59,9 @@ export class IndexedDbAppSettingsRepository implements AppSettingsRepository {
         }
         if (!database.objectStoreNames.contains(settingsStore)) {
           database.createObjectStore(settingsStore)
+        }
+        if (!database.objectStoreNames.contains(gameProgressStore)) {
+          database.createObjectStore(gameProgressStore, { keyPath: 'id' })
         }
       }
       request.onsuccess = () => resolve(request.result)

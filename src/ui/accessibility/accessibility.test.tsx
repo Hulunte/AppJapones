@@ -5,6 +5,7 @@ import { createRoot, type Root } from 'react-dom/client'
 import axe from 'axe-core'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Kanji } from '../../domain/kanji/Kanji'
+import { compoundWords } from '../../data/compounds/CompoundCatalog'
 import type { StudyPrompt, StudyResult } from '../../learning/StudySession'
 import { RomajiInput } from '../components/RomajiInput'
 import { CorrectAnswerResult } from '../screens/CorrectAnswerResult'
@@ -15,6 +16,15 @@ import { NoKanaExerciseScreen } from '../screens/NoKanaExerciseScreen'
 import { OnboardingScreen } from '../screens/OnboardingScreen'
 import { ProgressScreen } from '../screens/ProgressScreen'
 import { StudyCompleteScreen } from '../screens/StudyCompleteScreen'
+import { CompoundStudyFlow } from '../flows/CompoundStudyFlow'
+import { KanjiGameScreen } from '../screens/KanjiGameScreen'
+import { KanaStudyFlow } from '../flows/KanaStudyFlow'
+import { KanaReferenceScreen } from '../screens/KanaReferenceScreen'
+import { HomeScreen } from '../screens/HomeScreen'
+import { hiragana } from '../../data/kana/KanaCatalog'
+import { emptyGameStats } from '../../data/repositories/GameRepository'
+import type { KanaProgressRepository } from '../../data/repositories/KanaProgressRepository'
+import type { GameContent } from '../../game/KanjiGameEngine'
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -34,6 +44,14 @@ const correctResult: StudyResult = {
 const incorrectResult: StudyResult = {
   kanjiId: 'nichi', isCorrect: false, nextState: 'kana', character: '日', submittedAnswer: 'ni',
   correctReading: 'hi', meaningEs: 'día', nextReviewAt: 1_700_000_000_000,
+}
+const gamePool: readonly GameContent[] = [{
+  id: 'kanji:nichi', kind: 'kanji', display: kanji.character,
+  targetReading: kanji.targetReading, meaning: kanji.meaningEs.displayText,
+}]
+const emptyKanaRepository: KanaProgressRepository = {
+  async getAll() { return [] },
+  async save() { return undefined },
 }
 
 let root: Root | undefined
@@ -76,9 +94,14 @@ describe('accesibilidad de las pantallas de estudio y progreso', () => {
     ['onboarding', <OnboardingScreen onStart={vi.fn()} />],
     ['progreso', <ProgressScreen summary={{ masteredCount: 1, learningCount: 2, pendingReviewsCount: 3, totalErrors: 4 }} />],
     ['entrada romaji', <RomajiInput value="" onChange={vi.fn()} onSubmit={vi.fn()} />],
+    ['estudio de palabras compuestas', <CompoundStudyFlow words={compoundWords} onBack={vi.fn()} />],
+    ['modo juego', <KanjiGameScreen pool={gamePool} stats={emptyGameStats} onGameOver={vi.fn()} onBack={vi.fn()} />],
+    ['práctica de hiragana', <KanaStudyFlow script="hiragana" entries={hiragana} repository={emptyKanaRepository} onBack={vi.fn()} onOpenReference={vi.fn()} />],
+    ['tablas de kana', <KanaReferenceScreen onPracticeHiragana={vi.fn()} onPracticeKatakana={vi.fn()} onBack={vi.fn()} />],
+    ['menú principal', <HomeScreen onStudy={vi.fn()} onReviewedKanji={vi.fn()} onCompoundKanji={vi.fn()} onCompoundStudy={vi.fn()} onHiraganaStudy={vi.fn()} onKatakanaStudy={vi.fn()} onKanaReference={vi.fn()} onGame={vi.fn()} onSources={vi.fn()} unlockedCount={10} />],
   ])('no presenta violaciones graves o críticas: %s', async (_name, element) => {
     await renderAndCheck(element)
-  })
+  }, 15_000)
 
   it('asocia la etiqueta, conserva el orden visual de tabulación y permite activar el botón con teclado', async () => {
     const onSubmit = vi.fn()

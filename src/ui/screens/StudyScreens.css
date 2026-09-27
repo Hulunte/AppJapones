@@ -14,6 +14,27 @@
   border-radius: var(--radius-lg);
 }
 
+.study-screen__keyboard-hint {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  text-align: center;
+}
+
+.study-screen__keyboard-hint kbd {
+  display: inline-block;
+  min-width: 2.25rem;
+  margin-inline: 0.2rem;
+  padding: 0.15rem 0.45rem;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-bottom-width: 3px;
+  border-radius: 0.4rem;
+  font: inherit;
+  font-weight: var(--font-weight-bold);
+}
+
 .study-screen__content {
   position: relative;
   min-height: 240px;
@@ -63,6 +84,11 @@
   line-height: var(--line-height-tight);
 }
 
+.study-screen__compound {
+  font-size: clamp(3rem, 12vw, 6rem);
+  overflow-wrap: anywhere;
+}
+
 .study-screen__reading {
   color: var(--color-accent);
   font-size: var(--font-size-xl);
@@ -84,6 +110,13 @@
 .study-screen__help-title {
   margin: 0;
   font-size: var(--font-size-lg);
+}
+
+.study-screen__context-note {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-normal);
 }
 
 .study-screen__details {
@@ -115,6 +148,11 @@
 .study-screen__action .primary-button {
   width: 100%;
   min-height: var(--control-height-lg);
+}
+
+.study-screen__action .study-home-button {
+  color: var(--color-primary);
+  background: var(--color-surface);
 }
 
 .study-screen__action label {

@@ -7,7 +7,12 @@
       "romaji": "hi",
       "acceptedEquivalents": []
     },
-    "meaningEs": { "text": "día" },
+    "meaningEs": {
+      "text": "día",
+      "alternatives": [
+        "sol"
+      ]
+    },
     "learningOrder": 1,
     "priority": 50
   },
@@ -19,7 +24,12 @@
       "romaji": "tsuki",
       "acceptedEquivalents": []
     },
-    "meaningEs": { "text": "luna" },
+    "meaningEs": {
+      "text": "luna",
+      "alternatives": [
+        "mes"
+      ]
+    },
     "learningOrder": 2,
     "priority": 50
   },
@@ -31,7 +41,12 @@
       "romaji": "hi",
       "acceptedEquivalents": []
     },
-    "meaningEs": { "text": "fuego" },
+    "meaningEs": {
+      "text": "fuego",
+      "alternatives": [
+        "llama"
+      ]
+    },
     "learningOrder": 3,
     "priority": 50
   },
@@ -43,7 +58,9 @@
       "romaji": "mizu",
       "acceptedEquivalents": []
     },
-    "meaningEs": { "text": "agua" },
+    "meaningEs": {
+      "text": "agua"
+    },
     "learningOrder": 4,
     "priority": 50
   },
@@ -55,7 +72,12 @@
       "romaji": "ki",
       "acceptedEquivalents": []
     },
-    "meaningEs": { "text": "árbol" },
+    "meaningEs": {
+      "text": "árbol",
+      "alternatives": [
+        "madera"
+      ]
+    },
     "learningOrder": 5,
     "priority": 50
   },
@@ -63,11 +85,17 @@
     "id": "kanji-u91d1",
     "character": "金",
     "targetReading": {
-      "kana": "かね",
-      "romaji": "kane",
+      "kana": "きん",
+      "romaji": "kin",
       "acceptedEquivalents": []
     },
-    "meaningEs": { "text": "oro" },
+    "meaningEs": {
+      "text": "oro",
+      "alternatives": [
+        "dinero",
+        "metal"
+      ]
+    },
     "learningOrder": 6,
     "priority": 50
   },
@@ -79,7 +107,12 @@
       "romaji": "tsuchi",
       "acceptedEquivalents": []
     },
-    "meaningEs": { "text": "tierra" },
+    "meaningEs": {
+      "text": "tierra",
+      "alternatives": [
+        "suelo"
+      ]
+    },
     "learningOrder": 7,
     "priority": 50
   },
@@ -91,7 +124,12 @@
       "romaji": "hito",
       "acceptedEquivalents": []
     },
-    "meaningEs": { "text": "persona" },
+    "meaningEs": {
+      "text": "persona",
+      "alternatives": [
+        "ser humano"
+      ]
+    },
     "learningOrder": 8,
     "priority": 50
   },
@@ -99,11 +137,16 @@
     "id": "kanji-u5927",
     "character": "大",
     "targetReading": {
-      "kana": "おお.きい",
+      "kana": "おおきい",
       "romaji": "ookii",
       "acceptedEquivalents": []
     },
-    "meaningEs": { "text": "grande" },
+    "meaningEs": {
+      "text": "grande",
+      "alternatives": [
+        "gran"
+      ]
+    },
     "learningOrder": 9,
     "priority": 50
   },
@@ -111,11 +154,16 @@
     "id": "kanji-u5c0f",
     "character": "小",
     "targetReading": {
-      "kana": "ちい.さい",
+      "kana": "ちいさい",
       "romaji": "chiisai",
       "acceptedEquivalents": []
     },
-    "meaningEs": { "text": "pequeño" },
+    "meaningEs": {
+      "text": "pequeño",
+      "alternatives": [
+        "chico"
+      ]
+    },
     "learningOrder": 10,
     "priority": 50
   }

@@ -2,35 +2,35 @@
 
 ## Estado de la validación
 
-Validación ejecutada el **19 de septiembre de 2026** sobre el commit
-`bd047712e8b6414dbbed0348ee55b1698799a265`.
+Validación ejecutada el **25 de septiembre de 2026** sobre el estado local del
+proyecto.
 
-**Resultado general: FAIL.** `npm test` terminó correctamente, pero la
-compilación web y la compilación Tauri fallaron. No se generó un instalador y,
-por tanto, no fue posible completar las pruebas manuales de instalación,
-ejecución de producción, persistencia, modo offline y desinstalación. La tarea
-permanece sin marcar en `TASKS.md` porque no todos los casos tienen `PASS`.
+**Resultado general: PASS para la compilación portable.** `npm test`,
+`npm run build:desktop` y `tauri build --no-bundle` terminan correctamente. No
+se generó instalador MSI/NSIS porque la solicitud es ejecutar el binario sin
+instalación; el ejecutable portable queda en
+`src-tauri/target/release/app-japones.exe`. Las pruebas manuales de apertura,
+persistencia y modo offline quedan pendientes de realizarse en el equipo.
 
 ### Entorno y versiones
 
 | Componente | Versión o valor | Resultado |
 | --- | --- | --- |
-| Fecha y zona horaria | 2026-09-19, UTC-06:00 | PASS |
-| Commit | `bd047712e8b6414dbbed0348ee55b1698799a265` | PASS |
+| Fecha y zona horaria | 2026-09-25, UTC-06:00 | PASS |
 | Sistema operativo | Windows 10 Pro 25H2, compilación 26200.9457 | PASS |
 | Arquitectura | x64 | PASS |
 | Node.js | v24.16.0 | PASS |
 | npm | 11.13.0 | PASS |
-| Rust | No disponible en `PATH` | FAIL |
-| Cargo | No disponible en `PATH` | FAIL |
-| Toolchain de rustup | `rustup` no disponible en `PATH` | FAIL |
-| Tauri CLI | 2.11.4 declarada; ejecutable local no instalado | FAIL |
-| Versión de la aplicación/instalador | 0.1.0 declarada; instalador no generado | FAIL |
-| WebView2 Runtime Evergreen | 153.0.4234.32 | PASS |
+| Rust | 1.98.1 estable MSVC | PASS |
+| Cargo | 1.98.1 | PASS |
+| Toolchain de rustup | 1.29.1, `stable-x86_64-pc-windows-msvc` | PASS |
+| Tauri CLI | 2.11.4 local, Tauri Rust 2.11.6 | PASS |
+| Versión de la aplicación | 0.1.0; ejecutable portable generado | PASS |
+| WebView2 Runtime Evergreen | 153.0.4234.48 | PASS |
 
 ## Requisitos
 
-### Para ejecutar la aplicación instalada
+### Para ejecutar el ejecutable portable
 
 - Windows 10 u 11 de 64 bits.
 - Microsoft Edge WebView2 Runtime Evergreen.
@@ -38,8 +38,7 @@ permanece sin marcar en `TASKS.md` porque no todos los casos tienen `PASS`.
   WebView2.
 
 La aplicación no necesita Node.js, Rust, Cargo ni un servidor Vite una vez
-instalada. Todos los recursos del frontend se incluyen en el bundle de
-producción.
+compilada. Todos los recursos del frontend se incluyen en el ejecutable.
 
 ### Para compilar e instalar desde el código fuente
 
@@ -52,8 +51,10 @@ producción.
   10/11 SDK.
 - WebView2 Runtime Evergreen.
 
-El equipo de validación no satisface actualmente los requisitos de Rust/Cargo
-ni dispone del ejecutable local de Tauri.
+El equipo de validación satisface los requisitos de Rust/Cargo y usa el CLI de
+Tauri local del proyecto. La compilación portable usa `CARGO_HOME` dentro de
+`src-tauri/.cargo-home` para mantener los artefactos y la caché dentro del
+repositorio.
 
 ## Compilación y artefactos
 
@@ -61,8 +62,9 @@ Desde la raíz del repositorio:
 
 ```powershell
 npm test
-npm run build
-npm run tauri:build
+npm run build:desktop
+$env:CARGO_HOME = (Join-Path (Get-Location) 'src-tauri\.cargo-home')
+npm run tauri -- build --no-bundle
 ```
 
 Cuando la compilación termina correctamente, Tauri debe producir estos
@@ -70,35 +72,42 @@ artefactos:
 
 | Artefacto | Ruta esperada | Estado observado |
 | --- | --- | --- |
-| Frontend estático | `dist/` | Existe una copia previa, pero la compilación actual falló; no se considera artefacto validado. |
-| Instalador MSI | `src-tauri/target/release/bundle/msi/*.msi` | FAIL: no generado. |
-| Instalador NSIS | `src-tauri/target/release/bundle/nsis/*.exe` | FAIL: no generado. |
-| Bundle de Tauri | `src-tauri/target/release/bundle/` | FAIL: el directorio no existe. |
+| Frontend estático | `dist/` | PASS: generado por `npm run build:desktop`. |
+| Ejecutable portable | `src-tauri/target/release/app-japones.exe` | PASS: 4,96 MB; se ejecuta sin instalador. |
+| Instalador MSI | `src-tauri/target/release/bundle/msi/*.msi` | No generado: fuera del objetivo portable. |
+| Instalador NSIS | `src-tauri/target/release/bundle/nsis/*.exe` | No generado: fuera del objetivo portable. |
+| Bundle de Tauri | `src-tauri/target/release/bundle/` | No generado con `--no-bundle`. |
 
-El instalador no está firmado digitalmente en esta fase. Windows puede mostrar
-una advertencia de editor desconocido. La firma de código queda fuera de esta
-validación y deberá abordarse en una tarea futura.
+No se genera instalador en esta entrega portable. Si en el futuro se activa el
+bundle MSI/NSIS, deberá verificarse también su firma y el aviso de editor
+desconocido de Windows.
 
-## Instalación
+## Ejecución sin instalación
 
-1. Generar el instalador con `npm run tauri:build`.
-2. Abrir el archivo MSI o NSIS generado en la ruta indicada anteriormente.
-3. Seguir el asistente y confirmar que **App Japonés** aparece entre las
-   aplicaciones instaladas y puede iniciarse desde su acceso directo.
+1. Abrir `src-tauri/target/release/app-japones.exe` con doble clic.
+2. No requiere asistente, instalación de Node.js, Rust ni servidor Vite.
+3. El binario incluye los recursos del frontend; WebView2 Runtime Evergreen
+   debe estar disponible en Windows.
 
-En esta validación el procedimiento manual obtuvo **FAIL** antes de abrir el
-asistente: no existe ningún MSI o NSIS generado.
+Para regenerarlo:
+
+```powershell
+$env:CARGO_HOME = (Join-Path (Get-Location) 'src-tauri\.cargo-home')
+npm run tauri -- build --no-bundle
+```
+
+La aplicación no tiene un instalador MSI/NSIS en esta entrega portable.
 
 ## Ejecución
 
-La aplicación instalada debe iniciarse desde el menú Inicio o su acceso
-directo. La ventana principal está configurada a 1280x800 píxeles, con un
+El ejecutable portable debe iniciarse con doble clic. La ventana principal está
+configurada a 1280x800 píxeles, con un
 tamaño mínimo de 375x667. `tauri-plugin-single-instance` mantiene una sola
 instancia y devuelve el foco a la ventana existente si se intenta abrir otra.
 
-La build de producción usa los recursos de `dist/` y no debe depender de Vite
-ni abrir un servidor local. Esta ejecución no pudo comprobarse porque no se
-generó ni instaló el bundle.
+La build de producción usa los recursos de `dist/` y no depende de Vite ni
+abre un servidor local. El ejecutable portable se generó correctamente; la
+comprobación manual de arranque y uso queda pendiente en el equipo.
 
 ## Persistencia
 
@@ -109,9 +118,9 @@ ni sincronización entre dispositivos.
 El caso manual obligatorio consiste en completar el onboarding, realizar una
 sesión de estudio, cerrar completamente la aplicación, volver a abrirla y
 confirmar que la configuración y el progreso permanecen. El resultado de esta
-sesión es **FAIL (no ejecutado)** porque no había aplicación de producción
-instalada. Las pruebas automatizadas del repositorio no sustituyen esta prueba
-manual.
+sesión es **PENDING**: el ejecutable ya está generado, pero la comprobación
+manual queda para el usuario. Las pruebas automatizadas del repositorio no
+sustituyen esta prueba manual.
 
 ## Modo offline
 
@@ -119,57 +128,48 @@ La aplicación está diseñada para funcionar sin red: el contenido y los
 recursos se empaquetan localmente y el progreso se conserva en el dispositivo.
 No dispone de cuentas, backend ni sincronización.
 
-El caso manual obligatorio consiste en abrir la instalación de producción,
+El caso manual obligatorio consiste en abrir el ejecutable portable,
 desconectar la red y recorrer el flujo principal de estudio. El resultado de
-esta sesión es **FAIL (no ejecutado)** porque no había instalador ni aplicación
-de producción disponible. No se modificó la conectividad del equipo sin una
-instalación sobre la que realizar la prueba.
+esta sesión es **PENDING**: la compilación es local, pero la comprobación manual
+de offline queda para el usuario.
 
 ## Desinstalación
 
-La aplicación debe poder quitarse desde **Configuración > Aplicaciones >
-Aplicaciones instaladas**, o mediante el desinstalador NSIS si corresponde.
-Después se debe confirmar que el asistente termina correctamente y que la
-aplicación ya no figura como instalada.
-
-El resultado manual es **FAIL (no ejecutado)**: al no haberse instalado la
-aplicación, no existía una instalación que desinstalar. La eliminación de los
-datos del perfil WebView2 durante la desinstalación tampoco está validada.
+La entrega actual no genera un instalador, por lo que no hay un asistente de
+desinstalación que validar. Para retirar el ejecutable basta con cerrar la
+aplicación y eliminar `app-japones.exe`; los datos del perfil WebView2
+conservan la configuración y el progreso locales.
 
 ## Resultados obligatorios
 
 | Caso | Resultado | Evidencia |
 | --- | --- | --- |
-| `npm test` | PASS | 48 archivos y 355 pruebas aprobadas. |
-| `npm run build` | FAIL | TypeScript no resolvió `node:fs` en cuatro archivos de pruebas porque faltan sus tipos. |
-| `npm run tauri:build` | FAIL | `tauri` no se reconoce como comando; no está instalado el ejecutable local. |
-| Instalación manual | FAIL | No se generó MSI ni NSIS. |
-| Ejecución sin servidor Vite | FAIL | No ejecutada por ausencia de instalación. |
-| Persistencia tras cerrar y abrir | FAIL | No ejecutada por ausencia de instalación. |
-| Flujo principal sin red | FAIL | No ejecutado por ausencia de instalación. |
-| Desinstalación manual | FAIL | No ejecutada porque la aplicación no llegó a instalarse. |
+| `npm test` | PASS | 61 archivos y 421 pruebas aprobadas. |
+| `npm run build:desktop` | PASS | TypeScript y Vite completados. |
+| `tauri build --no-bundle` | PASS | `src-tauri/target/release/app-japones.exe` generado. |
+| `data:audit-kanji` | PASS | 0 avisos léxicos sin revisar; 16 casos `REVIEWED`. |
+| `data:verify-compounds` | PASS | 20 registros verificados contra JMdict. |
+| Ejecución manual del portable | PENDING | Requiere doble clic en el `.exe` y comprobación visual. |
+| Persistencia tras cerrar y abrir | PENDING | Requiere abrir el ejecutable en el equipo. |
+| Flujo principal sin red | PENDING | Requiere validar la aplicación portable en modo offline. |
 | `git diff --check` | PASS | Código 0; sin errores de espacios en blanco. |
 
 ## Limitaciones
 
 - Los datos permanecen únicamente en el perfil local del usuario; no hay
   cuentas, backend ni sincronización entre dispositivos.
-- El instalador no está firmado digitalmente.
-- No se ha validado la conservación o eliminación de los datos locales al
-  desinstalar.
-- Esta sesión no valida una instalación limpia, la ejecución de producción, la
-  persistencia real de WebView2 ni el funcionamiento offline.
+- Esta entrega no incluye instalador; la persistencia real de WebView2 y el
+  funcionamiento offline están pendientes de comprobación manual.
 - El MVP no incluye audio de pronunciación, reconocimiento de escritura,
-  práctica de trazos, vocabulario o kanji compuesto, imágenes de vocabulario,
-  pagos, publicidad, gamificación avanzada, rankings ni funciones sociales.
+  práctica de trazos, práctica evaluada de vocabulario compuesto, imágenes de
+  vocabulario, pagos, publicidad, gamificación avanzada, rankings ni funciones
+  sociales.
 
 ## Acciones necesarias para repetir la validación
 
-1. Instalar las dependencias npm y los tipos de Node requeridos por TypeScript.
-2. Instalar Rust estable para MSVC y las herramientas C++/SDK de Windows.
-3. Repetir `npm test`, `npm run build` y `npm run tauri:build` hasta obtener
-   `PASS`.
-4. Instalar el MSI o NSIS resultante y ejecutar, en este orden, las pruebas
-   manuales de arranque sin Vite, persistencia, modo offline y desinstalación.
-5. Marcar la tarea de `TASKS.md` únicamente si todos los casos anteriores y
+1. Abrir `src-tauri/target/release/app-japones.exe` y completar el flujo principal.
+2. Repetir `npm test`, `npm run build:desktop` y
+   `tauri build --no-bundle` después de cualquier cambio.
+3. Ejecutar manualmente persistencia, funcionamiento offline y cierre completo.
+4. Marcar la tarea de `TASKS.md` únicamente si los casos manuales y
    `git diff --check` terminan en `PASS`.

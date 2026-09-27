@@ -9,6 +9,7 @@ export interface KanjiRecord {
   }
   meaningEs: {
     text: string
+    alternatives?: string[]
   }
   learningOrder: number
   priority: number
@@ -173,9 +174,40 @@ function validateMeaningEs(record: Record<string, unknown>, index: number, error
     errors.push(error(index, 'meaningEs.text', 'MISSING_FIELD', 'el campo es obligatorio'))
   } else if (typeof text !== 'string' || text.trim().length === 0) {
     errors.push(error(index, 'meaningEs.text', 'INVALID_MEANING', 'debe ser una cadena no vacía'))
-  } else if (text.trim().length > 200 || /\r|\n/.test(text) || /TODO|TBD|UNKNOWN|N\/A|PLACEHOLDER|TEST|FIXME/i.test(text)) {
+  } else if (text.trim().length > 200 || /\r|\n/.test(text) || hasReservedMeaningMarker(text)) {
     errors.push(error(index, 'meaningEs.text', 'INVALID_MEANING', 'no cumple las reglas del significado'))
   }
+
+  const alternatives = value.alternatives
+  if (alternatives !== undefined) {
+    if (!Array.isArray(alternatives)) {
+      errors.push(error(index, 'meaningEs.alternatives', 'INVALID_MEANING', 'debe ser un arreglo'))
+      return
+    }
+
+    const normalized = new Set(typeof text === 'string' ? [text.trim().toLocaleLowerCase('es')] : [])
+    alternatives.forEach((alternative, alternativeIndex) => {
+      const field = `meaningEs.alternatives.${alternativeIndex}`
+      if (
+        typeof alternative !== 'string' || alternative.trim().length === 0 ||
+        alternative.trim().length > 200 || /\r|\n/.test(alternative) ||
+        hasReservedMeaningMarker(alternative)
+      ) {
+        errors.push(error(index, field, 'INVALID_MEANING', 'debe ser un significado válido'))
+        return
+      }
+      const comparable = alternative.trim().toLocaleLowerCase('es')
+      if (normalized.has(comparable)) {
+        errors.push(error(index, field, 'INVALID_MEANING', 'no puede estar duplicado'))
+      }
+      normalized.add(comparable)
+    })
+  }
+}
+
+function hasReservedMeaningMarker(value: string): boolean {
+  return /(?:^|\s)(?:TBD|UNKNOWN|N\/A|PLACEHOLDER|TEST|FIXME)(?=\s|$)/i.test(value)
+    || /(?:^|\s)TODO(?=\s|$)/.test(value)
 }
 
 function validateLearningOrder(record: Record<string, unknown>, index: number, errors: ValidationError[]): void {

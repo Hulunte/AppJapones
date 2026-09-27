@@ -35,6 +35,24 @@ describe('MeaningEs', () => {
     expect(restored.toJSON()).toEqual({ text: 'uno' })
   })
 
+  it('conserva y presenta varios significados en español', () => {
+    const meaning = new MeaningEs({ text: ' día ', alternatives: [' sol ', 'jornada'] })
+
+    expect(meaning.all).toEqual(['día', 'sol', 'jornada'])
+    expect(meaning.displayText).toBe('día, sol, jornada')
+    expect(meaning.toJSON()).toEqual({ text: 'día', alternatives: ['sol', 'jornada'] })
+    expect(MeaningEs.fromJSON(meaning.toJSON())).toEqual(meaning)
+  })
+
+  it.each([
+    { text: 'día', alternatives: 'sol' },
+    { text: 'día', alternatives: [''] },
+    { text: 'día', alternatives: ['DÍA'] },
+    { text: 'día', alternatives: ['sol', ' SOL '] },
+  ])('rechaza listas de significados alternativos inválidas: %o', (data) => {
+    expect(() => new MeaningEs(data as MeaningEsData)).toThrow()
+  })
+
   it.each([null, [], { text: 1 }, {}])('rechaza datos serializados inválidos: %o', (data) => {
     expect(() => MeaningEs.fromJSON(data)).toThrow()
   })

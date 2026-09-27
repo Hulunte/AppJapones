@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-09-25T19:49:48.335Z",
+  "source": {
+    "name": "KANJIDIC2",
+    "url": "https://www.edrdg.org/kanjidic/kanjidic2.xml.gz",
+    "sha256": "aef74d1c86bad7ef03441e6c0ded48f0b0da3e2637e00bcc80f6e10488811c99",
+    "fileVersion": "4",
+    "databaseVersion": "2026-268"
+  },
+  "counts": {
+    "source": 13108,
+    "joyo": 2136,
+    "extended": 442,
+    "excluded": 10530,
+    "totalIncluded": 2578,
+    "supplementedJoyoMeanings": 73
+  }
+}

@@ -146,7 +146,7 @@ export class DefaultStudySession implements StudySession {
           character: kanji.character,
           submittedAnswer: command.answer,
           correctReading: kanji.targetReading.romaji,
-          meaningEs: kanji.meaningEs.text,
+          meaningEs: kanji.meaningEs.displayText,
           isCorrect: evaluation.isCorrect,
           nextState: updatedProgress.state,
           nextReviewAt: updatedProgress.nextReviewAt ?? answeredAt,
@@ -288,7 +288,7 @@ function createPrompt(kanji: Kanji, state: StudyState): StudyPrompt {
       kana: kanji.targetReading.kana,
       ...(visibility.showRomaji ? { romaji: kanji.targetReading.romaji } : {}),
     },
-    ...(visibility.showMeaning ? { meaningEs: kanji.meaningEs.text } : {}),
+    ...(visibility.showMeaning ? { meaningEs: kanji.meaningEs.displayText } : {}),
     state,
     ...visibility,
   }

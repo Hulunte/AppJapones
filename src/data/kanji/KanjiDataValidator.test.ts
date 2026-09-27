@@ -9,7 +9,20 @@ const validRecord: KanjiRecord = {
 
 describe('validateKanjiRecords', () => {
   it('acepta registros válidos', () => {
-    expect(validateKanjiRecords([validRecord])).toEqual({ valid: true, errors: [] })
+    expect(validateKanjiRecords([
+      { ...validRecord, meaningEs: { text: 'uno', alternatives: ['unidad'] } },
+    ])).toEqual({ valid: true, errors: [] })
+  })
+
+  it('rechaza significados alternativos inválidos o duplicados', () => {
+    const errors = validateKanjiRecords([
+      { ...validRecord, meaningEs: { text: 'uno', alternatives: ['UNO', ''] } },
+    ]).errors
+
+    expect(errors).toEqual(expect.arrayContaining([
+      expect.objectContaining({ field: 'meaningEs.alternatives.0', code: 'INVALID_MEANING' }),
+      expect.objectContaining({ field: 'meaningEs.alternatives.1', code: 'INVALID_MEANING' }),
+    ]))
   })
 
   it('informa una raíz que no es un arreglo', () => {

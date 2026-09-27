@@ -44,6 +44,31 @@ describe('DefaultStudySession', () => {
     await expect(session.start(NOW)).resolves.toMatchObject({ kanjiId: kanji.id, state: 'review' })
   })
 
+  it('recorre todo el catálogo antes de repetir un kanji cuando los repasos aún son futuros', async () => {
+    const kanji = ['uno', 'dos', 'tres', 'cuatro'].map((id) => createKanji(id))
+    const futureProgress = kanji.map((item) => ({
+      ...createInitialProgress(item.id),
+      state: 'review' as const,
+      lastReviewedAt: NOW.getTime() - 86_400_000,
+      nextReviewAt: NOW.getTime() + 86_400_000,
+    }))
+    const { session } = createSession(kanji, futureProgress)
+    let prompt = await session.start(NOW)
+    const seen = new Set<string>()
+
+    for (let index = 0; index < kanji.length; index += 1) {
+      expect(prompt).not.toBeNull()
+      expect(seen.has(prompt!.kanjiId)).toBe(false)
+      seen.add(prompt!.kanjiId)
+      await session.submit({ kanjiId: prompt!.kanjiId, answer: 'hi' }, NOW)
+      prompt = await session.next(NOW)
+    }
+
+    expect(seen.size).toBe(kanji.length)
+    expect(prompt).not.toBeNull()
+    expect(seen.has(prompt!.kanjiId)).toBe(true)
+  })
+
   it.each([
     ['new', true, true, true],
     ['kana', true, false, false],

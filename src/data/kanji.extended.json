@@ -1,0 +1,7480 @@
+[
+  {
+    "id": "kanji-u4f0a",
+    "character": "伊",
+    "targetReading": {
+      "kana": "い",
+      "romaji": "i",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "I fonética",
+      "alternatives": [
+        "Italia",
+        "ese",
+        "aquel"
+      ]
+    },
+    "learningOrder": 2137,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u667a",
+    "character": "智",
+    "targetReading": {
+      "kana": "ち",
+      "romaji": "chi",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "sabiduría",
+      "alternatives": [
+        "intelecto",
+        "razón"
+      ]
+    },
+    "learningOrder": 2138,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u5f18",
+    "character": "弘",
+    "targetReading": {
+      "kana": "こう",
+      "romaji": "kou",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "difundir",
+      "alternatives": [
+        "diseminar"
+      ]
+    },
+    "learningOrder": 2139,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u5f66",
+    "character": "彦",
+    "targetReading": {
+      "kana": "ひこ",
+      "romaji": "hiko",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "hombre bello",
+      "alternatives": [
+        "muchacho"
+      ]
+    },
+    "learningOrder": 2140,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u963f",
+    "character": "阿",
+    "targetReading": {
+      "kana": "くま",
+      "romaji": "kuma",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "A fonética",
+      "alternatives": [
+        "África",
+        "meandro",
+        "adular",
+        "halagar"
+      ]
+    },
+    "learningOrder": 2141,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u674e",
+    "character": "李",
+    "targetReading": {
+      "kana": "すもも",
+      "romaji": "sumomo",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "ciruela"
+    },
+    "learningOrder": 2142,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u6d69",
+    "character": "浩",
+    "targetReading": {
+      "kana": "こう",
+      "romaji": "kou",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "amplio",
+      "alternatives": [
+        "extenso",
+        "vasto",
+        "inmenso"
+      ]
+    },
+    "learningOrder": 2143,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u83f1",
+    "character": "菱",
+    "targetReading": {
+      "kana": "ひし",
+      "romaji": "hishi",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "castaño de agua",
+      "alternatives": [
+        "rombo",
+        "diamante"
+      ]
+    },
+    "learningOrder": 2144,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u5b8f",
+    "character": "宏",
+    "targetReading": {
+      "kana": "こう",
+      "romaji": "kou",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "amplio",
+      "alternatives": [
+        "grande",
+        "magnífico"
+      ]
+    },
+    "learningOrder": 2145,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u5e4c",
+    "character": "幌",
+    "targetReading": {
+      "kana": "ほろ",
+      "romaji": "horo",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "dosel",
+      "alternatives": [
+        "toldo",
+        "marquesina",
+        "capota"
+      ]
+    },
+    "learningOrder": 2146,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u4e4b",
+    "character": "之",
+    "targetReading": {
+      "kana": "これ",
+      "romaji": "kore",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "esto",
+      "alternatives": [
+        "de (partícula posesiva)"
+      ]
+    },
+    "learningOrder": 2147,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u660c",
+    "character": "昌",
+    "targetReading": {
+      "kana": "さかん",
+      "romaji": "sakan",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "claro",
+      "alternatives": [
+        "próspero",
+        "brillante"
+      ]
+    },
+    "learningOrder": 2148,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u9756",
+    "character": "靖",
+    "targetReading": {
+      "kana": "せい",
+      "romaji": "sei",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "tranquilo",
+      "alternatives": [
+        "apacible"
+      ]
+    },
+    "learningOrder": 2149,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u4e5f",
+    "character": "也",
+    "targetReading": {
+      "kana": "なり",
+      "romaji": "nari",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "ser"
+    },
+    "learningOrder": 2150,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u65ed",
+    "character": "旭",
+    "targetReading": {
+      "kana": "あさひ",
+      "romaji": "asahi",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "sol del amanecer",
+      "alternatives": [
+        "sol naciente"
+      ]
+    },
+    "learningOrder": 2151,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u78ef",
+    "character": "磯",
+    "targetReading": {
+      "kana": "いそ",
+      "romaji": "iso",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "playa rocosa"
+    },
+    "learningOrder": 2152,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u7b20",
+    "character": "笠",
+    "targetReading": {
+      "kana": "かさ",
+      "romaji": "kasa",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "sombrero de bambú",
+      "alternatives": [
+        "objeto con esa forma"
+      ]
+    },
+    "learningOrder": 2153,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u8061",
+    "character": "聡",
+    "targetReading": {
+      "kana": "そう",
+      "romaji": "sou",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "inteligente",
+      "alternatives": [
+        "que aprende rápido"
+      ]
+    },
+    "learningOrder": 2154,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u66d9",
+    "character": "曙",
+    "targetReading": {
+      "kana": "あけぼの",
+      "romaji": "akebono",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "alba",
+      "alternatives": [
+        "amanecer"
+      ]
+    },
+    "learningOrder": 2155,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u7b51",
+    "character": "筑",
+    "targetReading": {
+      "kana": "ちく",
+      "romaji": "chiku",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "antiguo instrumento musical"
+    },
+    "learningOrder": 2156,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u8429",
+    "character": "萩",
+    "targetReading": {
+      "kana": "はぎ",
+      "romaji": "hagi",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "trébol"
+    },
+    "learningOrder": 2157,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u6817",
+    "character": "栗",
+    "targetReading": {
+      "kana": "くり",
+      "romaji": "kuri",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "castaña",
+      "alternatives": [
+        "estricto"
+      ]
+    },
+    "learningOrder": 2158,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u5609",
+    "character": "嘉",
+    "targetReading": {
+      "kana": "よい",
+      "romaji": "yoi",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "bueno",
+      "alternatives": [
+        "bonito",
+        "alabar",
+        "alegrarse"
+      ]
+    },
+    "learningOrder": 2159,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u83c5",
+    "character": "菅",
+    "targetReading": {
+      "kana": "すげ",
+      "romaji": "suge",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "juncia",
+      "alternatives": [
+        "junco"
+      ]
+    },
+    "learningOrder": 2160,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u4fe3",
+    "character": "俣",
+    "targetReading": {
+      "kana": "また",
+      "romaji": "mata",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "bifurcación"
+    },
+    "learningOrder": 2161,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u6df5",
+    "character": "淵",
+    "targetReading": {
+      "kana": "ふち",
+      "romaji": "fuchi",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "abismo",
+      "alternatives": [
+        "profundidades (mar",
+        "río)"
+      ]
+    },
+    "learningOrder": 2162,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u8fb0",
+    "character": "辰",
+    "targetReading": {
+      "kana": "たつ",
+      "romaji": "tatsu",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "signo del dragón",
+      "alternatives": [
+        "quinto signo del zodíaco"
+      ]
+    },
+    "learningOrder": 2163,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u971e",
+    "character": "霞",
+    "targetReading": {
+      "kana": "かすみ",
+      "romaji": "kasumi",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "neblina",
+      "alternatives": [
+        "bruma",
+        "estar brumoso",
+        "estar nebuloso"
+      ]
+    },
+    "learningOrder": 2164,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u8fbb",
+    "character": "辻",
+    "targetReading": {
+      "kana": "つじ",
+      "romaji": "tsuji",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "cruce",
+      "alternatives": [
+        "cruce de carreteras"
+      ]
+    },
+    "learningOrder": 2165,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u6df3",
+    "character": "淳",
+    "targetReading": {
+      "kana": "じゅん",
+      "romaji": "jun",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "grueso",
+      "alternatives": [
+        "espeso",
+        "puro"
+      ]
+    },
+    "learningOrder": 2166,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u837b",
+    "character": "荻",
+    "targetReading": {
+      "kana": "おぎ",
+      "romaji": "ogi",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "junco"
+    },
+    "learningOrder": 2167,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u9ce9",
+    "character": "鳩",
+    "targetReading": {
+      "kana": "はと",
+      "romaji": "hato",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "paloma"
+    },
+    "learningOrder": 2168,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u67f4",
+    "character": "柴",
+    "targetReading": {
+      "kana": "しば",
+      "romaji": "shiba",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "maleza",
+      "alternatives": [
+        "leña"
+      ]
+    },
+    "learningOrder": 2169,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u6842",
+    "character": "桂",
+    "targetReading": {
+      "kana": "かつら",
+      "romaji": "katsura",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "árbol aromático",
+      "alternatives": [
+        "árbol de judas"
+      ]
+    },
+    "learningOrder": 2170,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u664b",
+    "character": "晋",
+    "targetReading": {
+      "kana": "しん",
+      "romaji": "shin",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "avanzar",
+      "alternatives": [
+        "antigua región de China"
+      ]
+    },
+    "learningOrder": 2171,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u6643",
+    "character": "晃",
+    "targetReading": {
+      "kana": "あきらか",
+      "romaji": "akiraka",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "deslumbrante",
+      "alternatives": [
+        "claro"
+      ]
+    },
+    "learningOrder": 2172,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u6850",
+    "character": "桐",
+    "targetReading": {
+      "kana": "きり",
+      "romaji": "kiri",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "paulonia (planta)"
+    },
+    "learningOrder": 2173,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u9df9",
+    "character": "鷹",
+    "targetReading": {
+      "kana": "たか",
+      "romaji": "taka",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "halcón"
+    },
+    "learningOrder": 2174,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u732a",
+    "character": "猪",
+    "targetReading": {
+      "kana": "い",
+      "romaji": "i",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "jabalí",
+      "alternatives": [
+        "verraco"
+      ]
+    },
+    "learningOrder": 2175,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u7d18",
+    "character": "紘",
+    "targetReading": {
+      "kana": "おおづな",
+      "romaji": "oozuna",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "de gran alcance",
+      "alternatives": [
+        "espacioso"
+      ]
+    },
+    "learningOrder": 2176,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u5e84",
+    "character": "庄",
+    "targetReading": {
+      "kana": "しょう",
+      "romaji": "shou",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "casa de pueblo",
+      "alternatives": [
+        "plano",
+        "llano"
+      ]
+    },
+    "learningOrder": 2177,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u6566",
+    "character": "敦",
+    "targetReading": {
+      "kana": "とん",
+      "romaji": "ton",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "bondad",
+      "alternatives": [
+        "benevolencia"
+      ]
+    },
+    "learningOrder": 2178,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u78d0",
+    "character": "磐",
+    "targetReading": {
+      "kana": "いわ",
+      "romaji": "iwa",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "roca",
+      "alternatives": [
+        "peñasco"
+      ]
+    },
+    "learningOrder": 2179,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u7950",
+    "character": "祐",
+    "targetReading": {
+      "kana": "ゆう",
+      "romaji": "yuu",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "ayudar"
+    },
+    "learningOrder": 2180,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u9d6c",
+    "character": "鵬",
+    "targetReading": {
+      "kana": "おおとり",
+      "romaji": "ootori",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "fénix"
+    },
+    "learningOrder": 2181,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u4e98",
+    "character": "亘",
+    "targetReading": {
+      "kana": "こう",
+      "romaji": "kou",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "ensanchar",
+      "alternatives": [
+        "cruzar",
+        "atravesar"
+      ]
+    },
+    "learningOrder": 2182,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u82a6",
+    "character": "芦",
+    "targetReading": {
+      "kana": "あし",
+      "romaji": "ashi",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "junco"
+    },
+    "learningOrder": 2183,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u7b39",
+    "character": "笹",
+    "targetReading": {
+      "kana": "ささ",
+      "romaji": "sasa",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "hierba de bambú"
+    },
+    "learningOrder": 2184,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u91e7",
+    "character": "釧",
+    "targetReading": {
+      "kana": "くしろ",
+      "romaji": "kushiro",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "brazalete",
+      "alternatives": [
+        "pulsera"
+      ]
+    },
+    "learningOrder": 2185,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u7dbe",
+    "character": "綾",
+    "targetReading": {
+      "kana": "あや",
+      "romaji": "aya",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "sarga",
+      "alternatives": [
+        "tela con diseño"
+      ]
+    },
+    "learningOrder": 2186,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u6bc5",
+    "character": "毅",
+    "targetReading": {
+      "kana": "き",
+      "romaji": "ki",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "resuelto",
+      "alternatives": [
+        "determinado",
+        "firme"
+      ]
+    },
+    "learningOrder": 2187,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u7a14",
+    "character": "稔",
+    "targetReading": {
+      "kana": "みのり",
+      "romaji": "minori",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "cosechar",
+      "alternatives": [
+        "madurar",
+        "año"
+      ]
+    },
+    "learningOrder": 2188,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u51fd",
+    "character": "函",
+    "targetReading": {
+      "kana": "はこ",
+      "romaji": "hako",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "caja"
+    },
+    "learningOrder": 2189,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u9d28",
+    "character": "鴨",
+    "targetReading": {
+      "kana": "かも",
+      "romaji": "kamo",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "pato salvaje"
+    },
+    "learningOrder": 2190,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u694a",
+    "character": "楊",
+    "targetReading": {
+      "kana": "やなぎ",
+      "romaji": "yanagi",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "sauce"
+    },
+    "learningOrder": 2191,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u99ff",
+    "character": "駿",
+    "targetReading": {
+      "kana": "しゅん",
+      "romaji": "shun",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "caballo veloz",
+      "alternatives": [
+        "persona rápida"
+      ]
+    },
+    "learningOrder": 2192,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u4eae",
+    "character": "亮",
+    "targetReading": {
+      "kana": "あきらか",
+      "romaji": "akiraka",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "claro",
+      "alternatives": [
+        "luminoso",
+        "ayudar",
+        "verdad"
+      ]
+    },
+    "learningOrder": 2193,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u543e",
+    "character": "吾",
+    "targetReading": {
+      "kana": "われ",
+      "romaji": "ware",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "yo",
+      "alternatives": [
+        "mi",
+        "nuestro"
+      ]
+    },
+    "learningOrder": 2194,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u693f",
+    "character": "椿",
+    "targetReading": {
+      "kana": "つばき",
+      "romaji": "tsubaki",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "camelia",
+      "alternatives": [
+        "acontecimiento inesperado",
+        "imprevisto"
+      ]
+    },
+    "learningOrder": 2195,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u572d",
+    "character": "圭",
+    "targetReading": {
+      "kana": "けい",
+      "romaji": "kei",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "joya cuadrada de la Antigua China"
+    },
+    "learningOrder": 2196,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u84ee",
+    "character": "蓮",
+    "targetReading": {
+      "kana": "はす",
+      "romaji": "hasu",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "loto"
+    },
+    "learningOrder": 2197,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u583a",
+    "character": "堺",
+    "targetReading": {
+      "kana": "さかい",
+      "romaji": "sakai",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "frontera",
+      "alternatives": [
+        "borde"
+      ]
+    },
+    "learningOrder": 2198,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u5446",
+    "character": "呆",
+    "targetReading": {
+      "kana": "おろか",
+      "romaji": "oroka",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "perplejidad",
+      "alternatives": [
+        "conmoción",
+        "estar perplejo",
+        "estar conmocionado"
+      ]
+    },
+    "learningOrder": 2199,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u7aaa",
+    "character": "窪",
+    "targetReading": {
+      "kana": "くぼ",
+      "romaji": "kubo",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "depresión",
+      "alternatives": [
+        "cavidad",
+        "hueco"
+      ]
+    },
+    "learningOrder": 2200,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u96c0",
+    "character": "雀",
+    "targetReading": {
+      "kana": "すずめ",
+      "romaji": "suzume",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "gorrión"
+    },
+    "learningOrder": 2201,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u7560",
+    "character": "畠",
+    "targetReading": {
+      "kana": "はたけ",
+      "romaji": "hatake",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "campo",
+      "alternatives": [
+        "jardín"
+      ]
+    },
+    "learningOrder": 2202,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u745e",
+    "character": "瑞",
+    "targetReading": {
+      "kana": "しるし",
+      "romaji": "shirushi",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "felicitaciones",
+      "alternatives": [
+        "felicidades",
+        "enhorabuena"
+      ]
+    },
+    "learningOrder": 2203,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u4f0d",
+    "character": "伍",
+    "targetReading": {
+      "kana": "いつつ",
+      "romaji": "itsutsu",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "equipo",
+      "alternatives": [
+        "colega",
+        "grupo de cinco hombres (antiguo)"
+      ]
+    },
+    "learningOrder": 2204,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u862d",
+    "character": "蘭",
+    "targetReading": {
+      "kana": "らん",
+      "romaji": "ran",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "orquídea",
+      "alternatives": [
+        "Holanda"
+      ]
+    },
+    "learningOrder": 2205,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u84b2",
+    "character": "蒲",
+    "targetReading": {
+      "kana": "がま",
+      "romaji": "gama",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "espadaña",
+      "alternatives": [
+        "anea"
+      ]
+    },
+    "learningOrder": 2206,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u79e6",
+    "character": "秦",
+    "targetReading": {
+      "kana": "はた",
+      "romaji": "hata",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "dinastía Manchú",
+      "alternatives": [
+        "nombre dado antiguamente a los chinos establecidos en Japón"
+      ]
+    },
+    "learningOrder": 2207,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u8305",
+    "character": "茅",
+    "targetReading": {
+      "kana": "かや",
+      "romaji": "kaya",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "gramíneas (junco",
+      "alternatives": [
+        "heno",
+        "etc.)"
+      ]
+    },
+    "learningOrder": 2208,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u8f14",
+    "character": "輔",
+    "targetReading": {
+      "kana": "ほ",
+      "romaji": "ho",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "ayudar"
+    },
+    "learningOrder": 2209,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u6e58",
+    "character": "湘",
+    "targetReading": {
+      "kana": "しょう",
+      "romaji": "shou",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "nombre de un río de China"
+    },
+    "learningOrder": 2210,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u7058",
+    "character": "灘",
+    "targetReading": {
+      "kana": "なだ",
+      "romaji": "nada",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "altamar",
+      "alternatives": [
+        "mar abierto"
+      ]
+    },
+    "learningOrder": 2211,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u7345",
+    "character": "獅",
+    "targetReading": {
+      "kana": "しし",
+      "romaji": "shishi",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "león"
+    },
+    "learningOrder": 2212,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u90c1",
+    "character": "郁",
+    "targetReading": {
+      "kana": "いく",
+      "romaji": "iku",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "aromático",
+      "alternatives": [
+        "oloroso"
+      ]
+    },
+    "learningOrder": 2213,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u9df2",
+    "character": "鷲",
+    "targetReading": {
+      "kana": "わし",
+      "romaji": "washi",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "águila"
+    },
+    "learningOrder": 2214,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u6960",
+    "character": "楠",
+    "targetReading": {
+      "kana": "くす",
+      "romaji": "kusu",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "árbol de alcanfor"
+    },
+    "learningOrder": 2215,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u82a5",
+    "character": "芥",
+    "targetReading": {
+      "kana": "あくた",
+      "romaji": "akuta",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "desperdicio",
+      "alternatives": [
+        "basura",
+        "mostaza"
+      ]
+    },
+    "learningOrder": 2216,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u5176",
+    "character": "其",
+    "targetReading": {
+      "kana": "それ",
+      "romaji": "sore",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "eso",
+      "alternatives": [
+        "ese"
+      ]
+    },
+    "learningOrder": 2217,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u73b2",
+    "character": "玲",
+    "targetReading": {
+      "kana": "れい",
+      "romaji": "rei",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "joya perfectamente clara",
+      "alternatives": [
+        "sonido de joyas",
+        "belleza límpida"
+      ]
+    },
+    "learningOrder": 2218,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u7fd4",
+    "character": "翔",
+    "targetReading": {
+      "kana": "しょう",
+      "romaji": "shou",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "remontarse",
+      "alternatives": [
+        "elevarse",
+        "volar"
+      ]
+    },
+    "learningOrder": 2219,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u8087",
+    "character": "肇",
+    "targetReading": {
+      "kana": "はじめ",
+      "romaji": "hajime",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "comienzo",
+      "alternatives": [
+        "apertura"
+      ]
+    },
+    "learningOrder": 2220,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u5e61",
+    "character": "幡",
+    "targetReading": {
+      "kana": "はた",
+      "romaji": "hata",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "bandera",
+      "alternatives": [
+        "estandarte",
+        "ondear"
+      ]
+    },
+    "learningOrder": 2221,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u8acf",
+    "character": "諏",
+    "targetReading": {
+      "kana": "そう",
+      "romaji": "sou",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "consultar"
+    },
+    "learningOrder": 2222,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u4ea8",
+    "character": "亨",
+    "targetReading": {
+      "kana": "こう",
+      "romaji": "kou",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "pasar",
+      "alternatives": [
+        "entregar"
+      ]
+    },
+    "learningOrder": 2223,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u5dba",
+    "character": "嶺",
+    "targetReading": {
+      "kana": "みね",
+      "romaji": "mine",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "pico",
+      "alternatives": [
+        "apogeo",
+        "cresta"
+      ]
+    },
+    "learningOrder": 2224,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u55ac",
+    "character": "喬",
+    "targetReading": {
+      "kana": "きょう",
+      "romaji": "kyou",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "alto"
+    },
+    "learningOrder": 2225,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u7435",
+    "character": "琵",
+    "targetReading": {
+      "kana": "び",
+      "romaji": "bi",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "laúd"
+    },
+    "learningOrder": 2226,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u7436",
+    "character": "琶",
+    "targetReading": {
+      "kana": "は",
+      "romaji": "ha",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "laúd"
+    },
+    "learningOrder": 2227,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u8607",
+    "character": "蘇",
+    "targetReading": {
+      "kana": "そ",
+      "romaji": "so",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "revivir",
+      "alternatives": [
+        "resucitar",
+        "rehabilitar",
+        "planta aromática"
+      ]
+    },
+    "learningOrder": 2228,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u5bc5",
+    "character": "寅",
+    "targetReading": {
+      "kana": "とら",
+      "romaji": "tora",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "signo del tigre",
+      "alternatives": [
+        "tercer signo de zodíaco"
+      ]
+    },
+    "learningOrder": 2229,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u4e43",
+    "character": "乃",
+    "targetReading": {
+      "kana": "の",
+      "romaji": "no",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "de (partícula posesiva)",
+      "alternatives": [
+        "tú",
+        "qué hora"
+      ]
+    },
+    "learningOrder": 2230,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u6d32",
+    "character": "洲",
+    "targetReading": {
+      "kana": "す",
+      "romaji": "su",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "banco de arena",
+      "alternatives": [
+        "continente"
+      ]
+    },
+    "learningOrder": 2231,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u6a3d",
+    "character": "樽",
+    "targetReading": {
+      "kana": "たる",
+      "romaji": "taru",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "tonel",
+      "alternatives": [
+        "barril",
+        "barrilete"
+      ]
+    },
+    "learningOrder": 2232,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u6a3a",
+    "character": "樺",
+    "targetReading": {
+      "kana": "かば",
+      "romaji": "kaba",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "abedul"
+    },
+    "learningOrder": 2233,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u69d9",
+    "character": "槙",
+    "targetReading": {
+      "kana": "まき",
+      "romaji": "maki",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "extremo de una rama",
+      "alternatives": [
+        "pino negro chino"
+      ]
+    },
+    "learningOrder": 2234,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u85a9",
+    "character": "薩",
+    "targetReading": {
+      "kana": "さつ",
+      "romaji": "satsu",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "Buda",
+      "alternatives": [
+        "sonido 'satsu' en sánscrito"
+      ]
+    },
+    "learningOrder": 2235,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u5dcc",
+    "character": "巌",
+    "targetReading": {
+      "kana": "いわ",
+      "romaji": "iwa",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "peñasco",
+      "alternatives": [
+        "roca grande",
+        "roca"
+      ]
+    },
+    "learningOrder": 2236,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u6dc0",
+    "character": "淀",
+    "targetReading": {
+      "kana": "てん",
+      "romaji": "ten",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "estanque",
+      "alternatives": [
+        "charca",
+        "estancarse",
+        "depositarse",
+        "sedimentar"
+      ]
+    },
+    "learningOrder": 2237,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u80e1",
+    "character": "胡",
+    "targetReading": {
+      "kana": "なんぞ",
+      "romaji": "nanzo",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "bárbaro",
+      "alternatives": [
+        "extranjero"
+      ]
+    },
+    "learningOrder": 2238,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u5cfb",
+    "character": "峻",
+    "targetReading": {
+      "kana": "しゅん",
+      "romaji": "shun",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "alto",
+      "alternatives": [
+        "empinado",
+        "estricto"
+      ]
+    },
+    "learningOrder": 2239,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u5c4f",
+    "character": "屏",
+    "targetReading": {
+      "kana": "へい",
+      "romaji": "hei",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "mampara",
+      "alternatives": [
+        "biombo",
+        "cubrir",
+        "ocultar",
+        "defenderse",
+        "prevenir"
+      ]
+    },
+    "learningOrder": 2240,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u69fb",
+    "character": "槻",
+    "targetReading": {
+      "kana": "つき",
+      "romaji": "tsuki",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "árbol zelkova"
+    },
+    "learningOrder": 2241,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u8776",
+    "character": "蝶",
+    "targetReading": {
+      "kana": "ちょう",
+      "romaji": "chou",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "mariposa"
+    },
+    "learningOrder": 2242,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u6881",
+    "character": "梁",
+    "targetReading": {
+      "kana": "はり",
+      "romaji": "hari",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "nombre de una antigua región de China",
+      "alternatives": [
+        "viga",
+        "travesaño",
+        "puente",
+        "presa",
+        "trampa para peces"
+      ]
+    },
+    "learningOrder": 2243,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u7422",
+    "character": "琢",
+    "targetReading": {
+      "kana": "たく",
+      "romaji": "taku",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "brillo",
+      "alternatives": [
+        "esmalte",
+        "abrillantar"
+      ]
+    },
+    "learningOrder": 2244,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u82ad",
+    "character": "芭",
+    "targetReading": {
+      "kana": "ば",
+      "romaji": "ba",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "plátano",
+      "alternatives": [
+        "banana"
+      ]
+    },
+    "learningOrder": 2245,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u8549",
+    "character": "蕉",
+    "targetReading": {
+      "kana": "しょう",
+      "romaji": "shou",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "plátano",
+      "alternatives": [
+        "banana"
+      ]
+    },
+    "learningOrder": 2246,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u7409",
+    "character": "琉",
+    "targetReading": {
+      "kana": "りゅう",
+      "romaji": "ryuu",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "lapis lázuli (color)",
+      "alternatives": [
+        "cristal (forma antigua)"
+      ]
+    },
+    "learningOrder": 2247,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u670b",
+    "character": "朋",
+    "targetReading": {
+      "kana": "とも",
+      "romaji": "tomo",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "compañero",
+      "alternatives": [
+        "amigo"
+      ]
+    },
+    "learningOrder": 2248,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u59d1",
+    "character": "姑",
+    "targetReading": {
+      "kana": "しゅうとめ",
+      "romaji": "shuutome",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "suegra",
+      "alternatives": [
+        "de momento",
+        "por ahora"
+      ]
+    },
+    "learningOrder": 2249,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u70cf",
+    "character": "烏",
+    "targetReading": {
+      "kana": "からす",
+      "romaji": "karasu",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "cuervo"
+    },
+    "learningOrder": 2250,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u5944",
+    "character": "奄",
+    "targetReading": {
+      "kana": "たちまち",
+      "romaji": "tachimachi",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "cubrir",
+      "alternatives": [
+        "esconder",
+        "ocultar",
+        "en seguida",
+        "de momento",
+        "aliento débil",
+        "respiración débil"
+      ]
+    },
+    "learningOrder": 2251,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u907c",
+    "character": "遼",
+    "targetReading": {
+      "kana": "りょう",
+      "romaji": "ryou",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "distante",
+      "alternatives": [
+        "lejano"
+      ]
+    },
+    "learningOrder": 2252,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u6a58",
+    "character": "橘",
+    "targetReading": {
+      "kana": "たちばな",
+      "romaji": "tachibana",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "mandarina",
+      "alternatives": [
+        "cítricos"
+      ]
+    },
+    "learningOrder": 2253,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u6f31",
+    "character": "漱",
+    "targetReading": {
+      "kana": "うがい",
+      "romaji": "ugai",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "gárgaras",
+      "alternatives": [
+        "enjuague bucal",
+        "hacer gárgaras",
+        "enjuagarse la boca"
+      ]
+    },
+    "learningOrder": 2254,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u5b8b",
+    "character": "宋",
+    "targetReading": {
+      "kana": "そう",
+      "romaji": "sou",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "dinastía china Sung"
+    },
+    "learningOrder": 2255,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u82d1",
+    "character": "苑",
+    "targetReading": {
+      "kana": "その",
+      "romaji": "sono",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "jardín imperial",
+      "alternatives": [
+        "jardín",
+        "parque"
+      ]
+    },
+    "learningOrder": 2256,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u5dfd",
+    "character": "巽",
+    "targetReading": {
+      "kana": "たつみ",
+      "romaji": "tatsumi",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "sudeste"
+    },
+    "learningOrder": 2257,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u675c",
+    "character": "杜",
+    "targetReading": {
+      "kana": "もり",
+      "romaji": "mori",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "bosque",
+      "alternatives": [
+        "arboleda",
+        "bloquear",
+        "cerrar"
+      ]
+    },
+    "learningOrder": 2258,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u6b23",
+    "character": "欣",
+    "targetReading": {
+      "kana": "きん",
+      "romaji": "kin",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "alegrarse",
+      "alternatives": [
+        "divertirse"
+      ]
+    },
+    "learningOrder": 2259,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u9b4f",
+    "character": "魏",
+    "targetReading": {
+      "kana": "ぎ",
+      "romaji": "gi",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "antigua región de China",
+      "alternatives": [
+        "Corea"
+      ]
+    },
+    "learningOrder": 2260,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u7bc7",
+    "character": "篇",
+    "targetReading": {
+      "kana": "へん",
+      "romaji": "hen",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "capítulo",
+      "alternatives": [
+        "volumen",
+        "edición",
+        "recopilación",
+        "contador de poemas"
+      ]
+    },
+    "learningOrder": 2261,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u6b64",
+    "character": "此",
+    "targetReading": {
+      "kana": "これ",
+      "romaji": "kore",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "este",
+      "alternatives": [
+        "esto [nk]"
+      ]
+    },
+    "learningOrder": 2262,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u5cef",
+    "character": "峯",
+    "targetReading": {
+      "kana": "みね",
+      "romaji": "mine",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "apogeo",
+      "alternatives": [
+        "cumbre",
+        "cima",
+        "pico",
+        "filo (espada)"
+      ]
+    },
+    "learningOrder": 2263,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u5df4",
+    "character": "巴",
+    "targetReading": {
+      "kana": "ともえ",
+      "romaji": "tomoe",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "remolino"
+    },
+    "learningOrder": 2264,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u798e",
+    "character": "禎",
+    "targetReading": {
+      "kana": "てい",
+      "romaji": "tei",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "felicidad",
+      "alternatives": [
+        "enhorabuena"
+      ]
+    },
+    "learningOrder": 2265,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u83e9",
+    "character": "菩",
+    "targetReading": {
+      "kana": "ぼ",
+      "romaji": "bo",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "sonido 'bo' en sánscrito"
+    },
+    "learningOrder": 2266,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u6a9c",
+    "character": "檜",
+    "targetReading": {
+      "kana": "ひのき",
+      "romaji": "hinoki",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "ciprés japonés"
+    },
+    "learningOrder": 2267,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u7a1c",
+    "character": "稜",
+    "targetReading": {
+      "kana": "いつ",
+      "romaji": "itsu",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "ángulo",
+      "alternatives": [
+        "borde",
+        "filo",
+        "esquina",
+        "poder",
+        "majestad"
+      ]
+    },
+    "learningOrder": 2268,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u698a",
+    "character": "榊",
+    "targetReading": {
+      "kana": "さかき",
+      "romaji": "sakaki",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "árbol sakaki (árbol sagrado japonés)"
+    },
+    "learningOrder": 2269,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u502d",
+    "character": "倭",
+    "targetReading": {
+      "kana": "やまと",
+      "romaji": "yamato",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "Yamato",
+      "alternatives": [
+        "antiguo nombre de Japón"
+      ]
+    },
+    "learningOrder": 2270,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u5edf",
+    "character": "廟",
+    "targetReading": {
+      "kana": "たまや",
+      "romaji": "tamaya",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "mausoleo",
+      "alternatives": [
+        "santuario",
+        "palacio"
+      ]
+    },
+    "learningOrder": 2271,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u929a",
+    "character": "銚",
+    "targetReading": {
+      "kana": "なべ",
+      "romaji": "nabe",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "garrafa",
+      "alternatives": [
+        "botella (con asa)"
+      ]
+    },
+    "learningOrder": 2272,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u6590",
+    "character": "斐",
+    "targetReading": {
+      "kana": "ひ",
+      "romaji": "hi",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "bello",
+      "alternatives": [
+        "estampado"
+      ]
+    },
+    "learningOrder": 2273,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u9b41",
+    "character": "魁",
+    "targetReading": {
+      "kana": "さきがけ",
+      "romaji": "sakigake",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "carga"
+    },
+    "learningOrder": 2274,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u9d3b",
+    "character": "鴻",
+    "targetReading": {
+      "kana": "おおとり",
+      "romaji": "ootori",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "pájaro grande",
+      "alternatives": [
+        "ganso salvaje"
+      ]
+    },
+    "learningOrder": 2275,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u65bc",
+    "character": "於",
+    "targetReading": {
+      "kana": "おいて",
+      "romaji": "oite",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "en",
+      "alternatives": [
+        "sobre",
+        "de acuerdo a"
+      ]
+    },
+    "learningOrder": 2276,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u8d73",
+    "character": "赳",
+    "targetReading": {
+      "kana": "きゅう",
+      "romaji": "kyuu",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "valiente",
+      "alternatives": [
+        "valeroso"
+      ]
+    },
+    "learningOrder": 2277,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u9022",
+    "character": "逢",
+    "targetReading": {
+      "kana": "ほう",
+      "romaji": "hou",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "encuentro",
+      "alternatives": [
+        "cita",
+        "encuentro casual",
+        "encontrarse",
+        "reunirse",
+        "citarse",
+        "verse por casualidad"
+      ]
+    },
+    "learningOrder": 2278,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u51e7",
+    "character": "凧",
+    "targetReading": {
+      "kana": "いかのぼり",
+      "romaji": "ikanobori",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "cometa"
+    },
+    "learningOrder": 2279,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u9d5c",
+    "character": "鵜",
+    "targetReading": {
+      "kana": "う",
+      "romaji": "u",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "cormorán",
+      "alternatives": [
+        "pelícano"
+      ]
+    },
+    "learningOrder": 2280,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u5eb5",
+    "character": "庵",
+    "targetReading": {
+      "kana": "いおり",
+      "romaji": "iori",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "retiro",
+      "alternatives": [
+        "cabaña",
+        "ermita",
+        "ermita (de paja)"
+      ]
+    },
+    "learningOrder": 2281,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u8475",
+    "character": "葵",
+    "targetReading": {
+      "kana": "あおい",
+      "romaji": "aoi",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "malva real",
+      "alternatives": [
+        "malva loca"
+      ]
+    },
+    "learningOrder": 2282,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u7984",
+    "character": "禄",
+    "targetReading": {
+      "kana": "ふち",
+      "romaji": "fuchi",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "feliz",
+      "alternatives": [
+        "contento",
+        "feudo",
+        "sueldo de funcionario"
+      ]
+    },
+    "learningOrder": 2283,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u5b5f",
+    "character": "孟",
+    "targetReading": {
+      "kana": "かしら",
+      "romaji": "kashira",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "jefe",
+      "alternatives": [
+        "principio",
+        "comienzo",
+        "grande"
+      ]
+    },
+    "learningOrder": 2284,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u72fc",
+    "character": "狼",
+    "targetReading": {
+      "kana": "おおかみ",
+      "romaji": "ookami",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "lobo",
+      "alternatives": [
+        "confundirse",
+        "estar desordenado",
+        "estar desorganizado"
+      ]
+    },
+    "learningOrder": 2285,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u5c16",
+    "character": "尖",
+    "targetReading": {
+      "kana": "さき",
+      "romaji": "saki",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "puntiagudo",
+      "alternatives": [
+        "afilado",
+        "disgustado",
+        "hacerse puntiagudo",
+        "hacerse afilado"
+      ]
+    },
+    "learningOrder": 2286,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u5c2d",
+    "character": "尭",
+    "targetReading": {
+      "kana": "ぎょう",
+      "romaji": "gyou",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "Yao (rey de la Antigua China)",
+      "alternatives": [
+        "alto",
+        "lejano",
+        "lejos"
+      ]
+    },
+    "learningOrder": 2287,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u537f",
+    "character": "卿",
+    "targetReading": {
+      "kana": "きみ",
+      "romaji": "kimi",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "alto cargo",
+      "alternatives": [
+        "ministro de estado"
+      ]
+    },
+    "learningOrder": 2288,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u5df2",
+    "character": "已",
+    "targetReading": {
+      "kana": "のみ",
+      "romaji": "nomi",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "abandono",
+      "alternatives": [
+        "parada",
+        "dejar",
+        "abandonar",
+        "parar",
+        "ya",
+        "antes",
+        "hace tiempo"
+      ]
+    },
+    "learningOrder": 2289,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u5df3",
+    "character": "巳",
+    "targetReading": {
+      "kana": "み",
+      "romaji": "mi",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "signo de la serpiente",
+      "alternatives": [
+        "sexto signo del zodíaco",
+        "serpiente"
+      ]
+    },
+    "learningOrder": 2290,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u66a2",
+    "character": "暢",
+    "targetReading": {
+      "kana": "ちょう",
+      "romaji": "chou",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "estirar",
+      "alternatives": [
+        "alargar"
+      ]
+    },
+    "learningOrder": 2291,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u7c9f",
+    "character": "粟",
+    "targetReading": {
+      "kana": "あわ",
+      "romaji": "awa",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "mijo"
+    },
+    "learningOrder": 2292,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u71d5",
+    "character": "燕",
+    "targetReading": {
+      "kana": "つばめ",
+      "romaji": "tsubame",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "golondrina"
+    },
+    "learningOrder": 2293,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u7db4",
+    "character": "綴",
+    "targetReading": {
+      "kana": "つづり",
+      "romaji": "tsuzuri",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "composición",
+      "alternatives": [
+        "encuadernación",
+        "ortografía",
+        "deletreo",
+        "componer",
+        "escribir",
+        "encuadernar"
+      ]
+    },
+    "learningOrder": 2294,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u7261",
+    "character": "牡",
+    "targetReading": {
+      "kana": "おす",
+      "romaji": "osu",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "macho",
+      "alternatives": [
+        "masculino"
+      ]
+    },
+    "learningOrder": 2295,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u82b9",
+    "character": "芹",
+    "targetReading": {
+      "kana": "せり",
+      "romaji": "seri",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "perejil"
+    },
+    "learningOrder": 2296,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u674f",
+    "character": "杏",
+    "targetReading": {
+      "kana": "あんず",
+      "romaji": "anzu",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "albaricoque"
+    },
+    "learningOrder": 2297,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u8fe6",
+    "character": "迦",
+    "targetReading": {
+      "kana": "か",
+      "romaji": "ka",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "sonido \"ka\" en sánscrito"
+    },
+    "learningOrder": 2298,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u9cf3",
+    "character": "鳳",
+    "targetReading": {
+      "kana": "ほう",
+      "romaji": "hou",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "pájaro mítico"
+    },
+    "learningOrder": 2299,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u99a8",
+    "character": "馨",
+    "targetReading": {
+      "kana": "かおり",
+      "romaji": "kaori",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "perfume",
+      "alternatives": [
+        "fragancia"
+      ]
+    },
+    "learningOrder": 2300,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u6167",
+    "character": "慧",
+    "targetReading": {
+      "kana": "さとい",
+      "romaji": "satoi",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "inteligencia",
+      "alternatives": [
+        "astucia",
+        "sabiduría"
+      ]
+    },
+    "learningOrder": 2301,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u5f6c",
+    "character": "彬",
+    "targetReading": {
+      "kana": "ひん",
+      "romaji": "hin",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "refinado",
+      "alternatives": [
+        "suave"
+      ]
+    },
+    "learningOrder": 2302,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u5321",
+    "character": "匡",
+    "targetReading": {
+      "kana": "きょう",
+      "romaji": "kyou",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "corregir",
+      "alternatives": [
+        "rectificar",
+        "ayudar",
+        "salvar"
+      ]
+    },
+    "learningOrder": 2303,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u8b83",
+    "character": "讃",
+    "targetReading": {
+      "kana": "さん",
+      "romaji": "san",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "alabanza",
+      "alternatives": [
+        "elogio",
+        "placa de un cuadro",
+        "alabar",
+        "elogiar"
+      ]
+    },
+    "learningOrder": 2304,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u6b3d",
+    "character": "欽",
+    "targetReading": {
+      "kana": "きん",
+      "romaji": "kin",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "respetar",
+      "alternatives": [
+        "reverenciar",
+        "venerar"
+      ]
+    },
+    "learningOrder": 2305,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u72d0",
+    "character": "狐",
+    "targetReading": {
+      "kana": "きつね",
+      "romaji": "kitsune",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "zorro"
+    },
+    "learningOrder": 2306,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u9d0e",
+    "character": "鴎",
+    "targetReading": {
+      "kana": "かもめ",
+      "romaji": "kamome",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "gaviota"
+    },
+    "learningOrder": 2307,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u5d6f",
+    "character": "嵯",
+    "targetReading": {
+      "kana": "さ",
+      "romaji": "sa",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "escarpado",
+      "alternatives": [
+        "accidentado",
+        "abrupto"
+      ]
+    },
+    "learningOrder": 2308,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u96c1",
+    "character": "雁",
+    "targetReading": {
+      "kana": "かり",
+      "romaji": "kari",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "ganso salvaje",
+      "alternatives": [
+        "oca salvaje"
+      ]
+    },
+    "learningOrder": 2309,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u7d9c",
+    "character": "綜",
+    "targetReading": {
+      "kana": "そう",
+      "romaji": "sou",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "regla"
+    },
+    "learningOrder": 2310,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u58f7",
+    "character": "壷",
+    "targetReading": {
+      "kana": "つぼ",
+      "romaji": "tsubo",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "jarra",
+      "alternatives": [
+        "tarro",
+        "pote",
+        "lugar profundo"
+      ]
+    },
+    "learningOrder": 2311,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u7fe0",
+    "character": "翠",
+    "targetReading": {
+      "kana": "かわせみ",
+      "romaji": "kawasemi",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "martín pescador",
+      "alternatives": [
+        "verde"
+      ]
+    },
+    "learningOrder": 2312,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u9b8e",
+    "character": "鮎",
+    "targetReading": {
+      "kana": "あゆ",
+      "romaji": "ayu",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "trucha"
+    },
+    "learningOrder": 2313,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u64ad",
+    "character": "播",
+    "targetReading": {
+      "kana": "は",
+      "romaji": "ha",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "siembra",
+      "alternatives": [
+        "propagación",
+        "difusión",
+        "sembrar",
+        "propagar",
+        "diseminar"
+      ]
+    },
+    "learningOrder": 2314,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u699b",
+    "character": "榛",
+    "targetReading": {
+      "kana": "はしばみ",
+      "romaji": "hashibami",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "avellana"
+    },
+    "learningOrder": 2315,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u5e16",
+    "character": "帖",
+    "targetReading": {
+      "kana": "じょう",
+      "romaji": "jou",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "manojo de algas",
+      "alternatives": [
+        "taco de papel",
+        "libreta",
+        "contador para papeles y algas"
+      ]
+    },
+    "learningOrder": 2316,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u6876",
+    "character": "桶",
+    "targetReading": {
+      "kana": "おけ",
+      "romaji": "oke",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "cubo",
+      "alternatives": [
+        "balde",
+        "tina",
+        "bañera"
+      ]
+    },
+    "learningOrder": 2317,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u60e3",
+    "character": "惣",
+    "targetReading": {
+      "kana": "そう",
+      "romaji": "sou",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "todo"
+    },
+    "learningOrder": 2318,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u978d",
+    "character": "鞍",
+    "targetReading": {
+      "kana": "くら",
+      "romaji": "kura",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "silla de montar"
+    },
+    "learningOrder": 2319,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u8526",
+    "character": "蔦",
+    "targetReading": {
+      "kana": "つた",
+      "romaji": "tsuta",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "vid",
+      "alternatives": [
+        "hiedra"
+      ]
+    },
+    "learningOrder": 2320,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u68af",
+    "character": "梯",
+    "targetReading": {
+      "kana": "はしご",
+      "romaji": "hashigo",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "escala",
+      "alternatives": [
+        "escalera",
+        "peldaño",
+        "guía"
+      ]
+    },
+    "learningOrder": 2321,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u96eb",
+    "character": "雫",
+    "targetReading": {
+      "kana": "しずく",
+      "romaji": "shizuku",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "gota",
+      "alternatives": [
+        "gotear",
+        "chorrear",
+        "calar"
+      ]
+    },
+    "learningOrder": 2322,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u6e4a",
+    "character": "湊",
+    "targetReading": {
+      "kana": "みなと",
+      "romaji": "minato",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "puerto",
+      "alternatives": [
+        "muelle",
+        "reunirse",
+        "congregarse"
+      ]
+    },
+    "learningOrder": 2323,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u96bc",
+    "character": "隼",
+    "targetReading": {
+      "kana": "はやぶさ",
+      "romaji": "hayabusa",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "halcón"
+    },
+    "learningOrder": 2324,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u6e1a",
+    "character": "渚",
+    "targetReading": {
+      "kana": "なぎさ",
+      "romaji": "nagisa",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "hebra",
+      "alternatives": [
+        "playa",
+        "orilla"
+      ]
+    },
+    "learningOrder": 2325,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u7a00",
+    "character": "稀",
+    "targetReading": {
+      "kana": "まれ",
+      "romaji": "mare",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "raro",
+      "alternatives": [
+        "fenómenal",
+        "diluido (ácido)"
+      ]
+    },
+    "learningOrder": 2326,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u764c",
+    "character": "癌",
+    "targetReading": {
+      "kana": "がん",
+      "romaji": "gan",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "cáncer"
+    },
+    "learningOrder": 2327,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u5ce8",
+    "character": "峨",
+    "targetReading": {
+      "kana": "が",
+      "romaji": "ga",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "montaña alta"
+    },
+    "learningOrder": 2328,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u5618",
+    "character": "嘘",
+    "targetReading": {
+      "kana": "うそ",
+      "romaji": "uso",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "mentira",
+      "alternatives": [
+        "falsedad"
+      ]
+    },
+    "learningOrder": 2329,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u8299",
+    "character": "芙",
+    "targetReading": {
+      "kana": "ふ",
+      "romaji": "fu",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "loto"
+    },
+    "learningOrder": 2330,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u7690",
+    "character": "皐",
+    "targetReading": {
+      "kana": "さつき",
+      "romaji": "satsuki",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "pantano",
+      "alternatives": [
+        "orilla"
+      ]
+    },
+    "learningOrder": 2331,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u96db",
+    "character": "雛",
+    "targetReading": {
+      "kana": "ひな",
+      "romaji": "hina",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "muñeca",
+      "alternatives": [
+        "pollito",
+        "polluelo",
+        "bonito"
+      ]
+    },
+    "learningOrder": 2332,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u9bab",
+    "character": "鮫",
+    "targetReading": {
+      "kana": "さめ",
+      "romaji": "same",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "tiburón"
+    },
+    "learningOrder": 2333,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u60df",
+    "character": "惟",
+    "targetReading": {
+      "kana": "これ",
+      "romaji": "kore",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "este",
+      "alternatives": [
+        "simplemente",
+        "solamente",
+        "considerar",
+        "meditar",
+        "pensar",
+        "reflexionar"
+      ]
+    },
+    "learningOrder": 2334,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u55a7",
+    "character": "喧",
+    "targetReading": {
+      "kana": "けん",
+      "romaji": "ken",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "ruidoso",
+      "alternatives": [
+        "escandaloso",
+        "bullicioso"
+      ]
+    },
+    "learningOrder": 2335,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u4f51",
+    "character": "佑",
+    "targetReading": {
+      "kana": "ゆう",
+      "romaji": "yuu",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "proteger",
+      "alternatives": [
+        "ayudar"
+      ]
+    },
+    "learningOrder": 2336,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u8000",
+    "character": "耀",
+    "targetReading": {
+      "kana": "ひかり",
+      "romaji": "hikari",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "brillar",
+      "alternatives": [
+        "destellar",
+        "centellear",
+        "relucir"
+      ]
+    },
+    "learningOrder": 2337,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u9edb",
+    "character": "黛",
+    "targetReading": {
+      "kana": "まゆずみ",
+      "romaji": "mayuzumi",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "cejas pobladas"
+    },
+    "learningOrder": 2338,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u53f1",
+    "character": "叱",
+    "targetReading": {
+      "kana": "しつ",
+      "romaji": "shitsu",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "regañina",
+      "alternatives": [
+        "reproche",
+        "regañar",
+        "reprochar"
+      ]
+    },
+    "learningOrder": 2339,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u6e25",
+    "character": "渥",
+    "targetReading": {
+      "kana": "あく",
+      "romaji": "aku",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "bondad",
+      "alternatives": [
+        "amabilidad",
+        "benevolente",
+        "afectuoso",
+        "amable"
+      ]
+    },
+    "learningOrder": 2340,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u69cd",
+    "character": "槍",
+    "targetReading": {
+      "kana": "やり",
+      "romaji": "yari",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "lanza",
+      "alternatives": [
+        "lanceta",
+        "arpón",
+        "jabalina"
+      ]
+    },
+    "learningOrder": 2341,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u60c7",
+    "character": "惇",
+    "targetReading": {
+      "kana": "しゅん",
+      "romaji": "shun",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "sincero",
+      "alternatives": [
+        "amable",
+        "considerado"
+      ]
+    },
+    "learningOrder": 2342,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u86cb",
+    "character": "蛋",
+    "targetReading": {
+      "kana": "たん",
+      "romaji": "tan",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "huevo"
+    },
+    "learningOrder": 2343,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u8129",
+    "character": "脩",
+    "targetReading": {
+      "kana": "ほじし",
+      "romaji": "hojishi",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "carne seca",
+      "alternatives": [
+        "largo"
+      ]
+    },
+    "learningOrder": 2344,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u5b8d",
+    "character": "宍",
+    "targetReading": {
+      "kana": "しし",
+      "romaji": "shishi",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "músculos",
+      "alternatives": [
+        "carne"
+      ]
+    },
+    "learningOrder": 2345,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u752b",
+    "character": "甫",
+    "targetReading": {
+      "kana": "ほ",
+      "romaji": "ho",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "principio",
+      "alternatives": [
+        "primera vez",
+        "grande"
+      ]
+    },
+    "learningOrder": 2346,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u5b09",
+    "character": "嬉",
+    "targetReading": {
+      "kana": "き",
+      "romaji": "ki",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "contento",
+      "alternatives": [
+        "satisfecho",
+        "regocijarse"
+      ]
+    },
+    "learningOrder": 2347,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u84bc",
+    "character": "蒼",
+    "targetReading": {
+      "kana": "あおい",
+      "romaji": "aoi",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "azul",
+      "alternatives": [
+        "pálido"
+      ]
+    },
+    "learningOrder": 2348,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u6689",
+    "character": "暉",
+    "targetReading": {
+      "kana": "き",
+      "romaji": "ki",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "brillo",
+      "alternatives": [
+        "luz"
+      ]
+    },
+    "learningOrder": 2349,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u53ea",
+    "character": "只",
+    "targetReading": {
+      "kana": "ただ",
+      "romaji": "tada",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "sólo",
+      "alternatives": [
+        "único",
+        "gratis",
+        "ordinario",
+        "común"
+      ]
+    },
+    "learningOrder": 2350,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u6a80",
+    "character": "檀",
+    "targetReading": {
+      "kana": "まゆみ",
+      "romaji": "mayumi",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "árbol de la familia del cedro"
+    },
+    "learningOrder": 2351,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u51f1",
+    "character": "凱",
+    "targetReading": {
+      "kana": "かちどき",
+      "romaji": "kachidoki",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "grito de victoria",
+      "alternatives": [
+        "victoria"
+      ]
+    },
+    "learningOrder": 2352,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u5f57",
+    "character": "彗",
+    "targetReading": {
+      "kana": "ほうき",
+      "romaji": "houki",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "cometa"
+    },
+    "learningOrder": 2353,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u6a2b",
+    "character": "樫",
+    "targetReading": {
+      "kana": "かし",
+      "romaji": "kashi",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "roble de hoja perenne"
+    },
+    "learningOrder": 2354,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u5642",
+    "character": "噂",
+    "targetReading": {
+      "kana": "うわさ",
+      "romaji": "uwasa",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "rumor",
+      "alternatives": [
+        "cotilleo",
+        "habladuría"
+      ]
+    },
+    "learningOrder": 2355,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u725d",
+    "character": "牝",
+    "targetReading": {
+      "kana": "めす",
+      "romaji": "mesu",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "hembra",
+      "alternatives": [
+        "femenino"
+      ]
+    },
+    "learningOrder": 2356,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u6893",
+    "character": "梓",
+    "targetReading": {
+      "kana": "あずさ",
+      "romaji": "azusa",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "árbol del catalpa"
+    },
+    "learningOrder": 2357,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u6d1b",
+    "character": "洛",
+    "targetReading": {
+      "kana": "らく",
+      "romaji": "raku",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "antigua región de China",
+      "alternatives": [
+        "Kyoto"
+      ]
+    },
+    "learningOrder": 2358,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u4e11",
+    "character": "丑",
+    "targetReading": {
+      "kana": "うし",
+      "romaji": "ushi",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "signo de la vaca",
+      "alternatives": [
+        "segundo signo del zodíaco",
+        "vaca"
+      ]
+    },
+    "learningOrder": 2359,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u567a",
+    "character": "噺",
+    "targetReading": {
+      "kana": "はなし",
+      "romaji": "hanashi",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "charla",
+      "alternatives": [
+        "conversación"
+      ]
+    },
+    "learningOrder": 2360,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u9688",
+    "character": "隈",
+    "targetReading": {
+      "kana": "くま",
+      "romaji": "kuma",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "esquina",
+      "alternatives": [
+        "rincón",
+        "hueco",
+        "rabillo del ojo"
+      ]
+    },
+    "learningOrder": 2361,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u53f6",
+    "character": "叶",
+    "targetReading": {
+      "kana": "きょう",
+      "romaji": "kyou",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "concesión",
+      "alternatives": [
+        "reconocimiento",
+        "respuesta"
+      ]
+    },
+    "learningOrder": 2362,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u6c50",
+    "character": "汐",
+    "targetReading": {
+      "kana": "しお",
+      "romaji": "shio",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "ocaso",
+      "alternatives": [
+        "marea",
+        "agua salada"
+      ]
+    },
+    "learningOrder": 2363,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u7d62",
+    "character": "絢",
+    "targetReading": {
+      "kana": "けん",
+      "romaji": "ken",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "magnífico",
+      "alternatives": [
+        "resplandeciente"
+      ]
+    },
+    "learningOrder": 2364,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u53e9",
+    "character": "叩",
+    "targetReading": {
+      "kana": "すぎ",
+      "romaji": "sugi",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "golpe",
+      "alternatives": [
+        "ataque",
+        "golpear",
+        "atacar",
+        "apalear",
+        "criticar"
+      ]
+    },
+    "learningOrder": 2365,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u6714",
+    "character": "朔",
+    "targetReading": {
+      "kana": "ついたち",
+      "romaji": "tsuitachi",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "primer día del calendario lunar",
+      "alternatives": [
+        "dirección norte",
+        "calendario"
+      ]
+    },
+    "learningOrder": 2366,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u4ec7",
+    "character": "仇",
+    "targetReading": {
+      "kana": "あだ",
+      "romaji": "ada",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "enemigo",
+      "alternatives": [
+        "venganza",
+        "rencor"
+      ]
+    },
+    "learningOrder": 2367,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u4f3d",
+    "character": "伽",
+    "targetReading": {
+      "kana": "とぎ",
+      "romaji": "togi",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "asistencia",
+      "alternatives": [
+        "cuidado",
+        "atención"
+      ]
+    },
+    "learningOrder": 2368,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u5937",
+    "character": "夷",
+    "targetReading": {
+      "kana": "えびす",
+      "romaji": "ebisu",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "bárbaro",
+      "alternatives": [
+        "salvaje"
+      ]
+    },
+    "learningOrder": 2369,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u9ece",
+    "character": "黎",
+    "targetReading": {
+      "kana": "れい",
+      "romaji": "rei",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "oscuro",
+      "alternatives": [
+        "negro",
+        "muchos"
+      ]
+    },
+    "learningOrder": 2370,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u5750",
+    "character": "坐",
+    "targetReading": {
+      "kana": "おわす",
+      "romaji": "owasu",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "sentarse"
+    },
+    "learningOrder": 2371,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u51b4",
+    "character": "冴",
+    "targetReading": {
+      "kana": "ご",
+      "romaji": "go",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "congelarse bruscamente"
+    },
+    "learningOrder": 2372,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u840c",
+    "character": "萌",
+    "targetReading": {
+      "kana": "めばえ",
+      "romaji": "mebae",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "brote",
+      "alternatives": [
+        "capullo",
+        "malta",
+        "mostrar síntomas de"
+      ]
+    },
+    "learningOrder": 2373,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u5072",
+    "character": "偲",
+    "targetReading": {
+      "kana": "さい",
+      "romaji": "sai",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "recordar",
+      "alternatives": [
+        "acordarse de"
+      ]
+    },
+    "learningOrder": 2374,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u6f15",
+    "character": "漕",
+    "targetReading": {
+      "kana": "そう",
+      "romaji": "sou",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "remo",
+      "alternatives": [
+        "pala",
+        "paleta",
+        "remar",
+        "pedalear",
+        "transportar en barco"
+      ]
+    },
+    "learningOrder": 2375,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u6775",
+    "character": "杵",
+    "targetReading": {
+      "kana": "きね",
+      "romaji": "kine",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "mortero para almirez"
+    },
+    "learningOrder": 2376,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u5141",
+    "character": "允",
+    "targetReading": {
+      "kana": "じょう",
+      "romaji": "jou",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "consentimiento",
+      "alternatives": [
+        "aprobación",
+        "antiguo cargo público"
+      ]
+    },
+    "learningOrder": 2377,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u8499",
+    "character": "蒙",
+    "targetReading": {
+      "kana": "もう",
+      "romaji": "mou",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "aproximadamente",
+      "alternatives": [
+        "ignorancia",
+        "recibir",
+        "sufrir",
+        "ponerse",
+        "sostener"
+      ]
+    },
+    "learningOrder": 2378,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u5451",
+    "character": "呑",
+    "targetReading": {
+      "kana": "とん",
+      "romaji": "ton",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "beber",
+      "alternatives": [
+        "tragar",
+        "menospreciar",
+        "subestimar"
+      ]
+    },
+    "learningOrder": 2379,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u8494",
+    "character": "蒔",
+    "targetReading": {
+      "kana": "し",
+      "romaji": "shi",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "sembrar",
+      "alternatives": [
+        "esparcir (semillas)"
+      ]
+    },
+    "learningOrder": 2380,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u9bc9",
+    "character": "鯉",
+    "targetReading": {
+      "kana": "こい",
+      "romaji": "koi",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "carpa"
+    },
+    "learningOrder": 2381,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u9065",
+    "character": "遥",
+    "targetReading": {
+      "kana": "よう",
+      "romaji": "you",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "muy lejos",
+      "alternatives": [
+        "distante",
+        "caminar despreocupadamente"
+      ]
+    },
+    "learningOrder": 2382,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u6216",
+    "character": "或",
+    "targetReading": {
+      "kana": "ある",
+      "romaji": "aru",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "cierto",
+      "alternatives": [
+        "o",
+        "posiblemente"
+      ]
+    },
+    "learningOrder": 2383,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u77e9",
+    "character": "矩",
+    "targetReading": {
+      "kana": "かね",
+      "romaji": "kane",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "regla",
+      "alternatives": [
+        "criterio",
+        "estándar",
+        "cuadrado",
+        "escuadra de carpintero"
+      ]
+    },
+    "learningOrder": 2384,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u821c",
+    "character": "舜",
+    "targetReading": {
+      "kana": "しゅん",
+      "romaji": "shun",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "malva rosa",
+      "alternatives": [
+        "malva real"
+      ]
+    },
+    "learningOrder": 2385,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u6756",
+    "character": "杖",
+    "targetReading": {
+      "kana": "つえ",
+      "romaji": "tsue",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "caña",
+      "alternatives": [
+        "bastón",
+        "vara",
+        "dependencia"
+      ]
+    },
+    "learningOrder": 2386,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u745b",
+    "character": "瑛",
+    "targetReading": {
+      "kana": "えい",
+      "romaji": "ei",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "brillo de las joyas"
+    },
+    "learningOrder": 2387,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u5f6a",
+    "character": "彪",
+    "targetReading": {
+      "kana": "あや",
+      "romaji": "aya",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "manchado",
+      "alternatives": [
+        "moteado",
+        "con diseño",
+        "tigre pequeño"
+      ]
+    },
+    "learningOrder": 2388,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u536f",
+    "character": "卯",
+    "targetReading": {
+      "kana": "う",
+      "romaji": "u",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "signo de la liebre",
+      "alternatives": [
+        "cuarto signo del zodíaco",
+        "conejo"
+      ]
+    },
+    "learningOrder": 2389,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u64ab",
+    "character": "撫",
+    "targetReading": {
+      "kana": "ぶ",
+      "romaji": "bu",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "caricia",
+      "alternatives": [
+        "roce",
+        "consuelo",
+        "acariciar",
+        "rozar",
+        "consolar",
+        "calmar"
+      ]
+    },
+    "learningOrder": 2390,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u63c3",
+    "character": "揃",
+    "targetReading": {
+      "kana": "せん",
+      "romaji": "sen",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "completo",
+      "alternatives": [
+        "uniforme",
+        "colección",
+        "coleccionar",
+        "reunir",
+        "completar"
+      ]
+    },
+    "learningOrder": 2391,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u7dba",
+    "character": "綺",
+    "targetReading": {
+      "kana": "あや",
+      "romaji": "aya",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "bello",
+      "alternatives": [
+        "prenda figurada"
+      ]
+    },
+    "learningOrder": 2392,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u7aff",
+    "character": "竿",
+    "targetReading": {
+      "kana": "さお",
+      "romaji": "sao",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "palo",
+      "alternatives": [
+        "barra",
+        "vara",
+        "caña"
+      ]
+    },
+    "learningOrder": 2393,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u87f9",
+    "character": "蟹",
+    "targetReading": {
+      "kana": "かに",
+      "romaji": "kani",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "cangrejo"
+    },
+    "learningOrder": 2394,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u831c",
+    "character": "茜",
+    "targetReading": {
+      "kana": "あかね",
+      "romaji": "akane",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "tinte rojo",
+      "alternatives": [
+        "rojo brillante"
+      ]
+    },
+    "learningOrder": 2395,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u51cc",
+    "character": "凌",
+    "targetReading": {
+      "kana": "りょう",
+      "romaji": "ryou",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "aguantar",
+      "alternatives": [
+        "soportar",
+        "resistir",
+        "rechazar",
+        "oponerse",
+        "desafiar"
+      ]
+    },
+    "learningOrder": 2396,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u982c",
+    "character": "頬",
+    "targetReading": {
+      "kana": "ほお",
+      "romaji": "hoo",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "carrillo",
+      "alternatives": [
+        "moflete",
+        "mejilla"
+      ]
+    },
+    "learningOrder": 2397,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u7693",
+    "character": "皓",
+    "targetReading": {
+      "kana": "こう",
+      "romaji": "kou",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "blanco puro",
+      "alternatives": [
+        "blanco brillante"
+      ]
+    },
+    "learningOrder": 2398,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u6d38",
+    "character": "洸",
+    "targetReading": {
+      "kana": "こう",
+      "romaji": "kou",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "vasto",
+      "alternatives": [
+        "enorme"
+      ]
+    },
+    "learningOrder": 2399,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u6bec",
+    "character": "毬",
+    "targetReading": {
+      "kana": "まり",
+      "romaji": "mari",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "pelota",
+      "alternatives": [
+        "bola"
+      ]
+    },
+    "learningOrder": 2400,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u7dcb",
+    "character": "緋",
+    "targetReading": {
+      "kana": "あけ",
+      "romaji": "ake",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "escarlata"
+    },
+    "learningOrder": 2401,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u9bdb",
+    "character": "鯛",
+    "targetReading": {
+      "kana": "たい",
+      "romaji": "tai",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "pargo",
+      "alternatives": [
+        "palometa",
+        "besugo"
+      ]
+    },
+    "learningOrder": 2402,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u601c",
+    "character": "怜",
+    "targetReading": {
+      "kana": "れい",
+      "romaji": "rei",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "sabio",
+      "alternatives": [
+        "astuto"
+      ]
+    },
+    "learningOrder": 2403,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u9091",
+    "character": "邑",
+    "targetReading": {
+      "kana": "むら",
+      "romaji": "mura",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "pueblo",
+      "alternatives": [
+        "aldea",
+        "comunidad rural"
+      ]
+    },
+    "learningOrder": 2404,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u78a7",
+    "character": "碧",
+    "targetReading": {
+      "kana": "あお",
+      "romaji": "ao",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "azul",
+      "alternatives": [
+        "verde"
+      ]
+    },
+    "learningOrder": 2405,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u74dc",
+    "character": "瓜",
+    "targetReading": {
+      "kana": "うり",
+      "romaji": "uri",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "melón"
+    },
+    "learningOrder": 2406,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u5544",
+    "character": "啄",
+    "targetReading": {
+      "kana": "たく",
+      "romaji": "taku",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "picar",
+      "alternatives": [
+        "picotear"
+      ]
+    },
+    "learningOrder": 2407,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u7a63",
+    "character": "穣",
+    "targetReading": {
+      "kana": "わら",
+      "romaji": "wara",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "prosperidad",
+      "alternatives": [
+        "repleto",
+        "fructificar"
+      ]
+    },
+    "learningOrder": 2408,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u9149",
+    "character": "酉",
+    "targetReading": {
+      "kana": "とり",
+      "romaji": "tori",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "signo del pájaro",
+      "alternatives": [
+        "doceavo signo del zodiaco"
+      ]
+    },
+    "learningOrder": 2409,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u7262",
+    "character": "牢",
+    "targetReading": {
+      "kana": "ひとや",
+      "romaji": "hitoya",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "prisión",
+      "alternatives": [
+        "celda",
+        "dureza",
+        "duro"
+      ]
+    },
+    "learningOrder": 2410,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u7cde",
+    "character": "糞",
+    "targetReading": {
+      "kana": "くそ",
+      "romaji": "kuso",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "heces",
+      "alternatives": [
+        "excremento",
+        "mierda"
+      ]
+    },
+    "learningOrder": 2411,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u608c",
+    "character": "悌",
+    "targetReading": {
+      "kana": "てい",
+      "romaji": "tei",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "servir a los mayores"
+    },
+    "learningOrder": 2412,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u6955",
+    "character": "楕",
+    "targetReading": {
+      "kana": "だ",
+      "romaji": "da",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "óvalo",
+      "alternatives": [
+        "elipse"
+      ]
+    },
+    "learningOrder": 2413,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u9bad",
+    "character": "鮭",
+    "targetReading": {
+      "kana": "さけ",
+      "romaji": "sake",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "salmón"
+    },
+    "learningOrder": 2414,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u9c52",
+    "character": "鱒",
+    "targetReading": {
+      "kana": "ます",
+      "romaji": "masu",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "trucha salmón"
+    },
+    "learningOrder": 2415,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u91a4",
+    "character": "醤",
+    "targetReading": {
+      "kana": "ひしお",
+      "romaji": "hishio",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "tipo de miso"
+    },
+    "learningOrder": 2416,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u67da",
+    "character": "柚",
+    "targetReading": {
+      "kana": "ゆず",
+      "romaji": "yuzu",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "cidra",
+      "alternatives": [
+        "árbol de frutos cítricos"
+      ]
+    },
+    "learningOrder": 2417,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u7e1e",
+    "character": "縞",
+    "targetReading": {
+      "kana": "しま",
+      "romaji": "shima",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "rayas",
+      "alternatives": [
+        "a rayas"
+      ]
+    },
+    "learningOrder": 2418,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u9c57",
+    "character": "鱗",
+    "targetReading": {
+      "kana": "うろこ",
+      "romaji": "uroko",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "escamas (peces)"
+    },
+    "learningOrder": 2419,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u91d8",
+    "character": "釘",
+    "targetReading": {
+      "kana": "くぎ",
+      "romaji": "kugi",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "clavo",
+      "alternatives": [
+        "clavija",
+        "tachuela"
+      ]
+    },
+    "learningOrder": 2420,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u72f8",
+    "character": "狸",
+    "targetReading": {
+      "kana": "たぬき",
+      "romaji": "tanuki",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "mapache",
+      "alternatives": [
+        "tejón"
+      ]
+    },
+    "learningOrder": 2421,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u786f",
+    "character": "硯",
+    "targetReading": {
+      "kana": "すずり",
+      "romaji": "suzuri",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "piedra para hacer tinta"
+    },
+    "learningOrder": 2422,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u4e1e",
+    "character": "丞",
+    "targetReading": {
+      "kana": "じょう",
+      "romaji": "jou",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "ayudar",
+      "alternatives": [
+        "avanzar"
+      ]
+    },
+    "learningOrder": 2423,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u4e91",
+    "character": "云",
+    "targetReading": {
+      "kana": "ここに",
+      "romaji": "kokoni",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "decir"
+    },
+    "learningOrder": 2424,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u4ea5",
+    "character": "亥",
+    "targetReading": {
+      "kana": "い",
+      "romaji": "i",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "signo del cerdo",
+      "alternatives": [
+        "doceavo signo del zodíaco"
+      ]
+    },
+    "learningOrder": 2425,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u4ea6",
+    "character": "亦",
+    "targetReading": {
+      "kana": "また",
+      "romaji": "mata",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "también",
+      "alternatives": [
+        "otra vez",
+        "de nuevo"
+      ]
+    },
+    "learningOrder": 2426,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u4f36",
+    "character": "伶",
+    "targetReading": {
+      "kana": "わざおぎ",
+      "romaji": "wazaogi",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "músico",
+      "alternatives": [
+        "inteligente",
+        "astuto"
+      ]
+    },
+    "learningOrder": 2427,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u4f83",
+    "character": "侃",
+    "targetReading": {
+      "kana": "かん",
+      "romaji": "kan",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "fuerte",
+      "alternatives": [
+        "justo",
+        "honrado",
+        "tranquilo"
+      ]
+    },
+    "learningOrder": 2428,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u4f91",
+    "character": "侑",
+    "targetReading": {
+      "kana": "ゆう",
+      "romaji": "yuu",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "animar a comer",
+      "alternatives": [
+        "ayudar"
+      ]
+    },
+    "learningOrder": 2429,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u5016",
+    "character": "倖",
+    "targetReading": {
+      "kana": "こう",
+      "romaji": "kou",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "felicidad",
+      "alternatives": [
+        "suerte"
+      ]
+    },
+    "learningOrder": 2430,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u514e",
+    "character": "兎",
+    "targetReading": {
+      "kana": "うさぎ",
+      "romaji": "usagi",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "conejo",
+      "alternatives": [
+        "liebre"
+      ]
+    },
+    "learningOrder": 2431,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u51dc",
+    "character": "凜",
+    "targetReading": {
+      "kana": "りん",
+      "romaji": "rin",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "frío",
+      "alternatives": [
+        "estricto",
+        "severo"
+      ]
+    },
+    "learningOrder": 2432,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u51ea",
+    "character": "凪",
+    "targetReading": {
+      "kana": "なぎ",
+      "romaji": "nagi",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "calmado",
+      "alternatives": [
+        "tranquilo"
+      ]
+    },
+    "learningOrder": 2433,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u52c1",
+    "character": "勁",
+    "targetReading": {
+      "kana": "けい",
+      "romaji": "kei",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "fuerte"
+    },
+    "learningOrder": 2434,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u52fa",
+    "character": "勺",
+    "targetReading": {
+      "kana": "しゃく",
+      "romaji": "shaku",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "cucharón",
+      "alternatives": [
+        "unidad de capacidad y área"
+      ]
+    },
+    "learningOrder": 2435,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u52ff",
+    "character": "勿",
+    "targetReading": {
+      "kana": "なし",
+      "romaji": "nashi",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "no",
+      "alternatives": [
+        "no deber",
+        "no ser"
+      ]
+    },
+    "learningOrder": 2436,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u5301",
+    "character": "匁",
+    "targetReading": {
+      "kana": "もんめ",
+      "romaji": "monme",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "antigua medida de peso (3.75 gramos)",
+      "alternatives": [
+        "antigua moneda"
+      ]
+    },
+    "learningOrder": 2437,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u535c",
+    "character": "卜",
+    "targetReading": {
+      "kana": "うらない",
+      "romaji": "uranai",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "adivinación",
+      "alternatives": [
+        "vaticinio",
+        "adivinar",
+        "vaticinar"
+      ]
+    },
+    "learningOrder": 2438,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u53e1",
+    "character": "叡",
+    "targetReading": {
+      "kana": "えい",
+      "romaji": "ei",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "inteligente",
+      "alternatives": [
+        "angelical",
+        "imperial"
+      ]
+    },
+    "learningOrder": 2439,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u5420",
+    "character": "吠",
+    "targetReading": {
+      "kana": "はい",
+      "romaji": "hai",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "ladrar",
+      "alternatives": [
+        "rugir",
+        "aullar",
+        "etc."
+      ]
+    },
+    "learningOrder": 2440,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u54b3",
+    "character": "咳",
+    "targetReading": {
+      "kana": "せき",
+      "romaji": "seki",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "tos"
+    },
+    "learningOrder": 2441,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u54c9",
+    "character": "哉",
+    "targetReading": {
+      "kana": "かな",
+      "romaji": "kana",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "¿cómo?",
+      "alternatives": [
+        "¿qué?",
+        "exclamación"
+      ]
+    },
+    "learningOrder": 2442,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u5703",
+    "character": "圃",
+    "targetReading": {
+      "kana": "はたけ",
+      "romaji": "hatake",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "campo",
+      "alternatives": [
+        "plantación"
+      ]
+    },
+    "learningOrder": 2443,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u594e",
+    "character": "奎",
+    "targetReading": {
+      "kana": "けい",
+      "romaji": "kei",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "estrella",
+      "alternatives": [
+        "dios de la literatura"
+      ]
+    },
+    "learningOrder": 2444,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u59ea",
+    "character": "姪",
+    "targetReading": {
+      "kana": "めい",
+      "romaji": "mei",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "sobrina"
+    },
+    "learningOrder": 2445,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u5ba5",
+    "character": "宥",
+    "targetReading": {
+      "kana": "ゆう",
+      "romaji": "yuu",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "tranquilizar",
+      "alternatives": [
+        "aliviar",
+        "calmar",
+        "pacificar"
+      ]
+    },
+    "learningOrder": 2446,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u5bc7",
+    "character": "寇",
+    "targetReading": {
+      "kana": "あだ",
+      "romaji": "ada",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "enemigo",
+      "alternatives": [
+        "rival",
+        "saqueo",
+        "pillaje",
+        "robo"
+      ]
+    },
+    "learningOrder": 2447,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u5c51",
+    "character": "屑",
+    "targetReading": {
+      "kana": "くず",
+      "romaji": "kuzu",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "basura",
+      "alternatives": [
+        "desechos",
+        "chatarra",
+        "pedazos"
+      ]
+    },
+    "learningOrder": 2448,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u5d1a",
+    "character": "崚",
+    "targetReading": {
+      "kana": "りょう",
+      "romaji": "ryou",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "destacarse en una fila"
+    },
+    "learningOrder": 2449,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u5d69",
+    "character": "嵩",
+    "targetReading": {
+      "kana": "かさ",
+      "romaji": "kasa",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "irritado",
+      "alternatives": [
+        "exasperado",
+        "hincharse",
+        "alto"
+      ]
+    },
+    "learningOrder": 2450,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u5efb",
+    "character": "廻",
+    "targetReading": {
+      "kana": "かい",
+      "romaji": "kai",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "giro",
+      "alternatives": [
+        "rotación",
+        "vuelta",
+        "girar",
+        "voltear",
+        "dar vueltas"
+      ]
+    },
+    "learningOrder": 2451,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u5eff",
+    "character": "廿",
+    "targetReading": {
+      "kana": "にじゅう",
+      "romaji": "nijuu",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "veinte",
+      "alternatives": [
+        "veinte años"
+      ]
+    },
+    "learningOrder": 2452,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u6055",
+    "character": "恕",
+    "targetReading": {
+      "kana": "じょ",
+      "romaji": "jo",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "excusar",
+      "alternatives": [
+        "perdonar",
+        "tolerar"
+      ]
+    },
+    "learningOrder": 2453,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u6241",
+    "character": "扁",
+    "targetReading": {
+      "kana": "ひらたい",
+      "romaji": "hiratai",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "llano",
+      "alternatives": [
+        "simple",
+        "plano",
+        "parte izquierda de un kanji",
+        "cuadro alargado"
+      ]
+    },
+    "learningOrder": 2454,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u62d7",
+    "character": "拗",
+    "targetReading": {
+      "kana": "おう",
+      "romaji": "ou",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "torsión",
+      "alternatives": [
+        "tirón",
+        "malhumor",
+        "torcer",
+        "retorcer",
+        "estar malhumorado"
+      ]
+    },
+    "learningOrder": 2455,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u6377",
+    "character": "捷",
+    "targetReading": {
+      "kana": "しょう",
+      "romaji": "shou",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "victoria",
+      "alternatives": [
+        "rápido"
+      ]
+    },
+    "learningOrder": 2456,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u637a",
+    "character": "捺",
+    "targetReading": {
+      "kana": "なつ",
+      "romaji": "natsu",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "presionar",
+      "alternatives": [
+        "imprimir",
+        "sellar"
+      ]
+    },
+    "learningOrder": 2457,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u647a",
+    "character": "摺",
+    "targetReading": {
+      "kana": "ひだ",
+      "romaji": "hida",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "frotar",
+      "alternatives": [
+        "rascar",
+        "sellar",
+        "pliegue",
+        "arruga",
+        "plegar"
+      ]
+    },
+    "learningOrder": 2458,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u6602",
+    "character": "昂",
+    "targetReading": {
+      "kana": "こう",
+      "romaji": "kou",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "subir",
+      "alternatives": [
+        "elevar",
+        "entusiasmado"
+      ]
+    },
+    "learningOrder": 2459,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u6634",
+    "character": "昴",
+    "targetReading": {
+      "kana": "すばる",
+      "romaji": "subaru",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "ascenso",
+      "alternatives": [
+        "incremento",
+        "auge"
+      ]
+    },
+    "learningOrder": 2460,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u664f",
+    "character": "晏",
+    "targetReading": {
+      "kana": "あん",
+      "romaji": "an",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "tarde",
+      "alternatives": [
+        "avanzado",
+        "tranquilo",
+        "puesta (de sol)"
+      ]
+    },
+    "learningOrder": 2461,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u665f",
+    "character": "晟",
+    "targetReading": {
+      "kana": "あきらか",
+      "romaji": "akiraka",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "claro"
+    },
+    "learningOrder": 2462,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u6668",
+    "character": "晨",
+    "targetReading": {
+      "kana": "あした",
+      "romaji": "ashita",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "mañana",
+      "alternatives": [
+        "temprano"
+      ]
+    },
+    "learningOrder": 2463,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u67ca",
+    "character": "柊",
+    "targetReading": {
+      "kana": "ひいらぎ",
+      "romaji": "hiiragi",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "acebo"
+    },
+    "learningOrder": 2464,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u67d1",
+    "character": "柑",
+    "targetReading": {
+      "kana": "こん",
+      "romaji": "kon",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "mandarina",
+      "alternatives": [
+        "cítrico"
+      ]
+    },
+    "learningOrder": 2465,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u67e9",
+    "character": "柩",
+    "targetReading": {
+      "kana": "ひちぎ",
+      "romaji": "hichigi",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "cofre",
+      "alternatives": [
+        "estuche",
+        "ataúd",
+        "féretro"
+      ]
+    },
+    "learningOrder": 2466,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u67fe",
+    "character": "柾",
+    "targetReading": {
+      "kana": "まさ",
+      "romaji": "masa",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "árbol de huso (euonymus)"
+    },
+    "learningOrder": 2467,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u681e",
+    "character": "栞",
+    "targetReading": {
+      "kana": "しおり",
+      "romaji": "shiori",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "marcador",
+      "alternatives": [
+        "guía"
+      ]
+    },
+    "learningOrder": 2468,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u68a2",
+    "character": "梢",
+    "targetReading": {
+      "kana": "こずえ",
+      "romaji": "kozue",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "copa del árbol",
+      "alternatives": [
+        "ramita"
+      ]
+    },
+    "learningOrder": 2469,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u68a7",
+    "character": "梧",
+    "targetReading": {
+      "kana": "あおぎり",
+      "romaji": "aogiri",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "árbol parasol chino",
+      "alternatives": [
+        "árbol fénix"
+      ]
+    },
+    "learningOrder": 2470,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u6900",
+    "character": "椀",
+    "targetReading": {
+      "kana": "はち",
+      "romaji": "hachi",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "tazón",
+      "alternatives": [
+        "cuenco (de madera)"
+      ]
+    },
+    "learningOrder": 2471,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u690b",
+    "character": "椋",
+    "targetReading": {
+      "kana": "むく",
+      "romaji": "muku",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "tipo de árbol de hoja caduca",
+      "alternatives": [
+        "estornino fris"
+      ]
+    },
+    "learningOrder": 2472,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u6930",
+    "character": "椰",
+    "targetReading": {
+      "kana": "やし",
+      "romaji": "yashi",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "cocotero"
+    },
+    "learningOrder": 2473,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u6953",
+    "character": "楓",
+    "targetReading": {
+      "kana": "かえで",
+      "romaji": "kaede",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "arce"
+    },
+    "learningOrder": 2474,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u6954",
+    "character": "楔",
+    "targetReading": {
+      "kana": "くさび",
+      "romaji": "kusabi",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "cuña",
+      "alternatives": [
+        "en forma de cuña"
+      ]
+    },
+    "learningOrder": 2475,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u696f",
+    "character": "楯",
+    "targetReading": {
+      "kana": "たて",
+      "romaji": "tate",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "escudo",
+      "alternatives": [
+        "pretexto"
+      ]
+    },
+    "learningOrder": 2476,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u6ad3",
+    "character": "櫓",
+    "targetReading": {
+      "kana": "ろ",
+      "romaji": "ro",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "remo",
+      "alternatives": [
+        "torre",
+        "torreta",
+        "cadalso"
+      ]
+    },
+    "learningOrder": 2477,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u6c40",
+    "character": "汀",
+    "targetReading": {
+      "kana": "みぎわ",
+      "romaji": "migiwa",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "orilla"
+    },
+    "learningOrder": 2478,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u6c72",
+    "character": "汲",
+    "targetReading": {
+      "kana": "きゅう",
+      "romaji": "kyuu",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "achicar",
+      "alternatives": [
+        "bombear (agua)",
+        "sacar",
+        "vaciar",
+        "irritar",
+        "ocupado"
+      ]
+    },
+    "learningOrder": 2479,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u6d35",
+    "character": "洵",
+    "targetReading": {
+      "kana": "じゅん",
+      "romaji": "jun",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "ciertamente",
+      "alternatives": [
+        "verdaderamente"
+      ]
+    },
+    "learningOrder": 2480,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u6ec9",
+    "character": "滉",
+    "targetReading": {
+      "kana": "こう",
+      "romaji": "kou",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "profundo y amplio"
+    },
+    "learningOrder": 2481,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u6f11",
+    "character": "漑",
+    "targetReading": {
+      "kana": "がい",
+      "romaji": "gai",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "riego",
+      "alternatives": [
+        "regar",
+        "echar agua"
+      ]
+    },
+    "learningOrder": 2482,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u6faa",
+    "character": "澪",
+    "targetReading": {
+      "kana": "みお",
+      "romaji": "mio",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "camino acuático",
+      "alternatives": [
+        "canal para barcos"
+      ]
+    },
+    "learningOrder": 2483,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u704c",
+    "character": "灌",
+    "targetReading": {
+      "kana": "かん",
+      "romaji": "kan",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "riego",
+      "alternatives": [
+        "irrigación",
+        "regar",
+        "echar agua"
+      ]
+    },
+    "learningOrder": 2484,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u7078",
+    "character": "灸",
+    "targetReading": {
+      "kana": "やいと",
+      "romaji": "yaito",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "curación estilo moxa"
+    },
+    "learningOrder": 2485,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u7194",
+    "character": "熔",
+    "targetReading": {
+      "kana": "いがた",
+      "romaji": "igata",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "fundición",
+      "alternatives": [
+        "fundir",
+        "fundirse"
+      ]
+    },
+    "learningOrder": 2486,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u7199",
+    "character": "熙",
+    "targetReading": {
+      "kana": "あきらか",
+      "romaji": "akiraka",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "brillante",
+      "alternatives": [
+        "soleado",
+        "próspero",
+        "alegre",
+        "#KA"
+      ]
+    },
+    "learningOrder": 2487,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u71ce",
+    "character": "燎",
+    "targetReading": {
+      "kana": "かがりび",
+      "romaji": "kagaribi",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "incendiar",
+      "alternatives": [
+        "hoguera",
+        "fogata"
+      ]
+    },
+    "learningOrder": 2488,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u71e6",
+    "character": "燦",
+    "targetReading": {
+      "kana": "さん",
+      "romaji": "san",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "brillante"
+    },
+    "learningOrder": 2489,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u71ff",
+    "character": "燿",
+    "targetReading": {
+      "kana": "ひかり",
+      "romaji": "hikari",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "brillar",
+      "alternatives": [
+        "brillo"
+      ]
+    },
+    "learningOrder": 2490,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u723a",
+    "character": "爺",
+    "targetReading": {
+      "kana": "じい",
+      "romaji": "jii",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "anciano",
+      "alternatives": [
+        "viejo",
+        "abuelo"
+      ]
+    },
+    "learningOrder": 2491,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u723e",
+    "character": "爾",
+    "targetReading": {
+      "kana": "なんじ",
+      "romaji": "nanji",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "tú",
+      "alternatives": [
+        "eso",
+        "cerca"
+      ]
+    },
+    "learningOrder": 2492,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u7396",
+    "character": "玖",
+    "targetReading": {
+      "kana": "きゅう",
+      "romaji": "kyuu",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "joya negra",
+      "alternatives": [
+        "nueve"
+      ]
+    },
+    "learningOrder": 2493,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u7433",
+    "character": "琳",
+    "targetReading": {
+      "kana": "りん",
+      "romaji": "rin",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "joya",
+      "alternatives": [
+        "tintineo de joyas"
+      ]
+    },
+    "learningOrder": 2494,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u745a",
+    "character": "瑚",
+    "targetReading": {
+      "kana": "こ",
+      "romaji": "ko",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "ancestral receptáculo para ofrendas"
+    },
+    "learningOrder": 2495,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u7473",
+    "character": "瑳",
+    "targetReading": {
+      "kana": "さ",
+      "romaji": "sa",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "betún",
+      "alternatives": [
+        "cera",
+        "brillo",
+        "lustre"
+      ]
+    },
+    "learningOrder": 2496,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u7476",
+    "character": "瑶",
+    "targetReading": {
+      "kana": "たま",
+      "romaji": "tama",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "joya bella"
+    },
+    "learningOrder": 2497,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u7525",
+    "character": "甥",
+    "targetReading": {
+      "kana": "おい",
+      "romaji": "oi",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "sobrino"
+    },
+    "learningOrder": 2498,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u75b9",
+    "character": "疹",
+    "targetReading": {
+      "kana": "はしか",
+      "romaji": "hashika",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "sarampión"
+    },
+    "learningOrder": 2499,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u7738",
+    "character": "眸",
+    "targetReading": {
+      "kana": "ひとみ",
+      "romaji": "hitomi",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "pupila",
+      "alternatives": [
+        "ojo"
+      ]
+    },
+    "learningOrder": 2500,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u7897",
+    "character": "碗",
+    "targetReading": {
+      "kana": "こばち",
+      "romaji": "kobachi",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "tazón pequeño",
+      "alternatives": [
+        "taza (porcelana)"
+      ]
+    },
+    "learningOrder": 2501,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u78a9",
+    "character": "碩",
+    "targetReading": {
+      "kana": "せき",
+      "romaji": "seki",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "grande",
+      "alternatives": [
+        "eminente"
+      ]
+    },
+    "learningOrder": 2502,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u7ae3",
+    "character": "竣",
+    "targetReading": {
+      "kana": "わらわ",
+      "romaji": "warawa",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "fin",
+      "alternatives": [
+        "final"
+      ]
+    },
+    "learningOrder": 2503,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u7b19",
+    "character": "笙",
+    "targetReading": {
+      "kana": "ふえ",
+      "romaji": "fue",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "instrumento de junco",
+      "alternatives": [
+        "instrumento de viento con lengüeta"
+      ]
+    },
+    "learningOrder": 2504,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u7cca",
+    "character": "糊",
+    "targetReading": {
+      "kana": "のり",
+      "romaji": "nori",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "pasta",
+      "alternatives": [
+        "almidón",
+        "caldo de arroz",
+        "apariencia ausente",
+        "apariencia distraída"
+      ]
+    },
+    "learningOrder": 2505,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u7d17",
+    "character": "紗",
+    "targetReading": {
+      "kana": "うすぎぬ",
+      "romaji": "usuginu",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "gasa",
+      "alternatives": [
+        "hilo fino"
+      ]
+    },
+    "learningOrder": 2506,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u7d2c",
+    "character": "紬",
+    "targetReading": {
+      "kana": "つむぎ",
+      "romaji": "tsumugi",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "prenda tejida de seda"
+    },
+    "learningOrder": 2507,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u7d43",
+    "character": "絃",
+    "targetReading": {
+      "kana": "いと",
+      "romaji": "ito",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "cuerda",
+      "alternatives": [
+        "cordel",
+        "música de shamisen"
+      ]
+    },
+    "learningOrder": 2508,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u7db8",
+    "character": "綸",
+    "targetReading": {
+      "kana": "いと",
+      "romaji": "ito",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "hilo",
+      "alternatives": [
+        "hebra",
+        "prenda de seda"
+      ]
+    },
+    "learningOrder": 2509,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u7f79",
+    "character": "罹",
+    "targetReading": {
+      "kana": "り",
+      "romaji": "ri",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "coger",
+      "alternatives": [
+        "pillar",
+        "atrapar",
+        "sufrir (calamidad",
+        "catástrofe)"
+      ]
+    },
+    "learningOrder": 2510,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u8036",
+    "character": "耶",
+    "targetReading": {
+      "kana": "か",
+      "romaji": "ka",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "interrogación",
+      "alternatives": [
+        "palabra para llamar al padre"
+      ]
+    },
+    "learningOrder": 2511,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u808b",
+    "character": "肋",
+    "targetReading": {
+      "kana": "あばら",
+      "romaji": "abara",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "costilla"
+    },
+    "learningOrder": 2512,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u80b4",
+    "character": "肴",
+    "targetReading": {
+      "kana": "さかな",
+      "romaji": "sakana",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "tapa",
+      "alternatives": [
+        "acompañamiento para la bebida"
+      ]
+    },
+    "learningOrder": 2513,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u80e4",
+    "character": "胤",
+    "targetReading": {
+      "kana": "たね",
+      "romaji": "tane",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "progenie",
+      "alternatives": [
+        "descendencia"
+      ]
+    },
+    "learningOrder": 2514,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u80f1",
+    "character": "胱",
+    "targetReading": {
+      "kana": "こう",
+      "romaji": "kou",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "vejiga"
+    },
+    "learningOrder": 2515,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u8139",
+    "character": "脹",
+    "targetReading": {
+      "kana": "ちょう",
+      "romaji": "chou",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "dilatar",
+      "alternatives": [
+        "hinchar",
+        "exceder"
+      ]
+    },
+    "learningOrder": 2516,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u81e5",
+    "character": "臥",
+    "targetReading": {
+      "kana": "が",
+      "romaji": "ga",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "inclinación",
+      "alternatives": [
+        "reverencia",
+        "inclinarse",
+        "postrarse",
+        "echarse (por sueño o enfermedad)"
+      ]
+    },
+    "learningOrder": 2517,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u8304",
+    "character": "茄",
+    "targetReading": {
+      "kana": "か",
+      "romaji": "ka",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "berenjena"
+    },
+    "learningOrder": 2518,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u8309",
+    "character": "茉",
+    "targetReading": {
+      "kana": "まつ",
+      "romaji": "matsu",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "jazmín"
+    },
+    "learningOrder": 2519,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u8338",
+    "character": "茸",
+    "targetReading": {
+      "kana": "きのこ",
+      "romaji": "kinoko",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "seta",
+      "alternatives": [
+        "hongo",
+        "champiñón"
+      ]
+    },
+    "learningOrder": 2520,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u8389",
+    "character": "莉",
+    "targetReading": {
+      "kana": "り",
+      "romaji": "ri",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "jazmín"
+    },
+    "learningOrder": 2521,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u839e",
+    "character": "莞",
+    "targetReading": {
+      "kana": "い",
+      "romaji": "i",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "junco usado para cubrir el tatami"
+    },
+    "learningOrder": 2522,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u83d6",
+    "character": "菖",
+    "targetReading": {
+      "kana": "しょう",
+      "romaji": "shou",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "iris"
+    },
+    "learningOrder": 2523,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u83eb",
+    "character": "菫",
+    "targetReading": {
+      "kana": "すみれ",
+      "romaji": "sumire",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "violeta"
+    },
+    "learningOrder": 2524,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u8461",
+    "character": "葡",
+    "targetReading": {
+      "kana": "ぶ",
+      "romaji": "bu",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "uva",
+      "alternatives": [
+        "Portugal"
+      ]
+    },
+    "learningOrder": 2525,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u84c9",
+    "character": "蓉",
+    "targetReading": {
+      "kana": "よう",
+      "romaji": "you",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "loto"
+    },
+    "learningOrder": 2526,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u8557",
+    "character": "蕗",
+    "targetReading": {
+      "kana": "ふき",
+      "romaji": "fuki",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "petasites (planta)"
+    },
+    "learningOrder": 2527,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u856a",
+    "character": "蕪",
+    "targetReading": {
+      "kana": "かぶ",
+      "romaji": "kabu",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "tempestuoso",
+      "alternatives": [
+        "desordenado",
+        "alborotado",
+        "confuso",
+        "nabo",
+        "estar tempestuoso",
+        "perder el temperamento",
+        "estar desordenado",
+        "estar confuso"
+      ]
+    },
+    "learningOrder": 2528,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u86e4",
+    "character": "蛤",
+    "targetReading": {
+      "kana": "はまぐり",
+      "romaji": "hamaguri",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "almeja"
+    },
+    "learningOrder": 2529,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u86fe",
+    "character": "蛾",
+    "targetReading": {
+      "kana": "が",
+      "romaji": "ga",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "polilla"
+    },
+    "learningOrder": 2530,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u8749",
+    "character": "蝉",
+    "targetReading": {
+      "kana": "せみ",
+      "romaji": "semi",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "cigarra"
+    },
+    "learningOrder": 2531,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u8755",
+    "character": "蝕",
+    "targetReading": {
+      "kana": "しょく",
+      "romaji": "shoku",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "corroído",
+      "alternatives": [
+        "invadido",
+        "dañado",
+        "defectuoso",
+        "eclipse",
+        "corroer",
+        "invadir",
+        "dañar (por insectos)"
+      ]
+    },
+    "learningOrder": 2532,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u877f",
+    "character": "蝿",
+    "targetReading": {
+      "kana": "はえ",
+      "romaji": "hae",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "mosca"
+    },
+    "learningOrder": 2533,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u87fb",
+    "character": "蟻",
+    "targetReading": {
+      "kana": "あり",
+      "romaji": "ari",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "hormiga"
+    },
+    "learningOrder": 2534,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u887f",
+    "character": "衿",
+    "targetReading": {
+      "kana": "えり",
+      "romaji": "eri",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "cuello",
+      "alternatives": [
+        "solapa"
+      ]
+    },
+    "learningOrder": 2535,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u8882",
+    "character": "袂",
+    "targetReading": {
+      "kana": "たまと",
+      "romaji": "tamato",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "manga",
+      "alternatives": [
+        "pié (montaña)"
+      ]
+    },
+    "learningOrder": 2536,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u8888",
+    "character": "袈",
+    "targetReading": {
+      "kana": "け",
+      "romaji": "ke",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "tejido vulgar",
+      "alternatives": [
+        "tela de mala calidad"
+      ]
+    },
+    "learningOrder": 2537,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u88df",
+    "character": "裟",
+    "targetReading": {
+      "kana": "さ",
+      "romaji": "sa",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "sobrepelliz de monjes budistas"
+    },
+    "learningOrder": 2538,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u88f3",
+    "character": "裳",
+    "targetReading": {
+      "kana": "も",
+      "romaji": "mo",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "falda",
+      "alternatives": [
+        "ropa"
+      ]
+    },
+    "learningOrder": 2539,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u8a1b",
+    "character": "訛",
+    "targetReading": {
+      "kana": "なまり",
+      "romaji": "namari",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "acento",
+      "alternatives": [
+        "disculparse",
+        "equivocarse",
+        "hablar con acento"
+      ]
+    },
+    "learningOrder": 2540,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u8a3b",
+    "character": "註",
+    "targetReading": {
+      "kana": "ちゅう",
+      "romaji": "chuu",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "anotación",
+      "alternatives": [
+        "comentario",
+        "nota"
+      ]
+    },
+    "learningOrder": 2541,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u8a62",
+    "character": "詢",
+    "targetReading": {
+      "kana": "まこと",
+      "romaji": "makoto",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "consultar con"
+    },
+    "learningOrder": 2542,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u8aa6",
+    "character": "誦",
+    "targetReading": {
+      "kana": "しょう",
+      "romaji": "shou",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "recitar",
+      "alternatives": [
+        "cantar",
+        "memorizar",
+        "recitar de memoria"
+      ]
+    },
+    "learningOrder": 2543,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u8abc",
+    "character": "誼",
+    "targetReading": {
+      "kana": "よしみ",
+      "romaji": "yoshimi",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "amistad",
+      "alternatives": [
+        "intimidad"
+      ]
+    },
+    "learningOrder": 2544,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u8ac4",
+    "character": "諄",
+    "targetReading": {
+      "kana": "くどくど",
+      "romaji": "kudokudo",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "tedioso",
+      "alternatives": [
+        "aburrido",
+        "pesado"
+      ]
+    },
+    "learningOrder": 2545,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u8ad2",
+    "character": "諒",
+    "targetReading": {
+      "kana": "まことに",
+      "romaji": "makotoni",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "realidad",
+      "alternatives": [
+        "verdad",
+        "ciertamente",
+        "seguramente",
+        "comprender",
+        "entender"
+      ]
+    },
+    "learningOrder": 2546,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u8afa",
+    "character": "諺",
+    "targetReading": {
+      "kana": "ことわざ",
+      "romaji": "kotowaza",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "proverbio",
+      "alternatives": [
+        "refrán"
+      ]
+    },
+    "learningOrder": 2547,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u8cd1",
+    "character": "賑",
+    "targetReading": {
+      "kana": "しん",
+      "romaji": "shin",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "prosperidad",
+      "alternatives": [
+        "florecimiento",
+        "bullicio",
+        "prosperar",
+        "florecer",
+        "bullicioso"
+      ]
+    },
+    "learningOrder": 2548,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u8f0c",
+    "character": "輌",
+    "targetReading": {
+      "kana": "りょう",
+      "romaji": "ryou",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "vehículo",
+      "alternatives": [
+        "contador para vehículos"
+      ]
+    },
+    "learningOrder": 2549,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u8fc4",
+    "character": "迄",
+    "targetReading": {
+      "kana": "まで",
+      "romaji": "made",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "hasta",
+      "alternatives": [
+        "hasta el punto que"
+      ]
+    },
+    "learningOrder": 2550,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u8fea",
+    "character": "迪",
+    "targetReading": {
+      "kana": "みち",
+      "romaji": "michi",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "camino",
+      "alternatives": [
+        "senda",
+        "caminar"
+      ]
+    },
+    "learningOrder": 2551,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u9187",
+    "character": "醇",
+    "targetReading": {
+      "kana": "もっぱら",
+      "romaji": "moppara",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "sake puro",
+      "alternatives": [
+        "pureza",
+        "afección"
+      ]
+    },
+    "learningOrder": 2552,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u9291",
+    "character": "銑",
+    "targetReading": {
+      "kana": "せん",
+      "romaji": "sen",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "hierro para fundir",
+      "alternatives": [
+        "mineral"
+      ]
+    },
+    "learningOrder": 2553,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u92cf",
+    "character": "鋏",
+    "targetReading": {
+      "kana": "はさみ",
+      "romaji": "hasami",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "tijeras",
+      "alternatives": [
+        "perforadora"
+      ]
+    },
+    "learningOrder": 2554,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u92f8",
+    "character": "鋸",
+    "targetReading": {
+      "kana": "のこ",
+      "romaji": "noko",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "sierra (para madera o metal)"
+    },
+    "learningOrder": 2555,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u9318",
+    "character": "錘",
+    "targetReading": {
+      "kana": "つむ",
+      "romaji": "tsumu",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "peso",
+      "alternatives": [
+        "plomo",
+        "plomada",
+        "huso"
+      ]
+    },
+    "learningOrder": 2556,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u95a4",
+    "character": "閤",
+    "targetReading": {
+      "kana": "くぐりど",
+      "romaji": "kugurido",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "koden",
+      "alternatives": [
+        "edificio donde residen personas de alto nivel social"
+      ]
+    },
+    "learningOrder": 2557,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u968b",
+    "character": "隋",
+    "targetReading": {
+      "kana": "ずい",
+      "romaji": "zui",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "dinastía china"
+    },
+    "learningOrder": 2558,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u9784",
+    "character": "鞄",
+    "targetReading": {
+      "kana": "かばん",
+      "romaji": "kaban",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "bolso",
+      "alternatives": [
+        "maleta",
+        "maletín"
+      ]
+    },
+    "learningOrder": 2559,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u97a0",
+    "character": "鞠",
+    "targetReading": {
+      "kana": "まり",
+      "romaji": "mari",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "bola"
+    },
+    "learningOrder": 2560,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u9801",
+    "character": "頁",
+    "targetReading": {
+      "kana": "ぺえじ",
+      "romaji": "peeji",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "cabeza",
+      "alternatives": [
+        "nuca",
+        "página",
+        "contador de páginas"
+      ]
+    },
+    "learningOrder": 2561,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u980c",
+    "character": "頌",
+    "targetReading": {
+      "kana": "かたち",
+      "romaji": "katachi",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "elogiar",
+      "alternatives": [
+        "alabar",
+        "encomiar"
+      ]
+    },
+    "learningOrder": 2562,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u98af",
+    "character": "颯",
+    "targetReading": {
+      "kana": "さつ",
+      "romaji": "satsu",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "de repente",
+      "alternatives": [
+        "fácilmente",
+        "suavemente"
+      ]
+    },
+    "learningOrder": 2563,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u98f4",
+    "character": "飴",
+    "targetReading": {
+      "kana": "あめ",
+      "romaji": "ame",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "golosina",
+      "alternatives": [
+        "dulce de arroz"
+      ]
+    },
+    "learningOrder": 2564,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u99b3",
+    "character": "馳",
+    "targetReading": {
+      "kana": "ち",
+      "romaji": "chi",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "correr",
+      "alternatives": [
+        "galopar",
+        "cambiar su sentimiento",
+        "ensanchar",
+        "propagar"
+      ]
+    },
+    "learningOrder": 2565,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u99d5",
+    "character": "駕",
+    "targetReading": {
+      "kana": "かご",
+      "romaji": "kago",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "subir",
+      "alternatives": [
+        "montar (caballo)",
+        "vehículo",
+        "superar",
+        "vencer"
+      ]
+    },
+    "learningOrder": 2566,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u9a28",
+    "character": "騨",
+    "targetReading": {
+      "kana": "たん",
+      "romaji": "tan",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "caballo moteado (blanco con motas negras)"
+    },
+    "learningOrder": 2567,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u9b92",
+    "character": "鮒",
+    "targetReading": {
+      "kana": "ふな",
+      "romaji": "funa",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "carpa (pez)"
+    },
+    "learningOrder": 2568,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u9baa",
+    "character": "鮪",
+    "targetReading": {
+      "kana": "まぐろ",
+      "romaji": "maguro",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "atún"
+    },
+    "learningOrder": 2569,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u9bd6",
+    "character": "鯖",
+    "targetReading": {
+      "kana": "さば",
+      "romaji": "saba",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "caballa"
+    },
+    "learningOrder": 2570,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u9bf5",
+    "character": "鯵",
+    "targetReading": {
+      "kana": "あじ",
+      "romaji": "aji",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "chicharro",
+      "alternatives": [
+        "jurel"
+      ]
+    },
+    "learningOrder": 2571,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u9c06",
+    "character": "鰆",
+    "targetReading": {
+      "kana": "さわら",
+      "romaji": "sawara",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "carite sierra",
+      "alternatives": [
+        "macarela (pez)"
+      ]
+    },
+    "learningOrder": 2572,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u9c2f",
+    "character": "鰯",
+    "targetReading": {
+      "kana": "いわし",
+      "romaji": "iwashi",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "sardina"
+    },
+    "learningOrder": 2573,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u9c48",
+    "character": "鱈",
+    "targetReading": {
+      "kana": "たら",
+      "romaji": "tara",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "bacalao"
+    },
+    "learningOrder": 2574,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u9e78",
+    "character": "鹸",
+    "targetReading": {
+      "kana": "けん",
+      "romaji": "ken",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "salinidad",
+      "alternatives": [
+        "salmuera",
+        "jabón"
+      ]
+    },
+    "learningOrder": 2575,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u9e9f",
+    "character": "麟",
+    "targetReading": {
+      "kana": "りん",
+      "romaji": "rin",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "unicornio chino",
+      "alternatives": [
+        "genio",
+        "jirafa",
+        "brillante",
+        "resplandeciente"
+      ]
+    },
+    "learningOrder": 2576,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u9ebf",
+    "character": "麿",
+    "targetReading": {
+      "kana": "まろ",
+      "romaji": "maro",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "yo"
+    },
+    "learningOrder": 2577,
+    "priority": 50
+  },
+  {
+    "id": "kanji-u9f20",
+    "character": "鼠",
+    "targetReading": {
+      "kana": "ねずみ",
+      "romaji": "nezumi",
+      "acceptedEquivalents": []
+    },
+    "meaningEs": {
+      "text": "ratón",
+      "alternatives": [
+        "rata"
+      ]
+    },
+    "learningOrder": 2578,
+    "priority": 50
+  }
+]

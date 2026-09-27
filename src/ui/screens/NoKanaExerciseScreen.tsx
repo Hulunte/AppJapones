@@ -6,12 +6,16 @@ import { AxolotlMascot } from '../components/AxolotlMascot'
 import { ErrorMessage } from '../components/ErrorMessage'
 import { PrimaryButton } from '../components/PrimaryButton'
 import { RomajiInput } from '../components/RomajiInput'
+import { StudyHomeButton } from '../components/StudyHomeButton'
 import './StudyScreens.css'
 
 export type NoKanaExerciseScreenProps = {
   prompt: StudyPrompt
   onSubmit: (command: SubmitAnswerCommand) => Promise<StudyResult>
   onResult: (result: StudyResult) => void
+  onBackToHome?: () => void
+  isReturningHome?: boolean
+  returnHomeError?: string | null
 }
 
 const studyNavigation = [
@@ -45,6 +49,9 @@ export function NoKanaExerciseScreen({
   prompt,
   onSubmit,
   onResult,
+  onBackToHome,
+  isReturningHome = false,
+  returnHomeError = null,
 }: NoKanaExerciseScreenProps) {
   const [value, setValue] = useState('')
   const [disabled, setDisabled] = useState(false)
@@ -108,6 +115,13 @@ export function NoKanaExerciseScreen({
             autoFocus
           />
           <PrimaryButton onClick={handleSubmit} disabled={disabled}>Responder</PrimaryButton>
+          {onBackToHome === undefined ? null : (
+            <StudyHomeButton
+              onClick={onBackToHome}
+              disabled={isReturningHome}
+              error={returnHomeError}
+            />
+          )}
           {hasSubmitError
             ? <ErrorMessage message="No se pudo guardar tu progreso. Inténtalo de nuevo." onRetry={handleSubmit} />
             : null}

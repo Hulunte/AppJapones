@@ -47,7 +47,10 @@
 - Tras un acierto: multiplicar el intervalo por 2, con máximo de 30 días.
 - Tras un error: establecer el intervalo en 1 día y reiniciar la racha correcta.
 - “Repaso pendiente”: `nextReviewAt <= Date.now()`.
-- La selección debe ser determinista y no usar aleatoriedad.
+- La selección debe seguir la política vigente de `docs/LEARNING-ORDER.md`.
+- Si la política mezcla kanji pseudoaleatoriamente, debe recibir un generador
+  pseudoaleatorio inyectable: la misma semilla y el mismo estado producen el
+  mismo resultado; no llamar directamente a `Math.random()`.
 - La primera exposición no cuenta como respuesta correcta ni incorrecta.
 
 ## Fase 0: reconocimiento y arquitectura
@@ -1318,7 +1321,7 @@
       ```
 
       Flujo exacto:
-        1. `StudyFlow` muestra un botón accesible `Finalizar sesión`.
+        1. `StudyFlow` muestra un botón accesible `Volver al inicio` dentro de cada pantalla de práctica.
         2. Al pulsarlo, llama `session.end(new Date())`.
         3. `end()` debe aceptar únicamente una fecha válida.
         4. Debe cambiar el estado interno a `"completed"`.
@@ -2464,6 +2467,497 @@ Reglas generales:
         - prueba de persistencia después de cerrar y abrir;
         - marcar la tarea como completada solo cuando todos los casos tengan `PASS`.
 
+## Fase 15: práctica continua con los 10 kanji actuales
+
+Objetivo de la fase: permitir estudiar indefinidamente los 10 kanji existentes,
+evitar que la sesión se agote por tener repasos futuros y asegurar que los
+kanji fallados regresen más tarde, no inmediatamente. Cuando el usuario acierte
+los 10 kanji de una vuelta, ofrecer continuar o terminar voluntariamente.
+
+Reglas generales:
+
+- esta fase se limita a los 10 registros actuales de `src/data/kanji.initial.json`;
+- no añadir kanji ni cambiar su contenido lingüístico;
+- mantener el progreso y el algoritmo persistente de intervalos existentes;
+- separar la cola temporal de reintentos de sesión de `nextReviewAt`: un
+  reintento dentro de la sesión no debe alterar el intervalo persistido;
+- no detener una sesión solo porque todos los `nextReviewAt` sean futuros;
+- la aplicación debe ofrecer «Volver al inicio» como decisión visible del usuario y cerrar la sesión antes de navegar.
+
+- [x] Definir y probar el orden ponderado de una vuelta de estudio
+      Objetivo: recorrer los 10 kanji en un orden mezclado que cambie entre
+      sesiones, pero favorezca gradualmente los más olvidados.
+
+      Archivos principales: `src/learning/ReviewEngine.ts`,
+      `src/learning/selectNextKanji.ts`, sus pruebas y `docs/LEARNING-ORDER.md`.
+
+      Contrato de aleatoriedad:
+        - definir una interfaz inyectable `RandomSource` cuyo método `next()`
+          devuelva un número en `[0, 1)`;
+        - permitir inyectar semilla/generador en `ReviewEngine` y las pruebas;
+        - en producción, crear una semilla por sesión con `crypto.getRandomValues`
+          y usar un PRNG local sin dependencias; no llamar `Math.random()`;
+        - con la misma semilla, estado del catálogo y progreso, producir la misma
+          secuencia; semillas distintas deben poder producir órdenes distintos.
+
+      Reglas de una vuelta:
+        - una vuelta contiene los 10 kanji actuales exactamente una vez en su
+          cola inicial, sin repetir ni omitir registros;
+        - seleccionar la cola mediante muestreo ponderado sin reemplazo;
+        - calcular para cada kanji con fechas válidas
+          `ratio = max(0, now - lastReviewedAt) / max(1, nextReviewAt - lastReviewedAt)`;
+          asignar `weight = 1 + min(3, ratio)`;
+        - si `lastReviewedAt` o `nextReviewAt` es `null`, o el intervalo no es
+          positivo, asignar `weight = 1`;
+        - recalcular pesos al iniciar cada vuelta; un kanji con más tiempo
+          transcurrido respecto de su intervalo tiene más probabilidad de salir
+          antes, mientras que los recién repasados conservan una probabilidad
+          menor pero nunca igual a cero;
+        - desempatar exclusivamente mediante `RandomSource`, no por orden de
+          inserción accidental.
+
+      Validación:
+        - probar peso base, recién repasado, vencido y muy vencido;
+        - con semilla fija, comprobar secuencia repetible y cobertura exacta de
+          los 10 kanji sin duplicados en la cola inicial;
+        - con semillas distintas, comprobar que pueden variar las secuencias;
+        - comprobar que no se usa `Math.random()` y que no se mutan entradas;
+        - actualizar `docs/LEARNING-ORDER.md` para describir el algoritmo y sus
+          límites sin afirmar que predice científicamente el olvido.
+
+- [ ] Reprogramar los kanji fallados para retomarlos más tarde en la sesión
+      Objetivo: continuar después de un error y volver a presentar ese kanji con
+      suficiente separación para que no aparezca en un bucle inmediato.
+
+      Archivos principales: `src/learning/DefaultStudySession.ts`,
+      `src/learning/StudySession.ts`, `src/learning/DefaultStudySession.test.ts`
+      y las pruebas de integración de `src/ui/flows/StudyFlow`.
+
+      Reglas:
+        - al fallar, conservar el comportamiento existente de registro de
+          respuesta y actualización del progreso persistente;
+        - agregar el kanji fallado a una cola temporal de reintento de la sesión;
+        - no volver a mostrarlo hasta que se hayan respondido correctamente al
+          menos 5 kanji distintos desde ese error; si quedan kanji de la vuelta
+          inicial, deben presentarse antes del reintento;
+        - al cumplir la separación, reintegrarlo a la cola usando el mismo
+          orden ponderado; si hay varios fallados, ninguno puede adelantarse a
+          su propia separación mínima;
+        - un nuevo error del mismo kanji vuelve a iniciar su separación mínima;
+        - después de un error, mantener la sugerencia de descanso con las
+          acciones accesibles «Seguir practicando» y «Volver al inicio»;
+        - distinguir el reintento de sesión del próximo repaso persistido; no
+          escribir un `nextReviewAt` inmediato para forzar la repetición.
+
+      Validación:
+        - probar que el kanji fallado no aparece en las siguientes 5 respuestas
+          y sí puede aparecer después;
+        - probar varios fallos intercalados, fallar el mismo kanji dos veces,
+          persistencia fallida y reintento de guardado sin duplicar respuestas;
+        - probar que reiniciar una sesión no crea reintentos inmediatos ni cambia
+          los plazos persistentes.
+
+- [ ] Mostrar la opción de continuar después de acertar los 10 kanji
+      Objetivo: informar que se completó una vuelta correcta sin convertirlo en
+      un límite obligatorio para la práctica.
+
+      Archivos principales: `src/learning/DefaultStudySession.ts`,
+      `src/ui/flows/StudyFlow.tsx`, la pantalla de final de vuelta y sus pruebas.
+
+      Texto exacto:
+        `Has acertado todos los kanjis, ¿deseas seguir practicando?`
+
+      Comportamiento:
+        - mostrar el mensaje cuando cada uno de los 10 kanji tenga al menos una
+          respuesta correcta en la vuelta actual y no queden reintentos fallidos
+          pendientes;
+        - mostrar dos acciones: `Seguir practicando` y `Volver al inicio`;
+        - al seguir, iniciar otra vuelta con una nueva semilla/mezcla ponderada,
+          sin borrar progreso, historial ni plazos de repaso;
+        - al terminar, cerrar la sesión normalmente;
+        - no mostrar el mensaje después de una vuelta con respuestas incorrectas
+          hasta que esos kanji hayan sido retomados y respondidos correctamente;
+        - si el guardado del progreso falla, no declarar completa la vuelta.
+
+      Validación:
+        - prueba de integración de varias vueltas consecutivas;
+        - comprobar el texto exacto, ambas acciones, nuevo orden, progreso
+          persistido y que «Volver al inicio» finalice sin crear otra vuelta;
+        - cubrir vueltas con errores, reintentos pendientes y error de IndexedDB.
+
+- [ ] Verificar práctica continua y documentar la experiencia con 10 kanji
+      Entregable: crear `docs/CONTINUOUS-PRACTICE-VALIDATION.md` con fecha,
+      navegador/sistema, commit probado, pasos, resultados `PASS`/`FAIL` e
+      incidencias.
+
+      Criterios de aceptación:
+        - nunca aparece «No hay ejercicios disponibles ahora» únicamente porque
+          todos los repasos tengan fecha futura;
+        - durante cada vuelta se presentan los 10 kanji antes de repetir uno,
+          salvo los reintentos de errores que respetan la separación mínima;
+        - los kanji olvidados tienen mayor probabilidad de aparecer antes que
+          los recién repasados, pero todos conservan una probabilidad positiva;
+        - acertar todos muestra el mensaje indicado y permite seguir en vueltas
+          sucesivas sin límite impuesto por la aplicación;
+        - responder mal permite seguir y el kanji fallado regresa después, no de
+          inmediato;
+        - cerrar y volver a abrir conserva progreso e historial; el estado de
+          sesión se reinicia de forma limpia sin alterar esos datos;
+        - ejecutar `npm test`, `npm run build` y `git diff --check`; completar
+          además una validación manual en navegador y registrar resultados.
+
+## Fase 16: catálogo progresivo de kanji (2,136 de uso común y ampliación)
+
+Objetivo de la fase: dejar de limitar el estudio al archivo inicial de 10
+kanji. La primera meta es cubrir los 2,136 caracteres de la lista oficial
+常用漢字 (Jōyō kanji) y luego ampliar el catálogo a los demás kanji disponibles
+en las fuentes aprobadas. La lista Jōyō es una referencia de kanji para la vida
+social general; no debe presentarse como una clasificación exacta por frecuencia.
+
+Reglas generales:
+
+- no inventar caracteres, lecturas, romaji, significados ni rangos de frecuencia;
+- conservar procedencia, licencia, versión y atribución de cada fuente;
+- no incorporar datos lingüísticos hasta comprobar que su licencia permite el
+  uso y la redistribución previstos;
+- mantener `Kanji`, `TargetReading`, `MeaningEs` y el validador como contratos
+  de los registros; ampliar esos contratos solo mediante una tarea explícita;
+- mantener el desbloqueo determinista; cualquier mezcla pseudoaleatoria debe
+  usar el generador inyectable y reproducible definido en la Fase 15;
+- no borrar ni reiniciar el progreso existente de los 10 kanji;
+- la aplicación debe seguir funcionando offline después de instalarse;
+- los kanji bloqueados no pueden aparecer en ejercicios, selecciones ni repasos.
+
+- [x] Definir el alcance, las fuentes y el orden del catálogo ampliado
+      Objetivo: documentar una política verificable para los 2,136 Jōyō kanji y
+      para la ampliación posterior al resto del catálogo disponible.
+
+      Archivos obligatorios:
+        - crear `docs/KANJI-CURRICULUM.md`;
+        - actualizar `docs/DATA-SOURCE.md`.
+
+      Decisiones obligatorias:
+        - usar como conjunto básico exactamente los 2,136 caracteres de la lista
+          oficial Jōyō de la Agencia de Asuntos Culturales de Japón:
+          https://www.bunka.go.jp/kokugo_nihongo/sisaku/joho/joho/kijun/naikaku/kanji/index.html;
+        - declarar expresamente que Jōyō define el alcance del conjunto básico,
+          no un ranking de frecuencia;
+        - investigar si existe una tabla de frecuencia con licencia compatible;
+          usarla para el orden solo si se documentan proveedor, corpus, versión,
+          licencia, método y cobertura; si no se puede verificar, no afirmar que
+          el orden refleja frecuencia y usar una secuencia pedagógica determinista
+          documentada basada en metadatos permitidos por las fuentes;
+        - identificar una fuente aprobada para carácter, lectura japonesa y
+          significado en español para cada registro; KANJIDIC2 puede seguir como
+          fuente principal, y toda fuente complementaria debe superar la misma
+          revisión de licencia y atribución;
+        - definir cómo representar kanji que no tengan una lectura o significado
+          español verificable: no inventarlos ni marcarlos como completados;
+        - definir el alcance de la ampliación posterior como todos los caracteres
+          kanji únicos incluidos en las fuentes aprobadas que puedan convertirse
+          en registros válidos, con conteo y motivo documentado para cada exclusión.
+
+      Entregable: `docs/KANJI-CURRICULUM.md` debe especificar conjuntos, fuentes,
+      licencias, política de orden, esquema de identificadores, exclusiones,
+      atribución visible en la app y procedimiento reproducible de actualización.
+
+      Validación: comprobar que las fuentes y licencias estén enlazadas, que la
+      política no invente una clasificación de frecuencia y que una revisión de
+      los documentos produzca decisiones inequívocas para importar datos.
+
+- [x] Importar y validar el conjunto básico Jōyō de 2,136 kanji
+      Objetivo: reemplazar el límite de datos de 10 registros como conjunto
+      disponible y preparar el catálogo completo de uso común.
+
+      Archivos objetivo:
+        - `src/data/kanji.initial.json` o un nuevo archivo de catálogo cuya
+          ubicación quede definida en `docs/KANJI-CURRICULUM.md`;
+        - `docs/DATA-SOURCE.md`;
+        - pruebas automatizadas del conjunto importado.
+
+      Reglas:
+        - incluir exactamente los 2,136 caracteres únicos del conjunto Jōyō
+          aprobado, sin sustituciones ni duplicados;
+        - cada registro debe pasar `importKanjiRecords` y los modelos existentes;
+        - cada lectura y significado debe trazarse a una fuente documentada;
+        - asignar `learningOrder` único y estable según la política aprobada;
+        - asignar `priority` conforme al contrato existente, sin aparentar que es
+          una medición automática de dificultad;
+        - registrar en `docs/DATA-SOURCE.md` las versiones de origen, fecha,
+          proceso, atribución y conteos importados/excluidos;
+        - no marcar el conjunto como completo si algún carácter requerido carece
+          de datos válidos: documentar los faltantes y resolverlos con una fuente
+          compatible antes de completar la tarea.
+
+      Validación automatizada:
+        - comprobar que haya exactamente 2,136 registros y caracteres únicos;
+        - comparar el conjunto contra la lista oficial Jōyō y reportar faltantes
+          y extras por carácter;
+        - validar todos los registros con `validateKanjiRecords`;
+        - comprobar unicidad y estabilidad de `id` y `learningOrder`;
+        - comprobar que todos los significados y lecturas tengan procedencia;
+        - ejecutar las pruebas del importador, `npm test`, `npm run build` y
+          `git diff --check`.
+
+- [x] Crear un catálogo extensible para los kanji restantes de las fuentes
+      Objetivo: añadir los kanji que no pertenecen al conjunto Jōyō sin acoplar
+      la app a una lista fija ni mezclar datos incompletos con el conjunto básico.
+
+      Entregables:
+        - una interfaz/repositorio de catálogo en `src/data/` que entregue
+          entidades `Kanji` validadas;
+        - archivos de datos extendidos en la ubicación definida por
+          `docs/KANJI-CURRICULUM.md`;
+        - un informe de cobertura reproducible documentado en
+          `docs/DATA-SOURCE.md`.
+
+      Reglas:
+        - incluir todos los caracteres kanji únicos de las fuentes aprobadas que
+          tengan los campos requeridos y pasen el validador;
+        - mantener el conjunto Jōyō identificado como el primer conjunto y el
+          resto como ampliación; no duplicar caracteres entre conjuntos;
+        - para cada registro no importado, conservar en el informe su carácter y
+          un motivo concreto (sin lectura verificable, sin significado español,
+          fuera del alcance de la fuente u otro código documentado);
+        - permitir incorporar una nueva versión de la fuente mediante un proceso
+          repetible, sin cambiar manualmente el código de la UI;
+        - conservar la atribución/licencia requerida tanto en la app como en la
+          documentación; no incluir archivos de origen si su licencia no lo
+          permite.
+
+      Validación:
+        - probar carga combinada de conjuntos, ausencia de duplicados y rechazo
+          de registros inválidos;
+        - comprobar que la UI y el motor obtengan kanji desde el repositorio y no
+          dependan del tamaño ni del nombre del archivo inicial;
+        - regenerar el informe de cobertura y comprobar que sus conteos coincidan
+          con los registros aceptados y excluidos;
+        - ejecutar `npm test`, `npm run build` y `git diff --check`.
+
+- [ ] Desbloquear el catálogo progresivamente en lotes persistentes
+      Objetivo: presentar nuevos kanji a medida que el usuario avanza, sin
+      mostrar de golpe miles de caracteres ni repetir solo un subconjunto.
+
+      Contrato de producto:
+        - al inicio, conservar desbloqueados los 10 kanji que ya existen;
+        - exigir una respuesta registrada para cada uno de esos 10 antes del
+          primer desbloqueo, para completar la vuelta inicial;
+        - después, desbloquear un kanji nuevo por cada 5 respuestas correctas
+          acumuladas, siguiendo estrictamente el orden del currículo;
+        - los kanji desbloqueados no vuelven a bloquearse porque el cálculo usa
+          los conteos persistidos en `kanjiProgress`;
+        - incorporar cada nuevo kanji a las siguientes selecciones sin reiniciar
+          la sesión ni borrar progreso;
+        - si todo el conjunto básico está desbloqueado, continuar con los lotes
+          de la ampliación aprobada; mostrar estado completo solo cuando no haya
+          más registros elegibles en el catálogo.
+
+      Pruebas requeridas:
+        - instalación existente con progreso de los 10 kanji: mantenerlo y
+          calcular los desbloqueos a partir de sus respuestas correctas;
+        - un kanji inicial sin ninguna respuesta: no desbloquear todavía;
+        - primera vuelta completa y 10 aciertos acumulados: desbloquear
+          exactamente 2 kanji adicionales;
+        - cada 5 aciertos posteriores: desbloquear exactamente un kanji más;
+        - persistencia del desbloqueo tras cerrar y reabrir IndexedDB mediante
+          los conteos de progreso existentes;
+        - ningún kanji bloqueado aparece en `next()`, repasos o ejercicios;
+        - tras desbloquear, incorporar el carácter nuevo a la ronda activa sin
+          dejarlo inaccesible;
+        - recuperación ante fallo al guardar configuración sin duplicar el
+          desbloqueo ni corromper el progreso.
+
+      Validación: pruebas unitarias del servicio de desbloqueo y repositorio,
+      prueba de migración y prueba de integración de, al menos, los primeros dos
+      lotes; ejecutar `npm test`, `npm run build` y `git diff --check`.
+
+- [ ] Integrar el catálogo progresivo en la experiencia de estudio
+      Objetivo: comunicar cuántos kanji están disponibles y qué hace falta para
+      abrir el siguiente lote, manteniendo práctica continua en los disponibles.
+
+      Reglas de interfaz:
+        - mostrar progreso `desbloqueados / total del conjunto básico`;
+        - mostrar cuántos kanji faltan para desbloquear el lote siguiente;
+        - no revelar como ejercicio un kanji bloqueado;
+        - al desbloquear, anunciar el nuevo lote con texto accesible y permitir
+          continuar la sesión;
+        - si la fuente extendida está instalada y el conjunto Jōyō está completo,
+          explicar que el estudio continúa con la ampliación;
+        - sustituir cualquier texto que afirme que no hay más kanji por un estado
+          correcto según haya kanji bloqueados, repasos futuros o catálogo
+          realmente agotado;
+        - preservar la opción del usuario de terminar o continuar practicando.
+
+      Validación: pruebas de estados inicial, lote casi completo, lote
+      desbloqueado, error de persistencia y catálogo agotado; prueba de integración
+      que avance del lote inicial al segundo; prueba accesible de teclado y
+      `axe-core`; ejecución de `npm test`, `npm run build` y `git diff --check`.
+
+- [ ] Verificar cobertura y recorrido del catálogo completo
+      Objetivo: demostrar que el usuario puede recorrer el conjunto básico y
+      seguir hacia la ampliación sin ciclos prematuros ni kanji inaccesibles.
+
+      Entregable: crear `docs/KANJI-CATALOG-VALIDATION.md` con versiones de
+      fuentes, conteos, exclusiones, fecha, entorno y resultados.
+
+      Criterios de aceptación:
+        - los 2,136 Jōyō kanji válidos están presentes y pueden desbloquearse;
+        - cada carácter admitido por las fuentes aprobadas está en el conjunto
+          básico o en la ampliación, o tiene una exclusión documentada;
+        - ninguna sesión omite un elemento desbloqueado antes de completar su
+          ronda, salvo una regla de repaso prioritaria ya definida;
+        - un reinicio de la aplicación conserva progreso y lotes desbloqueados;
+        - no se informan falsamente fin de catálogo ni repasos inexistentes;
+        - `npm test`, `npm run build`, validación del catálogo y `git diff --check`
+          pasan; los pasos manuales de escritorio se registran como `PASS` o
+          `FAIL` en el informe.
+
+## Fase 17: vocabulario con kanji compuestos
+
+Objetivo de la fase: enseñar palabras japonesas reales formadas por varios
+kanji, conservando sus lecturas contextuales y sin presentarlas como si fueran
+la lectura universal de cada carácter individual.
+
+Reglas generales:
+
+- usar JMdict como fuente de grafía, lectura y significado en español;
+- conservar el `ent_seq` de cada entrada y verificarlo automáticamente;
+- no inventar traducciones, lecturas ni equivalencias;
+- mantener separado el progreso de kanji individual y el de vocabulario;
+- mostrar siempre la palabra completa cuando se evalúe su lectura;
+- mantener funcionamiento offline y atribución compatible con uso comercial.
+
+- [x] Crear la base y el catálogo inicial de kanji compuestos
+      Entregables: modelo `CompoundWord`, catálogo inicial de 20 palabras,
+      verificador contra JMdict, pantalla consultable, búsqueda por grafía,
+      kana, romaji o español, navegación desde el menú y atribución visible.
+
+      Validación: comprobar estructura, inmutabilidad, identificadores únicos,
+      correspondencia de las 20 entradas con JMdict, navegación, búsqueda,
+      pruebas completas, build web y `git diff --check`.
+
+- [x] Implementar práctica de lectura de palabras compuestas
+      Objetivo: crear ejercicios que muestren la palabra completa y soliciten
+      su lectura en romaji.
+
+      Reglas: reutilizar `RomajiInput`; aceptar solo la lectura principal y las
+      equivalencias declaradas; mostrar después kana, significado y desglose de
+      caracteres; no modificar el progreso de los kanji individuales.
+
+      Implementación: `CompoundStudyFlow` presenta la palabra completa, evalúa
+      romaji con `TargetReading`, muestra kana, significado y componentes, y
+      recorre el catálogo continuamente sin escribir en `kanjiProgress`.
+
+      Validación: pruebas de respuesta correcta, incorrecta, equivalencias,
+      navegación y accesibilidad; `npm test`, `npm run build` y
+      `git diff --check`.
+
+- [ ] Persistir progreso y programar repasos de vocabulario compuesto
+      Objetivo: registrar aciertos, errores y próximo repaso por `CompoundWord`.
+
+      Contrato: crear un almacén IndexedDB independiente, una entidad de
+      progreso específica y guardado atómico de respuesta y progreso; conservar
+      compatibilidad con las bases existentes.
+
+      Validación: pruebas de migración, cierre y reapertura, actualización,
+      errores de almacenamiento y ausencia de cambios en `kanjiProgress`.
+
+- [ ] Ampliar el catálogo de vocabulario de forma progresiva
+      Objetivo: importar palabras útiles solo cuando sus kanji componentes estén
+      disponibles para el usuario.
+
+      Reglas: definir frecuencia o nivel únicamente desde una fuente con licencia
+      documentada; excluir nombres propios y entradas obsoletas salvo decisión
+      explícita; conservar informe reproducible de incluidos y excluidos.
+
+      Validación: verificar cada entrada contra JMdict, orden determinista,
+      ausencia de duplicados y desbloqueo basado en componentes conocidos.
+
+- [ ] Validar integralmente la sección de kanji compuestos
+      Entregable: documentar pruebas automáticas y manuales de catálogo,
+      aprendizaje, persistencia, accesibilidad, Windows y funcionamiento offline.
+
+      Validación: `npm test`, `npm run build`, `npm run tauri:build`, verificador
+      de JMdict, `git diff --check` y recorrido manual en la aplicación instalada.
+
+## Fase 18: modo juego de agilidad de lectura
+
+Objetivo de la fase: convertir contenido aprendido en fluidez de lectura
+mediante un juego de fichas descendentes, sin usarlo para introducir materia
+nueva ni modificar la programación de repasos.
+
+- [x] Implementar el motor determinista del modo juego
+      Entregables: estados de partida, tres vidas, caída progresiva, aparición
+      controlada, pausa, combo, puntuación y final de partida.
+
+      Reglas: aceptar las mismas lecturas y equivalencias del dominio; resolver
+      primero la ficha coincidente más cercana al suelo; impedir respuestas
+      ambiguas simultáneas; no penalizar texto parcial.
+
+- [x] Restringir el juego a contenido previamente aprendido
+      Reglas: admitir solo kanji con estado distinto de `new`; admitir una
+      palabra compuesta solo si ya fue practicada y todos sus componentes fueron
+      vistos; mostrar una explicación cuando el conjunto elegible esté vacío.
+
+- [x] Persistir estadísticas independientes y compuestos practicados
+      Entregable: almacén IndexedDB `gameProgress`, migración compatible desde
+      bases anteriores y repositorio para récord, partidas, aciertos, fallos,
+      combo máximo y compuestos practicados.
+
+      Restricción: el modo juego no escribe en `kanjiProgress`, no crea
+      `AnswerRecord` y no cambia `nextReviewAt`.
+
+- [x] Integrar la experiencia visual y la navegación
+      Entregables: acceso independiente desde el menú, tablero responsive,
+      fichas de kanji y compuestos diferenciadas, entrada romaji, marcador,
+      pausa, resumen, nueva partida y regreso visible al inicio.
+
+      Validación: pruebas unitarias del motor y repositorio, navegación de
+      aplicación, prueba de accesibilidad con `axe-core`, suite completa,
+      compilación web, compilación Tauri y `git diff --check`.
+
+      Documentación: `docs/GAME-MODE.md`.
+
+## Fase 19: aprendizaje de hiragana y katakana
+
+Objetivo de la fase: permitir que una persona aprenda y consulte los dos
+silabarios antes o durante su recorrido de kanji, sin mezclar sus ejercicios ni
+su estado con el progreso de kanji y vocabulario.
+
+- [x] Crear catálogos completos de kana
+      Entregables: catálogos inmutables separados de hiragana y katakana con 46
+      signos básicos, 25 variantes sonoras o semi-sonoras y 33 combinaciones
+      frecuentes por silabario.
+
+      Reglas: usar romanización Hepburn como respuesta principal; admitir solo
+      equivalencias explícitas; documentar el tratamiento de `を/ヲ`, `っ/ッ` y
+      `ー`; no presentar signos contextuales como lecturas independientes.
+
+- [x] Implementar prácticas independientes de hiragana y katakana
+      Objetivo: presentar cada signo nuevo con su lectura y después solicitarla
+      en romaji dentro de un repaso aleatorio del catálogo correspondiente.
+
+      Reglas: no escribir en `kanjiProgress`, no mezclar silabarios, conservar
+      botones visibles para consultar las tablas y volver al inicio, y reutilizar
+      los controles accesibles de respuesta existentes. Guardar el progreso de
+      cada silabario por separado; presentar signos nuevos en bloques de tres y
+      exigir tres aciertos consecutivos por signo antes de desbloquear el bloque
+      siguiente; reiniciar la racha tras un error, aumentar
+      la prioridad de los signos con errores y evitar repeticiones inmediatas
+      cuando existan alternativas. Tras aprender el catálogo completo, mantener
+      disponible una práctica aleatoria ilimitada.
+
+- [x] Crear tablas de consulta de hiragana y katakana
+      Entregable: pantalla accesible con ambos silabarios separados por básicos,
+      sonoros y combinaciones, lectura romaji, notas contextuales y accesos a las
+      dos prácticas.
+
+      Validación: comprobar conteos, unicidad, lecturas representativas,
+      equivalencias, respuestas correctas e incorrectas, navegación, vista móvil,
+      suite completa, build web, build Tauri y `git diff --check`.
+
+      Documentación: `docs/KANA.md`.
+
 ## Fuera del MVP actual
 
 Las siguientes características no deben implementarse hasta que exista una tarea específica para ellas:
@@ -2471,14 +2965,12 @@ Las siguientes características no deben implementarse hasta que exista una tare
 - Audio de pronunciación.
 - Reconocimiento de escritura a mano.
 - Práctica de trazos.
-- Modo de vocabulario/kanji compuesto.
 - Imágenes asociadas a vocabulario.
 - Sincronización entre dispositivos.
 - Sistema de cuentas.
 - Backend.
 - Suscripciones o pagos.
 - Publicidad.
-- Gamificación avanzada.
 - Rankings.
 - Funciones sociales.
 

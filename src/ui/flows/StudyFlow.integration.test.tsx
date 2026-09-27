@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import 'fake-indexeddb/auto'
+import { IDBFactory } from 'fake-indexeddb'
 import * as React from 'react'
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
@@ -12,6 +13,7 @@ import { Kanji } from '../../domain/kanji/Kanji'
 import { createInitialProgress } from '../../domain/progress/KanjiProgress'
 import { DefaultStudySession } from '../../learning/DefaultStudySession'
 import { createReviewEngine } from '../../learning/ReviewEngine'
+import { createSeededRandomSource } from '../../learning/selectNextKanji'
 import type { StudyPrompt, StudyResult, StudySession } from '../../learning/StudySession'
 import { StudyFlow } from './StudyFlow'
 
@@ -46,7 +48,10 @@ let root: Root | undefined
 let container: HTMLDivElement | undefined
 
 beforeEach(async () => {
-  await deleteDatabase()
+  Object.defineProperty(globalThis, 'indexedDB', {
+    configurable: true,
+    value: new IDBFactory(),
+  })
 })
 
 afterEach(async () => {
@@ -54,7 +59,6 @@ afterEach(async () => {
   container?.remove()
   root = undefined
   container = undefined
-  await deleteDatabase()
 })
 
 function createRepository(): ProgressRepository {
@@ -88,7 +92,7 @@ describe('integración del flujo de estudio', () => {
       catalog,
       progressRepository,
       studyRepository,
-      reviewEngine: createReviewEngine(),
+      reviewEngine: createReviewEngine(createSeededRandomSource(0)),
       answerIdGenerator: {
         next: ({ sequence }) => `answer-${sequence}`,
       },
@@ -104,25 +108,28 @@ describe('integración del flujo de estudio', () => {
         onDiagnostic={onDiagnostic}
       />,
     )
-    await vi.waitFor(() => expect(container?.querySelector('input')).not.toBeNull())
+    await waitFor(() => expect(container?.querySelector('input')).not.toBeNull())
+    expect(buttonNamed('Volver al inicio')).not.toBeNull()
 
     await act(async () => {
       enterAnswer(container!.querySelector('input')!, 'hi')
       click(buttonNamed('Responder')!)
     })
-    await vi.waitFor(() => expect(container?.textContent).toContain('Respuesta correcta'))
+    await waitFor(() => expect(container?.textContent).toContain('Respuesta correcta'))
 
     await act(async () => click(buttonNamed('Continuar')!))
-    await vi.waitFor(() => expect(container?.textContent).toContain('Kanji nuevo'))
+    await waitFor(() => expect(container?.textContent).toContain('Kanji nuevo'))
     expect(container?.textContent).toContain('月')
     expect(container?.textContent).toContain('つき')
     expect(container?.textContent).toContain('tsuki')
     expect(container?.textContent).toContain('luna')
+    expect(buttonNamed('Volver al inicio')).not.toBeNull()
 
     await act(async () => click(buttonNamed('Continuar')!))
-    await vi.waitFor(() => expect(container?.querySelector('input')).not.toBeNull())
+    await waitFor(() => expect(container?.querySelector('input')).not.toBeNull())
     expect(container?.textContent).toContain('月')
     expect(container?.textContent).toContain('つき')
+    expect(buttonNamed('Volver al inicio')).not.toBeNull()
     await expect(progressRepository.get(secondKanji.id)).resolves.toEqual({
       ...createInitialProgress(secondKanji.id),
       state: 'kana',
@@ -131,6 +138,50 @@ describe('integración del flujo de estudio', () => {
     await expect(studyRepository.getAll()).resolves.toHaveLength(1)
     expect(container?.textContent).not.toContain('No hay un ejercicio disponible.')
     expect(onDiagnostic).not.toHaveBeenCalledWith('STUDY_EXERCISE_UNAVAILABLE')
+  })
+
+  it('recomienda descansar tras un error sin impedir que la persona continúe', async () => {
+    const result: StudyResult = {
+      kanjiId: firstKanji.id,
+      character: firstKanji.character,
+      submittedAnswer: 'mal',
+      correctReading: 'hi',
+      meaningEs: 'día',
+      isCorrect: false,
+      nextState: 'kana',
+      nextReviewAt: Date.now() + 86_400_000,
+    }
+    const session: StudySession = {
+      start: vi.fn().mockResolvedValue(kanaPrompt),
+      submit: vi.fn().mockResolvedValue(result),
+      next: vi.fn().mockResolvedValue({
+        ...kanaPrompt,
+        kanjiId: secondKanji.id,
+        character: secondKanji.character,
+        targetReading: { kana: secondKanji.targetReading.kana },
+      }),
+      end: vi.fn().mockResolvedValue({ state: 'completed', completedAt: Date.now(), activeKanjiId: null }),
+    }
+    const onBack = vi.fn()
+    await mount(<StudyFlow session={session} kanji={[firstKanji, secondKanji]} repository={createRepository()} onBack={onBack} />)
+    await waitFor(() => expect(container?.querySelector('input')).not.toBeNull())
+
+    await act(async () => {
+      enterAnswer(container!.querySelector('input')!, 'mal')
+      click(buttonNamed('Responder')!)
+    })
+    await waitFor(() => expect(container?.textContent).toContain('Un error puede ser una buena señal para tomar un descanso.'))
+    expect(buttonNamed('Volver al inicio')).not.toBeNull()
+    expect(buttonNamed('Seguir practicando')).not.toBeNull()
+
+    await act(async () => click(buttonNamed('Seguir practicando')!))
+    await waitFor(() => expect(container?.querySelector('input')).not.toBeNull())
+    expect(container?.textContent).toContain(secondKanji.character)
+    expect(session.next).toHaveBeenCalledOnce()
+
+    await act(async () => click(buttonNamed('Volver al inicio')!))
+    expect(session.end).toHaveBeenCalledOnce()
+    expect(onBack).toHaveBeenCalledOnce()
   })
 
   it('captura un catálogo inválido sin iniciar un ejercicio ni mostrar detalles técnicos', async () => {
@@ -142,7 +193,7 @@ describe('integración del flujo de estudio', () => {
     }
     await mount(<StudyFlow session={session} kanji={[firstKanji]} repository={createRepository()} />)
 
-    await vi.waitFor(() => expect(container?.querySelector('[role="alert"]')).not.toBeNull())
+    await waitFor(() => expect(container?.querySelector('[role="alert"]')).not.toBeNull())
     expect(container?.querySelector('[role="alert"] p')?.textContent).toBe('No se pudieron cargar los datos de kanji.')
     expect(buttonNamed('Reintentar')).not.toBeNull()
     expect(container?.textContent).not.toContain('catalogo.json')
@@ -158,7 +209,7 @@ describe('integración del flujo de estudio', () => {
     }
     await mount(<StudyFlow session={session} kanji={[firstKanji]} repository={createRepository()} onBack={onBack} />)
 
-    await vi.waitFor(() => expect(container?.querySelector('[role="alert"] p')?.textContent).toBe('No se pudo recuperar la sesión.'))
+    await waitFor(() => expect(container?.querySelector('[role="alert"] p')?.textContent).toBe('No se pudo recuperar la sesión.'))
     expect(buttonNamed('Volver a intentar')).not.toBeNull()
     expect(buttonNamed('Volver al inicio')).not.toBeNull()
     expect(container?.textContent).not.toContain('answerHistory')
@@ -166,7 +217,7 @@ describe('integración del flujo de estudio', () => {
     await act(async () => click(buttonNamed('Volver al inicio')!))
     expect(onBack).toHaveBeenCalledOnce()
     await act(async () => click(buttonNamed('Volver a intentar')!))
-    await vi.waitFor(() => expect(container?.querySelector('input')).not.toBeNull())
+    await waitFor(() => expect(container?.querySelector('input')).not.toBeNull())
     expect(session.start).toHaveBeenCalledTimes(2)
   })
 
@@ -181,19 +232,19 @@ describe('integración del flujo de estudio', () => {
       next: vi.fn(), end: vi.fn(),
     }
     await mount(<StudyFlow session={session} kanji={[firstKanji]} repository={createRepository()} />)
-    await vi.waitFor(() => expect(container?.querySelector('input')).not.toBeNull())
+    await waitFor(() => expect(container?.querySelector('input')).not.toBeNull())
 
     await act(async () => {
       enterAnswer(container!.querySelector('input')!, 'hi')
       click(buttonNamed('Responder')!)
     })
-    await vi.waitFor(() => expect(container?.querySelector('[role="alert"] p')?.textContent).toBe('No se pudo guardar tu progreso. Inténtalo de nuevo.'))
+    await waitFor(() => expect(container?.querySelector('[role="alert"] p')?.textContent).toBe('No se pudo guardar tu progreso. Inténtalo de nuevo.'))
     expect((container?.querySelector('input') as HTMLInputElement).value).toBe('hi')
     expect(container?.textContent).not.toContain('Respuesta correcta')
     expect(container?.textContent).not.toContain('ConstraintError')
 
     await act(async () => click(buttonNamed('Reintentar')!))
-    await vi.waitFor(() => expect(container?.textContent).toContain('Respuesta correcta'))
+    await waitFor(() => expect(container?.textContent).toContain('Respuesta correcta'))
     expect(session.submit).toHaveBeenCalledTimes(2)
     expect(vi.mocked(session.submit).mock.calls[1]?.[0]).toEqual(vi.mocked(session.submit).mock.calls[0]?.[0])
   })
@@ -207,10 +258,13 @@ describe('integración del flujo de estudio', () => {
     }
     await mount(<StudyFlow session={session} kanji={[]} repository={createRepository()} onBack={onBack} onDiagnostic={onDiagnostic} />)
 
-    await vi.waitFor(() => expect(container?.querySelector('[role="alert"] p')?.textContent).toBe('No hay un ejercicio disponible.'))
+    await waitFor(() => expect(container?.querySelector('[role="alert"] p')?.textContent).toBe('No hay un ejercicio disponible.'))
     expect(buttonNamed('Volver al inicio')).not.toBeNull()
     expect(onDiagnostic).toHaveBeenCalledWith('STUDY_EXERCISE_UNAVAILABLE')
     expect(onDiagnostic).toHaveBeenCalledWith(expect.not.stringContaining(firstKanji.id))
+
+    await act(async () => click(buttonNamed('Volver al inicio')!))
+    expect(onBack).toHaveBeenCalledOnce()
   })
 })
 
@@ -226,11 +280,20 @@ function buttonNamed(name: string): HTMLButtonElement | null {
     .find((button) => button.textContent === name) as HTMLButtonElement | undefined ?? null
 }
 
-function deleteDatabase(): Promise<void> {
-  return new Promise((resolve, reject) => {
-    const request = indexedDB.deleteDatabase('app-japones')
-    request.onsuccess = () => resolve()
-    request.onerror = () => reject(request.error)
-    request.onblocked = () => reject(new Error('No se pudo borrar la base de prueba.'))
-  })
+async function waitFor(assertion: () => void): Promise<void> {
+  let lastError: unknown
+  for (let attempt = 0; attempt < 200; attempt += 1) {
+    let passed = false
+    await act(async () => {
+      await new Promise<void>((resolve) => setTimeout(resolve, 10))
+      try {
+        assertion()
+        passed = true
+      } catch (error) {
+        lastError = error
+      }
+    })
+    if (passed) return
+  }
+  throw lastError
 }

@@ -1,0 +1,227 @@
+@import '../styles/tokens.css';
+
+.kanji-game,
+.kanji-game__welcome,
+.kanji-game__summary,
+.kanji-game__empty {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.kanji-game {
+  padding-bottom: clamp(4rem, 10vh, 7rem);
+}
+
+.kanji-game__welcome,
+.kanji-game__summary,
+.kanji-game__empty {
+  justify-items: center;
+  padding: clamp(1.25rem, 5vw, 3rem);
+  text-align: center;
+  background: linear-gradient(180deg, var(--color-aqua-100), var(--color-surface));
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+
+.kanji-game__welcome h2,
+.kanji-game__summary h2,
+.kanji-game__empty h2 {
+  margin: 0;
+  font-size: clamp(1.7rem, 6vw, 2.75rem);
+}
+
+.kanji-game__eyebrow {
+  color: var(--color-primary);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.kanji-game__welcome-actions {
+  width: min(100%, 30rem);
+  display: grid;
+  gap: var(--space-3);
+}
+
+.kanji-game__hud {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-2);
+}
+
+.kanji-game__hud > span {
+  display: grid;
+  justify-items: center;
+  padding: var(--space-2);
+  background: var(--color-surface);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.kanji-game__hud strong {
+  color: var(--color-primary);
+  font-size: var(--font-size-lg);
+}
+
+.kanji-game__sky {
+  position: relative;
+  min-height: clamp(20rem, 55vh, 34rem);
+  overflow: hidden;
+  background: linear-gradient(#cceff0 0%, #eefbfb 72%, #fff8e8 72%);
+  border: 3px solid var(--color-accent);
+  border-radius: var(--radius-lg);
+  box-shadow: inset 0 -1rem 2rem rgb(22 112 120 / 12%);
+}
+
+.kanji-game__cloud {
+  position: absolute;
+  width: 5rem;
+  height: 1.5rem;
+  background: rgb(255 255 255 / 75%);
+  border-radius: var(--radius-pill);
+}
+
+.kanji-game__cloud--one { top: 12%; left: 8%; }
+.kanji-game__cloud--two { top: 25%; right: 12%; transform: scale(.7); }
+
+.kanji-game__falling {
+  position: absolute;
+  z-index: 1;
+  width: clamp(3.5rem, 10vw, 5rem);
+  display: grid;
+  justify-items: center;
+  padding: var(--space-2);
+  background: var(--color-surface);
+  border: 3px solid var(--color-primary);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  transform: translate3d(-50%, -50%, 0);
+  animation: kanji-game-fall var(--fall-duration) linear forwards;
+  will-change: top;
+}
+
+.kanji-game__falling--paused {
+  animation-play-state: paused;
+}
+
+@keyframes kanji-game-fall {
+  from { top: 8%; }
+  to { top: 92%; }
+}
+
+/* La caída es la mecánica principal. Se conserva incluso con movimiento
+   reducido; el control Pausa permite detenerla por completo. */
+@media (prefers-reduced-motion: reduce) {
+  .kanji-game__falling {
+    animation-duration: var(--fall-duration) !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+.kanji-game__falling--compound {
+  width: clamp(5.25rem, 17vw, 8.5rem);
+  border-color: var(--color-accent);
+}
+
+.kanji-game__falling > span {
+  font-family: var(--font-family-japanese);
+  font-size: clamp(1.6rem, 6vw, 2.8rem);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.kanji-game__falling small {
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-bold);
+}
+
+.kanji-game__water {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 12%;
+  background: repeating-radial-gradient(ellipse at 50% 0, var(--color-aqua-500) 0 8px, var(--color-aqua-100) 9px 18px);
+}
+
+.kanji-game__paused {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--color-primary-text);
+  background: rgb(41 37 42 / 72%);
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+}
+
+.kanji-game__controls {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-2);
+}
+
+.kanji-game__controls label,
+.kanji-game__feedback,
+.kanji-game__controls .study-home-button {
+  grid-column: 1 / -1;
+}
+
+.kanji-game__controls label { font-weight: var(--font-weight-bold); }
+
+.kanji-game__controls input {
+  min-height: var(--control-height-lg);
+  padding: var(--space-3);
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-lg);
+}
+
+.kanji-game__controls input:focus-visible {
+  outline: 0;
+  border-color: var(--color-focus);
+  box-shadow: var(--focus-ring);
+}
+
+.kanji-game__feedback {
+  min-height: 1.5em;
+  margin: 0;
+  color: var(--color-primary);
+  font-weight: var(--font-weight-bold);
+  text-align: center;
+}
+
+.kanji-game__pause.primary-button,
+.kanji-game__controls .study-home-button,
+.kanji-game__welcome-actions .study-home-button {
+  color: var(--color-primary);
+  background: var(--color-surface);
+}
+
+.kanji-game__summary dl {
+  width: min(100%, 28rem);
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.kanji-game__summary dl > div {
+  padding: var(--space-3);
+  background: var(--color-surface);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.kanji-game__summary dt { color: var(--color-text-muted); }
+.kanji-game__summary dd { margin: 0; font-size: var(--font-size-xl); font-weight: var(--font-weight-bold); }
+
+@media (max-width: 520px) {
+  .kanji-game__controls { grid-template-columns: 1fr; }
+  .kanji-game__controls > * { grid-column: 1; width: 100%; }
+  .kanji-game__sky { min-height: 52vh; }
+}

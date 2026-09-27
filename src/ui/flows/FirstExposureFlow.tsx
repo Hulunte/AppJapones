@@ -8,6 +8,9 @@ export type FirstExposureFlowProps = {
   kanji: Kanji
   repository: ProgressRepository
   onStartKanaExercise: (kanjiId: string) => void
+  onBackToHome?: () => void
+  isReturningHome?: boolean
+  returnHomeError?: string | null
 }
 
 export async function startKanaExerciseAfterFirstExposure(
@@ -28,6 +31,9 @@ export function FirstExposureFlow({
   kanji,
   repository,
   onStartKanaExercise,
+  onBackToHome,
+  isReturningHome = false,
+  returnHomeError = null,
 }: FirstExposureFlowProps) {
   const [error, setError] = React.useState<string | null>(null)
 
@@ -43,7 +49,13 @@ export function FirstExposureFlow({
 
   return (
     <>
-      <FirstExposureScreen kanji={kanji} onContinue={handleContinue} />
+      <FirstExposureScreen
+        kanji={kanji}
+        onContinue={handleContinue}
+        onBackToHome={onBackToHome}
+        isReturningHome={isReturningHome}
+        returnHomeError={returnHomeError}
+      />
       <FirstExposureError message={error} />
     </>
   )

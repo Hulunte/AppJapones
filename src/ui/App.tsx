@@ -1,37 +1,74 @@
 import * as React from 'react'
-import kanjiRecords from '../data/kanji.initial.json'
-import { importKanjiRecords } from '../data/kanji/KanjiDataImporter'
+import {
+  allKanji,
+  createProgressiveKanjiCatalog,
+  getUnlockedKanji,
+  INITIAL_UNLOCKED_COUNT,
+} from '../data/kanji/KanjiCatalog'
 import { IndexedDbProgressRepository } from '../data/repositories/IndexedDbProgressRepository'
 import { IndexedDbStudyRepository } from '../data/repositories/IndexedDbStudyRepository'
+import { IndexedDbGameRepository } from '../data/repositories/IndexedDbGameRepository'
+import { IndexedDbKanaProgressRepository } from '../data/repositories/IndexedDbKanaProgressRepository'
+import { compoundWords } from '../data/compounds/CompoundCatalog'
+import { getKana, type KanaScript } from '../data/kana/KanaCatalog'
 import type { Kanji } from '../domain/kanji/Kanji'
 import type { KanjiProgress } from '../domain/progress/KanjiProgress'
 import { DefaultStudySession } from '../learning/DefaultStudySession'
 import { createReviewEngine } from '../learning/ReviewEngine'
 import type { StudySession } from '../learning/StudySession'
 import { ErrorMessage } from './components/ErrorMessage'
-import { FirstExposureFlow } from './flows/FirstExposureFlow'
 import { StudyFlow } from './flows/StudyFlow'
+import { CompoundStudyFlow } from './flows/CompoundStudyFlow'
+import { KanjiGameFlow } from './flows/KanjiGameFlow'
+import { KanaStudyFlow } from './flows/KanaStudyFlow'
+import { HomeScreen } from './screens/HomeScreen'
+import { CompoundKanjiScreen } from './screens/CompoundKanjiScreen'
+import { ReviewedKanjiScreen } from './screens/ReviewedKanjiScreen'
+import { SourcesScreen } from './screens/SourcesScreen'
+import { KanaReferenceScreen } from './screens/KanaReferenceScreen'
 
-const catalogItems = importKanjiRecords(kanjiRecords)
-const catalog = Object.freeze({
-  async list(): Promise<readonly Kanji[]> {
-    return catalogItems
-  },
-  async getById(kanjiId: string): Promise<Kanji | undefined> {
-    return catalogItems.find((item) => item.id === kanjiId)
-  },
-})
+const catalogItems = allKanji
 
 type AppState =
   | { kind: 'loading' }
   | { kind: 'error' }
-  | { kind: 'first-exposure'; kanji: Kanji }
-  | { kind: 'study'; session: StudySession; progressRepository: IndexedDbProgressRepository }
+  | { kind: 'home'; progressRepository: IndexedDbProgressRepository; studyRepository: IndexedDbStudyRepository }
+  | { kind: 'reviewed'; progressRepository: IndexedDbProgressRepository; studyRepository: IndexedDbStudyRepository }
+  | { kind: 'compounds'; progressRepository: IndexedDbProgressRepository; studyRepository: IndexedDbStudyRepository }
+  | { kind: 'compound-study'; progressRepository: IndexedDbProgressRepository; studyRepository: IndexedDbStudyRepository }
+  | { kind: 'game'; progressRepository: IndexedDbProgressRepository; studyRepository: IndexedDbStudyRepository }
+  | { kind: 'kana-study'; script: KanaScript; progressRepository: IndexedDbProgressRepository; studyRepository: IndexedDbStudyRepository }
+  | { kind: 'kana-reference'; progressRepository: IndexedDbProgressRepository; studyRepository: IndexedDbStudyRepository }
+  | { kind: 'sources'; progressRepository: IndexedDbProgressRepository; studyRepository: IndexedDbStudyRepository }
+  | { kind: 'study'; session: StudySession; progressRepository: IndexedDbProgressRepository; studyRepository: IndexedDbStudyRepository }
+
+export type StudyAvailability = {
+  hasExercise: boolean
+  nextReviewAt: number | null
+}
+
+export function getStudyAvailability(
+  kanji: readonly Kanji[],
+  progress: readonly KanjiProgress[],
+  now: number,
+): StudyAvailability {
+  const hasExercise = createReviewEngine().selectNext(kanji, progress, [], [], now) !== undefined
+  const nextReviewAt = hasExercise
+    ? null
+    : progress
+      .map((item) => item.nextReviewAt)
+      .filter((timestamp): timestamp is number => timestamp !== null && timestamp > now)
+      .sort((left, right) => left - right)[0] ?? null
+
+  return { hasExercise, nextReviewAt }
+}
 
 /** Compone los flujos del MVP con sus repositorios persistentes reales. */
 export default function App() {
   const [state, setState] = React.useState<AppState>({ kind: 'loading' })
   const [retryKey, setRetryKey] = React.useState(0)
+  const gameRepository = React.useMemo(() => new IndexedDbGameRepository(), [])
+  const kanaProgressRepository = React.useMemo(() => new IndexedDbKanaProgressRepository(), [])
 
   React.useEffect(() => {
     let isCurrent = true
@@ -41,29 +78,10 @@ export default function App() {
       progressRepository.getAll(),
       createStudyRepository(),
     ]).then(
-      ([progress, studyRepository]) => {
+      ([_progress, studyRepository]) => {
         if (!isCurrent) return
 
-        const hasActiveExercise = progress.some((item) =>
-          (item.state === 'kana' || item.state === 'no-kana') && item.nextReviewAt === null,
-        )
-        const firstNewKanji = hasActiveExercise ? undefined : findFirstNewKanji(progress)
-        if (firstNewKanji !== undefined) {
-          setState({ kind: 'first-exposure', kanji: firstNewKanji })
-          return
-        }
-
-        setState({
-          kind: 'study',
-          progressRepository,
-          session: new DefaultStudySession({
-            catalog,
-            progressRepository,
-            studyRepository,
-            reviewEngine: createReviewEngine(),
-            answerIdGenerator: createAnswerIdGenerator(),
-          }),
-        })
+        setState({ kind: 'home', progressRepository, studyRepository })
       },
       () => { if (isCurrent) setState({ kind: 'error' }) },
     )
@@ -80,39 +98,293 @@ export default function App() {
     }} />
   }
 
-  if (state.kind === 'first-exposure') {
-    const progressRepository = new IndexedDbProgressRepository()
+  if (state.kind === 'home') {
     return (
-      <FirstExposureFlow
-        kanji={state.kanji}
-        repository={progressRepository}
-        onStartKanaExercise={() => {
-          void createStudyRepository().then((studyRepository) => {
-            setState({
-              kind: 'study',
-              progressRepository,
-              session: new DefaultStudySession({
-                catalog,
-                progressRepository,
-                studyRepository,
-                reviewEngine: createReviewEngine(),
-                answerIdGenerator: createAnswerIdGenerator(),
-              }),
-            })
-          })
-        }}
+      <HomeView
+        progressRepository={state.progressRepository}
+        onStudy={() => setState({
+          kind: 'study',
+          progressRepository: state.progressRepository,
+          studyRepository: state.studyRepository,
+          session: createSession(state.progressRepository, state.studyRepository),
+        })}
+        onReviewedKanji={() => setState({
+          kind: 'reviewed',
+          progressRepository: state.progressRepository,
+          studyRepository: state.studyRepository,
+        })}
+        onCompoundKanji={() => setState({
+          kind: 'compounds',
+          progressRepository: state.progressRepository,
+          studyRepository: state.studyRepository,
+        })}
+        onCompoundStudy={() => setState({
+          kind: 'compound-study',
+          progressRepository: state.progressRepository,
+          studyRepository: state.studyRepository,
+        })}
+        onGame={() => setState({
+          kind: 'game',
+          progressRepository: state.progressRepository,
+          studyRepository: state.studyRepository,
+        })}
+        onHiraganaStudy={() => setState({
+          kind: 'kana-study',
+          script: 'hiragana',
+          progressRepository: state.progressRepository,
+          studyRepository: state.studyRepository,
+        })}
+        onKatakanaStudy={() => setState({
+          kind: 'kana-study',
+          script: 'katakana',
+          progressRepository: state.progressRepository,
+          studyRepository: state.studyRepository,
+        })}
+        onKanaReference={() => setState({
+          kind: 'kana-reference',
+          progressRepository: state.progressRepository,
+          studyRepository: state.studyRepository,
+        })}
+        onSources={() => setState({
+          kind: 'sources',
+          progressRepository: state.progressRepository,
+          studyRepository: state.studyRepository,
+        })}
       />
     )
   }
 
-  return <StudyFlow session={state.session} kanji={catalogItems} repository={state.progressRepository} />
+  if (state.kind === 'reviewed') {
+    return (
+      <ReviewedKanjiView
+        progressRepository={state.progressRepository}
+        onStudy={() => setState({
+          kind: 'study',
+          progressRepository: state.progressRepository,
+          studyRepository: state.studyRepository,
+          session: createSession(state.progressRepository, state.studyRepository),
+        })}
+        onBack={() => setState({
+          kind: 'home',
+          progressRepository: state.progressRepository,
+          studyRepository: state.studyRepository,
+        })}
+      />
+    )
+  }
+
+  if (state.kind === 'compounds') {
+    return (
+      <CompoundKanjiScreen
+        words={compoundWords}
+        onStudy={() => setState({
+          kind: 'compound-study',
+          progressRepository: state.progressRepository,
+          studyRepository: state.studyRepository,
+        })}
+        onBack={() => setState({
+          kind: 'home',
+          progressRepository: state.progressRepository,
+          studyRepository: state.studyRepository,
+        })}
+      />
+    )
+  }
+
+  if (state.kind === 'compound-study') {
+    return (
+      <CompoundStudyFlow
+        words={compoundWords}
+        onPracticed={(compoundId) => gameRepository.markCompoundPracticed(compoundId)}
+        onBack={() => setState({
+          kind: 'home',
+          progressRepository: state.progressRepository,
+          studyRepository: state.studyRepository,
+        })}
+      />
+    )
+  }
+
+  if (state.kind === 'game') {
+    return (
+      <KanjiGameFlow
+        kanji={catalogItems}
+        compounds={compoundWords}
+        progressRepository={state.progressRepository}
+        gameRepository={gameRepository}
+        onBack={() => setState({
+          kind: 'home',
+          progressRepository: state.progressRepository,
+          studyRepository: state.studyRepository,
+        })}
+      />
+    )
+  }
+
+  if (state.kind === 'sources') {
+    return (
+      <SourcesScreen onBack={() => setState({
+        kind: 'home',
+        progressRepository: state.progressRepository,
+        studyRepository: state.studyRepository,
+      })} />
+    )
+  }
+
+  if (state.kind === 'kana-study') {
+    const toHome = () => setState({
+      kind: 'home',
+      progressRepository: state.progressRepository,
+      studyRepository: state.studyRepository,
+    })
+    return (
+      <KanaStudyFlow
+        script={state.script}
+        entries={getKana(state.script)}
+        repository={kanaProgressRepository}
+        onBack={toHome}
+        onOpenReference={() => setState({
+          kind: 'kana-reference',
+          progressRepository: state.progressRepository,
+          studyRepository: state.studyRepository,
+        })}
+      />
+    )
+  }
+
+  if (state.kind === 'kana-reference') {
+    return (
+      <KanaReferenceScreen
+        onPracticeHiragana={() => setState({
+          kind: 'kana-study', script: 'hiragana',
+          progressRepository: state.progressRepository, studyRepository: state.studyRepository,
+        })}
+        onPracticeKatakana={() => setState({
+          kind: 'kana-study', script: 'katakana',
+          progressRepository: state.progressRepository, studyRepository: state.studyRepository,
+        })}
+        onBack={() => setState({
+          kind: 'home',
+          progressRepository: state.progressRepository,
+          studyRepository: state.studyRepository,
+        })}
+      />
+    )
+  }
+
+  return (
+    <StudyFlow
+      session={state.session}
+      kanji={catalogItems}
+      repository={state.progressRepository}
+      onBack={() => setState({
+        kind: 'home',
+        progressRepository: state.progressRepository,
+        studyRepository: state.studyRepository,
+      })}
+    />
+  )
 }
 
-function findFirstNewKanji(progress: readonly KanjiProgress[]): Kanji | undefined {
-  const progressById = new Map(progress.map((item) => [item.kanjiId, item]))
-  return catalogItems.find((item) => {
-    const itemProgress = progressById.get(item.id)
-    return itemProgress === undefined || itemProgress.state === 'new'
+function HomeView({
+  progressRepository,
+  onStudy,
+  onReviewedKanji,
+  onCompoundKanji,
+  onCompoundStudy,
+  onHiraganaStudy,
+  onKatakanaStudy,
+  onKanaReference,
+  onGame,
+  onSources,
+}: {
+  progressRepository: IndexedDbProgressRepository
+  onStudy: () => void
+  onReviewedKanji: () => void
+  onCompoundKanji: () => void
+  onCompoundStudy: () => void
+  onHiraganaStudy: () => void
+  onKatakanaStudy: () => void
+  onKanaReference: () => void
+  onGame: () => void
+  onSources: () => void
+}) {
+  const [unlockedCount, setUnlockedCount] = React.useState(INITIAL_UNLOCKED_COUNT)
+
+  React.useEffect(() => {
+    let isCurrent = true
+    void progressRepository.getAll().then((progress) => {
+      if (isCurrent) setUnlockedCount(getUnlockedKanji(allKanji, progress).length)
+    })
+    return () => { isCurrent = false }
+  }, [progressRepository])
+
+  return (
+    <HomeScreen
+      onStudy={onStudy}
+      onReviewedKanji={onReviewedKanji}
+      onCompoundKanji={onCompoundKanji}
+      onCompoundStudy={onCompoundStudy}
+      onHiraganaStudy={onHiraganaStudy}
+      onKatakanaStudy={onKatakanaStudy}
+      onKanaReference={onKanaReference}
+      onGame={onGame}
+      onSources={onSources}
+      unlockedCount={unlockedCount}
+    />
+  )
+}
+
+function ReviewedKanjiView({
+  progressRepository,
+  onStudy,
+  onBack,
+}: {
+  progressRepository: IndexedDbProgressRepository
+  onStudy: () => void
+  onBack: () => void
+}) {
+  const [progress, setProgress] = React.useState<readonly KanjiProgress[] | null>(null)
+  const [hasError, setHasError] = React.useState(false)
+  const [retryKey, setRetryKey] = React.useState(0)
+
+  React.useEffect(() => {
+    let isCurrent = true
+    void progressRepository.getAll().then(
+      (progress) => {
+        if (isCurrent) {
+          setProgress(progress)
+          setHasError(false)
+        }
+      },
+      () => { if (isCurrent) setHasError(true) },
+    )
+    return () => { isCurrent = false }
+  }, [progressRepository, retryKey])
+
+  if (progress === null && !hasError) return <p role="status">Cargando kanji repasados.</p>
+  if (hasError) {
+    return (
+      <main>
+        <ErrorMessage message="No se pudieron recuperar los kanji repasados." onRetry={() => setRetryKey((key) => key + 1)} />
+        <button type="button" onClick={onBack}>Volver al inicio</button>
+      </main>
+    )
+  }
+
+  return <ReviewedKanjiScreen kanji={catalogItems} progress={progress ?? []} onStudy={onStudy} onBack={onBack} />
+}
+
+function createSession(
+  progressRepository: IndexedDbProgressRepository,
+  studyRepository: IndexedDbStudyRepository,
+): StudySession {
+  return new DefaultStudySession({
+    catalog: createProgressiveKanjiCatalog(progressRepository),
+    progressRepository,
+    studyRepository,
+    reviewEngine: createReviewEngine(),
+    answerIdGenerator: createAnswerIdGenerator(),
   })
 }
 

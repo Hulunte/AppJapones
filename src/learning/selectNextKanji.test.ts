@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { Kanji } from '../domain/kanji/Kanji'
 import type { KanjiProgress } from '../domain/progress/KanjiProgress'
-import { selectNextKanji } from './selectNextKanji'
+import {
+  createSeededRandomSource,
+  createWeightedPracticeRound,
+  getPracticeWeight,
+  selectNextKanji,
+} from './selectNextKanji'
 
 function createKanji(id: string, priority: number, learningOrder: number): Kanji {
   return new Kanji({
@@ -121,14 +126,109 @@ describe('selectNextKanji', () => {
     expect(result?.id).toBe('sin-fecha')
   })
 
-  it('devuelve undefined cuando solo hay repasos futuros', () => {
+  it('mantiene la práctica activa cuando todos los repasos son futuros', () => {
     const result = selectNextKanji(
       [createKanji('futuro', 50, 1)],
       [createProgress('futuro', 'review', now + 1)],
       now,
     )
 
-    expect(result).toBeUndefined()
+    expect(result?.id).toBe('futuro')
+  })
+
+  it('recorre el catálogo en orden determinista cuando ya no hay kanji nuevos ni repasos vencidos', () => {
+    const candidates = [
+      createKanji('segundo', 50, 2),
+      createKanji('primero', 50, 1),
+    ]
+    const result = selectNextKanji(
+      candidates,
+      candidates.map((item) => createProgress(item.id, 'review', now + 86_400_000)),
+      now,
+    )
+
+    expect(result?.id).toBe('primero')
+  })
+
+  it('completa una vuelta de kanji no vistos antes de repetir y reinicia el ciclo en orden', () => {
+    const candidates = [
+      createKanji('uno', 50, 1),
+      createKanji('dos', 50, 2),
+      createKanji('tres', 50, 3),
+      createKanji('cuatro', 50, 4),
+    ]
+    const progress = candidates.map((item) => createProgress(item.id, 'review', now + 86_400_000))
+    const firstThreeSelections = candidates.slice(0, 3).map((item, index) => ({
+      kanjiId: item.id,
+      selectedAt: now - (3 - index),
+      sequence: index + 1,
+    }))
+
+    expect(selectNextKanji(candidates, progress, now, firstThreeSelections)?.id).toBe('cuatro')
+
+    const completedCycle = candidates.map((item, index) => ({
+      kanjiId: item.id,
+      selectedAt: now - (candidates.length - index),
+      sequence: index + 1,
+    }))
+    expect(selectNextKanji(candidates, progress, now, completedCycle)?.id).toBe('uno')
+  })
+
+  it('no se cicla en los primeros cuatro después de completar una vuelta', () => {
+    const candidates = Array.from({ length: 10 }, (_, index) =>
+      createKanji(`kanji-${index + 1}`, 50, index + 1),
+    )
+    const progress = candidates.map((item) => createProgress(item.id, 'review', now + 86_400_000))
+    const selections = candidates.map((item, index) => ({
+      kanjiId: item.id,
+      selectedAt: now - (10 - index),
+      sequence: index + 1,
+    }))
+
+    for (let index = 0; index < 6; index += 1) {
+      const selected = selectNextKanji(candidates, progress, now, selections)
+      expect(selected).toBeDefined()
+      selections.push({
+        kanjiId: selected!.id,
+        selectedAt: now,
+        sequence: selections.length + 1,
+      })
+    }
+
+    expect(new Set(selections.slice(-6).map((item) => item.kanjiId)).size).toBe(6)
+  })
+
+  it('calcula peso base, recién repasado, vencido y muy vencido', () => {
+    expect(getPracticeWeight(undefined, now)).toBe(1)
+    expect(getPracticeWeight({
+      ...createProgress('reciente', 'review', now + 900),
+      lastReviewedAt: now - 100,
+    }, now)).toBeCloseTo(1.1)
+    expect(getPracticeWeight({
+      ...createProgress('vencido', 'review', now),
+      lastReviewedAt: now - 1_000,
+    }, now)).toBe(2)
+    expect(getPracticeWeight({
+      ...createProgress('muy-vencido', 'review', now - 3_000),
+      lastReviewedAt: now - 4_000,
+    }, now)).toBe(4)
+  })
+
+  it('crea una vuelta ponderada reproducible, completa e inmutable', () => {
+    const candidates = Array.from({ length: 10 }, (_, index) =>
+      createKanji(`kanji-${index + 1}`, 50, index + 1),
+    )
+    const progress = candidates.map((item) => createProgress(item.id, 'review', now + 86_400_000))
+    const originalCandidates = [...candidates]
+    const originalProgress = structuredClone(progress)
+    const first = createWeightedPracticeRound(candidates, progress, now, createSeededRandomSource(2026))
+    const repeated = createWeightedPracticeRound(candidates, progress, now, createSeededRandomSource(2026))
+
+    expect(repeated.map((item) => item.id)).toEqual(first.map((item) => item.id))
+    expect(new Set(first.map((item) => item.id))).toEqual(new Set(candidates.map((item) => item.id)))
+    expect(first).toHaveLength(10)
+    expect(candidates).toEqual(originalCandidates)
+    expect(progress).toEqual(originalProgress)
   })
 
   it('es determinista y no modifica las listas recibidas', () => {

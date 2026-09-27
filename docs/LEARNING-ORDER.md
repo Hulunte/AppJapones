@@ -59,3 +59,28 @@ ni, san, ichi, shi
 ```
 
 `ni` aparece primero por su prioridad `100`. Entre los restantes, todos con prioridad `80`, se aplica `learningOrder` ascendente: `1`, `2` y `4`.
+
+## Vueltas de práctica continua
+
+Cuando comienza una sesión, el motor crea una vuelta que contiene cada kanji
+disponible exactamente una vez. Al terminarla crea otra vuelta completa; por
+ello, una sesión no puede quedar atrapada repitiendo solo los primeros elementos
+del catálogo.
+
+El orden de cada vuelta se obtiene mediante muestreo ponderado sin reemplazo.
+Para un progreso con fechas válidas se calcula:
+
+```text
+ratio = max(0, now - lastReviewedAt) / max(1, nextReviewAt - lastReviewedAt)
+weight = 1 + min(3, ratio)
+```
+
+Si falta alguna fecha o el intervalo no es positivo, el peso es `1`. Un peso
+mayor aumenta la posibilidad de aparecer antes, pero todos los kanji mantienen
+una probabilidad positiva. Esta heurística ayuda a adelantar elementos menos
+recientes; no es una predicción científica del olvido.
+
+La mezcla utiliza un `RandomSource` inyectable. En producción se crea una
+semilla local con `crypto.getRandomValues`; las pruebas usan una semilla fija.
+No se utiliza `Math.random()`: la misma semilla, catálogo y progreso generan la
+misma vuelta, mientras que semillas distintas pueden producir órdenes distintos.

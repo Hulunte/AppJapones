@@ -6,10 +6,11 @@ import {
 import type { ProgressRepository } from './ProgressRepository'
 
 const databaseName = 'app-japones'
-const databaseVersion = 3
+const databaseVersion = 4
 const storeName = 'kanjiProgress'
 const answerHistoryStore = 'answerHistory'
 const appSettingsStore = 'appSettings'
+const gameProgressStore = 'gameProgress'
 
 export class IndexedDbProgressRepository implements ProgressRepository {
   public constructor(private readonly indexedDb: IDBFactory = globalThis.indexedDB) {}
@@ -68,6 +69,9 @@ export class IndexedDbProgressRepository implements ProgressRepository {
         }
         if (!database.objectStoreNames.contains(appSettingsStore)) {
           database.createObjectStore(appSettingsStore)
+        }
+        if (!database.objectStoreNames.contains(gameProgressStore)) {
+          database.createObjectStore(gameProgressStore, { keyPath: 'id' })
         }
       }
       request.onsuccess = () => resolve(request.result)

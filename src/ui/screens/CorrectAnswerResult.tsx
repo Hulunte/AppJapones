@@ -3,12 +3,16 @@ import { AnswerFeedback } from '../components/AnswerFeedback'
 import { AppShell } from '../components/AppShell'
 import { AxolotlMascot } from '../components/AxolotlMascot'
 import { PrimaryButton } from '../components/PrimaryButton'
+import { StudyHomeButton } from '../components/StudyHomeButton'
 import './StudyScreens.css'
 
 export type CorrectAnswerResultProps = {
   result: StudyResult
   onContinue: () => void
   disabled?: boolean
+  onBackToHome?: () => void
+  isReturningHome?: boolean
+  returnHomeError?: string | null
 }
 
 const studyNavigation = [
@@ -30,7 +34,14 @@ function hasCorrectAnswerDetails(
 }
 
 /** Muestra un resultado correcto que ya ha sido resuelto y persistido por la sesión. */
-export function CorrectAnswerResult({ result, onContinue, disabled = false }: CorrectAnswerResultProps) {
+export function CorrectAnswerResult({
+  result,
+  onContinue,
+  disabled = false,
+  onBackToHome,
+  isReturningHome = false,
+  returnHomeError = null,
+}: CorrectAnswerResultProps) {
   if (!hasCorrectAnswerDetails(result)) {
     return (
       <AppShell title="Resultado no disponible" navigationItems={studyNavigation}>
@@ -64,6 +75,13 @@ export function CorrectAnswerResult({ result, onContinue, disabled = false }: Co
 
         <div className="study-screen__action">
           <PrimaryButton onClick={onContinue} disabled={disabled} autoFocus>Continuar</PrimaryButton>
+          {onBackToHome === undefined ? null : (
+            <StudyHomeButton
+              onClick={onBackToHome}
+              disabled={isReturningHome}
+              error={returnHomeError}
+            />
+          )}
         </div>
       </div>
     </AppShell>

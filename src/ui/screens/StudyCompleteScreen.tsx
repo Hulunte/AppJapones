@@ -1,5 +1,5 @@
 export type StudyCompleteScreenProps = {
-  onBackToSummary: () => void
+  onBackToSummary?: () => void
 }
 
 /** Informa que la sesión no tiene más ejercicios por presentar. */
@@ -7,7 +7,9 @@ export function StudyCompleteScreen({ onBackToSummary }: StudyCompleteScreenProp
   return (
     <main>
       <p role="status">No hay más ejercicios pendientes.</p>
-      <button type="button" onClick={onBackToSummary}>Volver al resumen</button>
+      {onBackToSummary === undefined
+        ? null
+        : <button type="button" onClick={onBackToSummary}>Volver al resumen</button>}
     </main>
   )
 }

@@ -14,6 +14,7 @@ export type AppShellProps = {
   children: ReactNode
   navigationItems: readonly AppShellNavigationItem[]
   headerActions?: ReactNode
+  hideNavigation?: boolean
 }
 
 /** Estructura común de página con regiones y navegación nativas. */
@@ -22,6 +23,7 @@ export function AppShell({
   children,
   navigationItems,
   headerActions,
+  hideNavigation = false,
 }: AppShellProps) {
   const mainId = useId()
 
@@ -39,7 +41,7 @@ export function AppShell({
       <main className="app-shell__main" id={mainId} tabIndex={-1}>
         {children}
       </main>
-      <nav className="app-shell__navigation" aria-label="Navegación principal">
+      {hideNavigation ? null : <nav className="app-shell__navigation" aria-label="Navegación principal">
         <ul className="app-shell__navigation-list">
           {navigationItems.map(({ label, href, icon, current }) => (
             <li key={`${href}-${label}`}>
@@ -62,7 +64,7 @@ export function AppShell({
             </li>
           ))}
         </ul>
-      </nav>
+      </nav>}
     </div>
   )
 }

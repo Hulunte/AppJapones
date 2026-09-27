@@ -116,7 +116,7 @@ export function StudyFlow({
   session,
   kanji,
   repository,
-  onBack = () => undefined,
+  onBack,
   onDiagnostic = defaultDiagnostic,
 }: StudyFlowProps) {
   const [view, setView] = React.useState<StudyView>({ kind: 'loading' })
@@ -168,15 +168,22 @@ export function StudyFlow({
     }
   }, [])
   const handleEndError = React.useCallback(() => {
-    setEndError('No se pudo finalizar la sesión. Inténtalo de nuevo.')
+    setEndError('No se pudo volver al inicio. Inténtalo de nuevo.')
   }, [])
+  const returnHome = React.useCallback(() => {
+    if (onBack === undefined) {
+      showComplete()
+      return
+    }
+    onBack()
+  }, [onBack, showComplete])
   const handleEnd = React.useMemo(() => createEndSessionHandler({
     session,
     now: () => new Date(),
-    onComplete: showComplete,
+    onComplete: returnHome,
     onError: handleEndError,
     onPendingChange: handleEndPendingChange,
-  }), [handleEndError, handleEndPendingChange, session, showComplete])
+  }), [handleEndError, handleEndPendingChange, returnHome, session])
 
   React.useEffect(() => {
     let isCurrent = true
@@ -225,17 +232,22 @@ export function StudyFlow({
   }
 
   if (view.kind === 'complete') {
-    return <StudyCompleteScreen onBackToSummary={() => undefined} />
+    return <StudyCompleteScreen {...(onBack === undefined ? {} : { onBackToSummary: onBack })} />
   }
 
   if (view.kind === 'result') {
     const ResultScreen = view.result.isCorrect ? CorrectAnswerResult : IncorrectAnswerResult
     return (
       <div ref={resultContainerRef}>
-        <ResultScreen result={view.result} onContinue={handleContinue} disabled={isAdvancing} />
-        <button type="button" onClick={handleEnd} disabled={isEnding}>Finalizar sesión</button>
+        <ResultScreen
+          result={view.result}
+          onContinue={handleContinue}
+          disabled={isAdvancing}
+          onBackToHome={() => { void handleEnd() }}
+          isReturningHome={isEnding}
+          returnHomeError={endError}
+        />
         {nextError === null ? null : <ErrorMessage message={nextError} onRetry={() => { void handleContinue() }} onBack={onBack} />}
-        {endError === null ? null : <p role="alert">{endError}</p>}
       </div>
     )
   }
@@ -251,6 +263,9 @@ export function StudyFlow({
           onStartKanaExercise={() => {
             setView({ kind: 'prompt', prompt: toKanaPrompt(view.prompt) })
           }}
+          onBackToHome={() => { void handleEnd() }}
+          isReturningHome={isEnding}
+          returnHomeError={endError}
         />
       )
     }
@@ -259,9 +274,13 @@ export function StudyFlow({
   if (view.prompt.state === 'kana') {
     return (
       <>
-        <KanaExerciseScreen prompt={view.prompt} onSubmit={async (command) => { await submit(command) }} />
-        <button type="button" onClick={handleEnd} disabled={isEnding}>Finalizar sesión</button>
-        {endError === null ? null : <p role="alert">{endError}</p>}
+        <KanaExerciseScreen
+          prompt={view.prompt}
+          onSubmit={async (command) => { await submit(command) }}
+          onBackToHome={() => { void handleEnd() }}
+          isReturningHome={isEnding}
+          returnHomeError={endError}
+        />
       </>
     )
   }
@@ -269,9 +288,14 @@ export function StudyFlow({
   if (view.prompt.state === 'no-kana' || view.prompt.state === 'review') {
     return (
       <>
-        <NoKanaExerciseScreen prompt={view.prompt} onSubmit={submit} onResult={() => undefined} />
-        <button type="button" onClick={handleEnd} disabled={isEnding}>Finalizar sesión</button>
-        {endError === null ? null : <p role="alert">{endError}</p>}
+        <NoKanaExerciseScreen
+          prompt={view.prompt}
+          onSubmit={submit}
+          onResult={() => undefined}
+          onBackToHome={() => { void handleEnd() }}
+          isReturningHome={isEnding}
+          returnHomeError={endError}
+        />
       </>
     )
   }
@@ -295,7 +319,7 @@ function UnavailableExercise({
   onBack,
   onDiagnostic,
 }: {
-  onBack: () => void
+  onBack?: () => void
   onDiagnostic: (code: string) => void
 }) {
   React.useEffect(() => {
