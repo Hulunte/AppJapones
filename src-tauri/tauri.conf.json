@@ -1,8 +1,8 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "MizuKanji",
-  "version": "0.1.0",
-  "identifier": "com.appjapones.desktop",
+  "version": "0.1.1",
+  "identifier": "com.mizukanji.app",
   "build": {
     "beforeDevCommand": "npm run dev:desktop",
     "devUrl": "http://127.0.0.1:5173",

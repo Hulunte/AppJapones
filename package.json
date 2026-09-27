@@ -1,11 +1,11 @@
 {
   "name": "app-japones",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
-    "dev:desktop": "vite --host 127.0.0.1 --mode desktop",
+    "dev:desktop": "vite --mode desktop",
     "build": "tsc -b && vite build",
     "build:desktop": "tsc -b && vite build --mode desktop",
     "data:import-kanji": "node scripts/import-kanjidic2.mjs",
