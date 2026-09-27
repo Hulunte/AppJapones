@@ -9,7 +9,7 @@ export default defineConfig(({ mode }) => ({
       ? []
       : [VitePWA({
           registerType: 'autoUpdate',
-          manifest: { name: 'App Japonés', short_name: 'Japonés', start_url: '/', display: 'standalone', background_color: '#ffffff', theme_color: '#ffffff' },
+          manifest: { name: 'MizuKanji — Japonés que permanece', short_name: 'MizuKanji', description: 'Aprende japonés y kanji con repasos que permanecen.', lang: 'es', start_url: '/', display: 'standalone', background_color: '#ffffff', theme_color: '#ffffff' },
           workbox: { globPatterns: ['**/*.{js,css,html,ico,png,svg}'] },
         })]),
   ],

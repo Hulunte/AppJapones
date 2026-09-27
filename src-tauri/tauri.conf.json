@@ -1,6 +1,6 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
-  "productName": "App Japonés",
+  "productName": "MizuKanji",
   "version": "0.1.0",
   "identifier": "com.appjapones.desktop",
   "build": {
@@ -15,7 +15,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "App Japonés",
+        "title": "MizuKanji — Japonés que permanece",
         "width": 1280,
         "height": 800,
         "minWidth": 375,

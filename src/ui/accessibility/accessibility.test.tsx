@@ -66,7 +66,7 @@ afterEach(async () => {
 
 async function renderAndCheck(element: React.ReactNode) {
   document.documentElement.lang = 'es'
-  document.title = 'App Japonés'
+    document.title = 'MizuKanji — Japonés que permanece'
   container = document.createElement('div')
   document.body.append(container)
   root = createRoot(container)
