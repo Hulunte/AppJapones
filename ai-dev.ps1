@@ -354,12 +354,24 @@ function Get-PendingTask {
 function Get-DefaultBranch {
     param([string]$Path)
 
-    $RemoteHead = (git -C $Path symbolic-ref --quiet --short refs/remotes/origin/HEAD 2>$null).Trim()
-    if (-not $RemoteHead -or $RemoteHead -notmatch '^origin/') {
-        throw "No se pudo determinar la rama por defecto desde origin/HEAD. Configura origin/HEAD antes de crear ramas de tareas."
+    $RemoteHead = ((git -C $Path symbolic-ref --quiet --short refs/remotes/origin/HEAD 2>$null) -join "").Trim()
+    if ($RemoteHead -match '^origin/(.+)$') {
+        return $Matches[1]
     }
 
-    return $RemoteHead.Substring("origin/".Length)
+    $GhBranch = ((gh repo view --json defaultBranchRef --jq .defaultBranchRef.name 2>$null) -join "").Trim()
+    if ($GhBranch) {
+        return $GhBranch
+    }
+
+    foreach ($Candidate in @('main', 'master')) {
+        $Exists = git -C $Path show-ref --verify --quiet "refs/remotes/origin/$Candidate"
+        if ($LASTEXITCODE -eq 0) {
+            return $Candidate
+        }
+    }
+
+    throw "No se pudo determinar la rama por defecto. Configura origin/HEAD o verifica el repositorio remoto."
 }
 
 function Update-DefaultBranch {
