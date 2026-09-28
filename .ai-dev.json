@@ -1,0 +1,13 @@
+{
+  "model": "",
+  "agentTimeoutMinutes": 60,
+  "ciTimeoutMinutes": 30,
+  "ciPollSeconds": 10,
+  "maxRetries": 2,
+  "retryDelaySeconds": 5,
+  "validationCommands": [
+    "npm test",
+    "npm run build",
+    "npm run tauri:build"
+  ]
+}

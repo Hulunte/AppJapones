@@ -1,6 +1,5 @@
 ﻿param(
     [string]$ProjectPath = (Get-Location).Path,
-    [ValidateSet("codex", "opencode")]
     [string]$Agent = "codex",
     [string]$Model = "",
     [switch]$Commit,
@@ -17,10 +16,216 @@
     [switch]$MergePending,
     [switch]$UpdateDefault,
     [switch]$Plan,
-    [switch]$Resume
+    [switch]$Resume,
+    [switch]$Doctor,
+    [Alias("NonInteractive")]
+    [switch]$Yes,
+    [switch]$DryRun,
+    [ValidateRange(1, 1440)]
+    [int]$AgentTimeoutMinutes = 60,
+    [ValidateRange(1, 1440)]
+    [int]$CiTimeoutMinutes = 30,
+    [ValidateRange(1, 300)]
+    [int]$CiPollSeconds = 10,
+    [ValidateRange(0, 10)]
+    [int]$MaxRetries = 2,
+    [ValidateRange(1, 300)]
+    [int]$RetryDelaySeconds = 5,
+    [string[]]$ValidationCommand = @()
 )
 
 $ErrorActionPreference = "Stop"
+
+function Confirm-AiDevAction {
+    param([string]$Prompt)
+
+    if ($Yes) {
+        Write-Host "$Prompt s (confirmación automática con -Yes)" -ForegroundColor DarkGray
+        return $true
+    }
+
+    return (Read-Host $Prompt) -match '^[sS]'
+}
+
+function Get-AiDevLogDirectory {
+    param([string]$Path)
+
+    $GitPath = (git -C $Path rev-parse --git-dir 2>$null).Trim()
+    if ($LASTEXITCODE -ne 0 -or -not $GitPath) {
+        throw "No se pudo determinar el directorio .git del proyecto."
+    }
+    if (-not [System.IO.Path]::IsPathRooted($GitPath)) {
+        $GitPath = Join-Path $Path $GitPath
+    }
+    return Join-Path $GitPath "ai-dev-logs"
+}
+
+function Get-AiDevChangedPaths {
+    param([string]$Path)
+
+    $Paths = @()
+    $Paths += @(git -C $Path -c core.quotepath=false diff --name-only 2>$null)
+    $Paths += @(git -C $Path -c core.quotepath=false diff --cached --name-only 2>$null)
+    $Paths += @(git -C $Path -c core.quotepath=false ls-files --others --exclude-standard 2>$null)
+    return @($Paths | Where-Object { $_ } | Sort-Object -Unique)
+}
+
+function Get-AiDevStagedPaths {
+    param([string]$Path)
+
+    return @(git -C $Path -c core.quotepath=false diff --cached --name-only |
+        Where-Object { $_ })
+}
+
+function Get-AiDevPathFingerprint {
+    param(
+        [string]$Root,
+        [string]$RelativePath
+    )
+
+    $FullPath = Join-Path $Root $RelativePath
+    if (-not (Test-Path -LiteralPath $FullPath)) {
+        return "missing"
+    }
+    if (Test-Path -LiteralPath $FullPath -PathType Container) {
+        $Entries = Get-ChildItem -LiteralPath $FullPath -File -Recurse |
+            Sort-Object FullName |
+            ForEach-Object {
+                $ResolvedRoot = (Resolve-Path -LiteralPath $Root).Path.TrimEnd('\') + '\'
+                $ResolvedFile = (Resolve-Path -LiteralPath $_.FullName).Path
+                $Relative = $ResolvedFile.Substring($ResolvedRoot.Length)
+                "$Relative=$((Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash)"
+            }
+        $Bytes = [System.Text.Encoding]::UTF8.GetBytes(($Entries -join "`n"))
+        return "directory:" + (Get-AiDevSha256Hex -Bytes $Bytes)
+    }
+    return "file:" + (Get-FileHash -LiteralPath $FullPath -Algorithm SHA256).Hash
+}
+
+function Get-AiDevSha256Hex {
+    param([byte[]]$Bytes)
+
+    $Sha = New-Object System.Security.Cryptography.SHA256Managed
+    try {
+        return (($Sha.ComputeHash($Bytes) | ForEach-Object { $_.ToString('x2') }) -join '')
+    }
+    finally {
+        $Sha.Dispose()
+    }
+}
+
+function Get-AiDevFingerprints {
+    param(
+        [string]$Path,
+        [string[]]$RelativePaths
+    )
+
+    return @(
+        foreach ($RelativePath in $RelativePaths) {
+            if ($RelativePath -and $RelativePath -ne "TASKS.md") {
+                [PSCustomObject]@{
+                    path        = $RelativePath
+                    fingerprint = Get-AiDevPathFingerprint -Root $Path -RelativePath $RelativePath
+                }
+            }
+        }
+    )
+}
+
+function Assert-AiDevPreexistingChangesUnmodified {
+    param(
+        [string]$Path,
+        [object[]]$Fingerprints
+    )
+
+    foreach ($Entry in @($Fingerprints)) {
+        $Current = Get-AiDevPathFingerprint -Root $Path -RelativePath ([string]$Entry.path)
+        if ($Current -ne [string]$Entry.fingerprint) {
+            throw "El agente alteró un cambio preexistente del usuario: $($Entry.path). Commit detenido."
+        }
+    }
+}
+
+function Get-AiDevTaskId {
+    param([string]$Task)
+
+    $Bytes = [System.Text.Encoding]::UTF8.GetBytes($Task)
+    return (Get-AiDevSha256Hex -Bytes $Bytes).Substring(0, 12).ToLowerInvariant()
+}
+
+function Read-AiDevProjectConfig {
+    param([string]$Path)
+
+    $ConfigPath = Join-Path $Path ".ai-dev.json"
+    if (-not (Test-Path $ConfigPath)) {
+        return $null
+    }
+    try {
+        return [System.IO.File]::ReadAllText($ConfigPath, [System.Text.Encoding]::UTF8) | ConvertFrom-Json
+    }
+    catch {
+        throw ".ai-dev.json no contiene JSON válido: $($_.Exception.Message)"
+    }
+}
+
+function Invoke-AiDevValidations {
+    param(
+        [string]$Path,
+        [object[]]$Commands,
+        [int]$TimeoutMinutes,
+        [string]$LogDirectory,
+        [string]$TaskId
+    )
+
+    if (-not $Commands -or $Commands.Count -eq 0) {
+        return 0
+    }
+
+    $Pwsh = (Get-Process -Id $PID).Path
+    for ($Index = 0; $Index -lt $Commands.Count; $Index++) {
+        $Command = [string]$Commands[$Index]
+        if ([string]::IsNullOrWhiteSpace($Command)) {
+            continue
+        }
+        Write-Host ""
+        Write-Host "=== VALIDACIÓN $($Index + 1)/$($Commands.Count) ===" -ForegroundColor Cyan
+        Write-Host $Command -ForegroundColor Yellow
+        $LogPath = Join-Path $LogDirectory "$(Get-Date -Format 'yyyyMMdd-HHmmss')-$TaskId-validation-$($Index + 1).log"
+        $ExitCode = Invoke-AiDevProcess `
+            -FilePath $Pwsh `
+            -Arguments @("-NoProfile", "-NonInteractive", "-Command", $Command) `
+            -WorkingDirectory $Path `
+            -TimeoutMinutes $TimeoutMinutes `
+            -LogPath $LogPath
+        if ($ExitCode -ne 0) {
+            Write-Host "Validación fallida (exit $ExitCode). Log: $LogPath" -ForegroundColor Red
+            return $ExitCode
+        }
+    }
+    Write-Host "Validaciones configuradas completadas correctamente." -ForegroundColor Green
+    return 0
+}
+
+function Invoke-AiDevGitPush {
+    param(
+        [string]$Path,
+        [string]$Remote,
+        [string]$Branch
+    )
+
+    for ($Attempt = 0; $Attempt -le $MaxRetries; $Attempt++) {
+        git -C $Path push -u $Remote $Branch
+        if ($LASTEXITCODE -eq 0) {
+            return 0
+        }
+        if ($Attempt -lt $MaxRetries) {
+            $Delay = $RetryDelaySeconds * ($Attempt + 1)
+            Write-Host "Push fallido; reintento $($Attempt + 1)/$MaxRetries en $Delay segundo(s)..." -ForegroundColor Yellow
+            Start-Sleep -Seconds $Delay
+        }
+    }
+    return $LASTEXITCODE
+}
 
 function Get-RunStatePath {
     param([string]$Path)
@@ -65,7 +270,9 @@ function Write-RunState {
 
     $SerializableState = [PSCustomObject][ordered]@{
         version              = $State.version
+        run_id               = [string]$State.run_id
         phase                = $State.phase
+        task_id              = [string]$State.task_id
         task                 = [string]$State.task
         base_commit          = [string]$State.base_commit
         expected_commit_tree  = [string]$State.expected_commit_tree
@@ -73,6 +280,8 @@ function Write-RunState {
         tasks_before_hash    = [string]$State.tasks_before_hash
         tasks_was_dirty      = [bool]$State.tasks_was_dirty
         before_status        = @($State.before_status | ForEach-Object { [string]$_ })
+        before_paths         = @($State.before_paths | ForEach-Object { [string]$_ })
+        before_fingerprints  = @($State.before_fingerprints)
         started_at           = [string]$State.started_at
         commit_hash           = [string]$State.commit_hash
         branch               = [string]$State.branch
@@ -81,6 +290,7 @@ function Write-RunState {
         ci_requested         = [bool]$State.ci_requested
         merge_requested      = [bool]$State.merge_requested
         pr_number            = [string]$State.pr_number
+        agent_log            = [string]$State.agent_log
         agent_exit_code      = if ($null -ne $State.agent_exit_code) { [int]$State.agent_exit_code } else { $null }
         after_status         = if ($null -ne $State.after_status) {
             @($State.after_status | ForEach-Object { [string]$_ })
@@ -92,8 +302,27 @@ function Write-RunState {
     }
 
     $Json = ConvertTo-Json -InputObject $SerializableState -Depth 5
+    $TemporaryPath = "$StatePath.tmp.$PID.$([System.Guid]::NewGuid().ToString('N'))"
 
-    Set-Content -LiteralPath $StatePath -Value $Json -Encoding UTF8
+    try {
+        [System.IO.File]::WriteAllText(
+            $TemporaryPath,
+            $Json,
+            [System.Text.UTF8Encoding]::new($false)
+        )
+
+        if (Test-Path $StatePath) {
+            [System.IO.File]::Replace($TemporaryPath, $StatePath, $null, $true)
+        }
+        else {
+            [System.IO.File]::Move($TemporaryPath, $StatePath)
+        }
+    }
+    finally {
+        if (Test-Path $TemporaryPath) {
+            Remove-Item -LiteralPath $TemporaryPath -Force -ErrorAction SilentlyContinue
+        }
+    }
 }
 
 function Remove-RunState {
@@ -103,6 +332,89 @@ function Remove-RunState {
 
     if (Test-Path $StatePath) {
         Remove-Item $StatePath -Force
+    }
+}
+
+function Get-AiDevLockPath {
+    param([string]$Path)
+
+    $GitPath = (git -C $Path rev-parse --git-dir 2>$null).Trim()
+    if ($LASTEXITCODE -ne 0 -or -not $GitPath) {
+        throw "No se pudo determinar el directorio .git para crear el bloqueo."
+    }
+    if (-not [System.IO.Path]::IsPathRooted($GitPath)) {
+        $GitPath = Join-Path $Path $GitPath
+    }
+    return Join-Path $GitPath "ai-dev-run.lock"
+}
+
+function Enter-AiDevLock {
+    param([string]$Path)
+
+    $LockPath = Get-AiDevLockPath -Path $Path
+    if (Test-Path $LockPath) {
+        $ExistingPid = $null
+        try {
+            $Existing = [System.IO.File]::ReadAllText($LockPath) | ConvertFrom-Json
+            $ExistingPid = [int]$Existing.pid
+        }
+        catch {
+            $ExistingPid = $null
+        }
+
+        $ProcessAlive = $false
+        if ($ExistingPid) {
+            $ProcessAlive = $null -ne (Get-Process -Id $ExistingPid -ErrorAction SilentlyContinue)
+        }
+        if ($ProcessAlive) {
+            throw "Ya existe una ejecución de ai-dev activa (PID $ExistingPid)."
+        }
+
+        Remove-Item -LiteralPath $LockPath -Force
+    }
+
+    $LockInfo = [ordered]@{
+        pid        = $PID
+        started_at = (Get-Date).ToUniversalTime().ToString("o")
+        project    = $Path
+    } | ConvertTo-Json
+
+    try {
+        $Stream = [System.IO.File]::Open(
+            $LockPath,
+            [System.IO.FileMode]::CreateNew,
+            [System.IO.FileAccess]::Write,
+            [System.IO.FileShare]::None
+        )
+        try {
+            $Bytes = [System.Text.Encoding]::UTF8.GetBytes($LockInfo)
+            $Stream.Write($Bytes, 0, $Bytes.Length)
+            $Stream.Flush($true)
+        }
+        finally {
+            $Stream.Dispose()
+        }
+    }
+    catch {
+        throw "No se pudo adquirir el bloqueo exclusivo de ai-dev: $($_.Exception.Message)"
+    }
+
+    return $LockPath
+}
+
+function Exit-AiDevLock {
+    param([string]$LockPath)
+
+    if ($LockPath -and (Test-Path $LockPath)) {
+        try {
+            $Existing = [System.IO.File]::ReadAllText($LockPath) | ConvertFrom-Json
+            if ([int]$Existing.pid -eq $PID) {
+                Remove-Item -LiteralPath $LockPath -Force
+            }
+        }
+        catch {
+            # Un bloqueo ilegible se considera recuperable en la siguiente ejecución.
+        }
     }
 }
 # Configuración específica de cada agente. El controlador no conoce detalles
@@ -136,6 +448,9 @@ function Test-Project {
     $RecoveryAllowed = $false
 
     if ($State -and $State.phase -in @("ready-to-commit", "running", "agent-failed", "committed", "pushed", "pr-created", "ci-passed", "merged")) {
+        if ($State.before_fingerprints -and $State.phase -in @("running", "ready-to-commit")) {
+            Assert-AiDevPreexistingChangesUnmodified -Path $Path -Fingerprints @($State.before_fingerprints)
+        }
         if ($null -ne $State.agent_exit_code -and [int]$State.agent_exit_code -ne 0) {
             Write-Host ""
             Write-Host "=== RECUPERACIÓN ===" -ForegroundColor Cyan
@@ -294,7 +609,16 @@ function Test-Project {
         $CurrentText = $CurrentComparable -join "`n"
         $ExpectedText = $ExpectedComparable -join "`n"
 
-        if ($CurrentText -ne $ExpectedText) {
+        $IndexMatchesExpectedTree = $false
+        if ($State.expected_commit_tree) {
+            $CurrentIndexTree = (git -C $Path write-tree 2>$null).Trim()
+            $IndexMatchesExpectedTree = (
+                $LASTEXITCODE -eq 0 -and
+                $CurrentIndexTree -eq [string]$State.expected_commit_tree
+            )
+        }
+
+        if ($CurrentText -ne $ExpectedText -and -not $IndexMatchesExpectedTree) {
             Write-Host ""
             Write-Host "=== AI-DEV ===" -ForegroundColor Cyan
             Write-Host "La ejecución interrumpida ya no coincide con el estado esperado." -ForegroundColor Red
@@ -316,6 +640,18 @@ function Test-Project {
         }
     }
 
+    if (-not $Resume -and -not $DryRun) {
+        $StagedPaths = @(Get-AiDevStagedPaths -Path $Path)
+        if ($StagedPaths.Count -gt 0) {
+            Write-Host ""
+            Write-Host "=== AI-DEV ===" -ForegroundColor Cyan
+            Write-Host "Hay cambios preparados en staging. Se detiene para evitar incluirlos en el commit de la tarea:" -ForegroundColor Red
+            Write-Host $StagedPaths
+            Write-Host "Haz commit o quita esos archivos de staging antes de continuar." -ForegroundColor Yellow
+            exit 9
+        }
+    }
+
     # TASKS.md es la cola de trabajo: se permite modificada sin commit.
     $Dirty = @(git -C $Path status --porcelain) |
         Where-Object {
@@ -323,7 +659,7 @@ function Test-Project {
             $_ -notmatch '^\s*[MADRCU?]{1,2}\s+ai-dev\.ps1$'
         }
 
-    if ($Dirty.Count -gt 0 -and -not $RecoveryAllowed) {
+    if ($Dirty.Count -gt 0 -and -not $RecoveryAllowed -and -not $DryRun) {
         Write-Host ""
         Write-Host "=== AI-DEV ===" -ForegroundColor Cyan
         Write-Host "El working tree no está limpio. Deteniendo antes de ejecutar cualquier tarea:" -ForegroundColor Red
@@ -337,11 +673,15 @@ function Test-Project {
 function Get-PendingTask {
     param([string]$Path)
 
-    $TaskFile = Get-Content (Join-Path $Path "TASKS.md") -Raw
+    $TaskFile = [string](Get-Content (Join-Path $Path "TASKS.md") -Raw)
+
+    if ([string]::IsNullOrWhiteSpace($TaskFile)) {
+        return $null
+    }
 
     $PendingTask = [regex]::Match(
         $TaskFile,
-        '(?ms)^-\s*\[\s*\]\s*(.+?)(?=\r?\n-\s*\[|\z)'
+        '(?ms)^-\s*\[\s*\]\s*(.+?)(?=\r?\n(?:-\s*\[[ xX]\]|#{1,6}\s)|\z)'
     )
 
     if (-not $PendingTask.Success) {
@@ -355,23 +695,25 @@ function Get-DefaultBranch {
     param([string]$Path)
 
     $RemoteHead = ((git -C $Path symbolic-ref --quiet --short refs/remotes/origin/HEAD 2>$null) -join "").Trim()
-    if ($RemoteHead -match '^origin/(.+)$') {
-        return $Matches[1]
+    if ($RemoteHead -and $RemoteHead -match '^origin/') {
+        return $RemoteHead.Substring("origin/".Length)
     }
 
-    $GhBranch = ((gh repo view --json defaultBranchRef --jq .defaultBranchRef.name 2>$null) -join "").Trim()
-    if ($GhBranch) {
-        return $GhBranch
+    if (Get-Command gh -ErrorAction SilentlyContinue) {
+        $GhDefault = ((gh repo view --json defaultBranchRef --jq .defaultBranchRef.name 2>$null) -join "").Trim()
+        if ($LASTEXITCODE -eq 0 -and $GhDefault) {
+            return $GhDefault
+        }
     }
 
-    foreach ($Candidate in @('main', 'master')) {
-        $Exists = git -C $Path show-ref --verify --quiet "refs/remotes/origin/$Candidate"
+    foreach ($Candidate in @("main", "master")) {
+        git -C $Path show-ref --verify --quiet "refs/remotes/origin/$Candidate"
         if ($LASTEXITCODE -eq 0) {
             return $Candidate
         }
     }
 
-    throw "No se pudo determinar la rama por defecto. Configura origin/HEAD o verifica el repositorio remoto."
+    throw "No se pudo determinar la rama por defecto. Configura origin/HEAD o usa un repositorio GitHub accesible con gh."
 }
 
 function Update-DefaultBranch {
@@ -408,6 +750,7 @@ function New-TaskBranch {
 
     git -C $Path show-ref --verify --quiet "refs/heads/$Branch"
     $BranchExists = ($LASTEXITCODE -eq 0)
+    $RemoteBranchExists = [bool](git -C $Path ls-remote --heads origin $Branch)
 
     if ($BranchExists) {
         $CurrentBranch = (git -C $Path branch --show-current).Trim()
@@ -419,13 +762,119 @@ function New-TaskBranch {
             throw "La rama $Branch ya existe. No se reutiliza automáticamente: no se puede demostrar que pertenezca exclusivamente a la tarea actual. Usa otro -BranchName o inspecciónala manualmente."
         }
     }
+    elseif ($RemoteBranchExists) {
+        throw "La rama remota origin/$Branch ya existe. Usa otro -BranchName para no sobrescribir trabajo remoto."
+    }
     else {
-        git -C $Path checkout -b $Branch "origin/$DefaultBranch"
+        $BaseRef = "origin/$DefaultBranch"
+        git -C $Path show-ref --verify --quiet "refs/heads/$DefaultBranch"
+        if ($LASTEXITCODE -eq 0) {
+            git -C $Path merge-base --is-ancestor "origin/$DefaultBranch" $DefaultBranch
+            if ($LASTEXITCODE -eq 0) {
+                # Incluye commits locales todavía no publicados, como mejoras
+                # del propio controlador, sin ignorar cambios remotos.
+                $BaseRef = $DefaultBranch
+            }
+            else {
+                git -C $Path merge-base --is-ancestor $DefaultBranch "origin/$DefaultBranch"
+                if ($LASTEXITCODE -ne 0) {
+                    throw "La rama local $DefaultBranch y origin/$DefaultBranch divergieron. Sincronízalas antes de crear una rama de tarea."
+                }
+            }
+        }
+
+        git -C $Path checkout -b $Branch $BaseRef
 
         if ($LASTEXITCODE -ne 0) {
-            throw "No se pudo crear $Branch desde origin/$DefaultBranch."
+            throw "No se pudo crear $Branch desde $BaseRef."
         }
     }
+}
+
+function Invoke-AiDevProcess {
+    param(
+        [string]$FilePath,
+        [string[]]$Arguments,
+        [string]$WorkingDirectory,
+        [AllowEmptyString()]
+        [string]$StandardInput = "",
+        [int]$TimeoutMinutes,
+        [string]$LogPath
+    )
+
+    $StartInfo = [System.Diagnostics.ProcessStartInfo]::new()
+    $StartInfo.FileName = $FilePath
+    $StartInfo.WorkingDirectory = $WorkingDirectory
+    $StartInfo.UseShellExecute = $false
+    $StartInfo.RedirectStandardOutput = $true
+    $StartInfo.RedirectStandardError = $true
+    $StartInfo.RedirectStandardInput = $true
+    $StartInfo.CreateNoWindow = $true
+    foreach ($Argument in $Arguments) {
+        $null = $StartInfo.ArgumentList.Add([string]$Argument)
+    }
+
+    $Process = [System.Diagnostics.Process]::new()
+    $Process.StartInfo = $StartInfo
+    $StartedAt = Get-Date
+
+    if (-not $Process.Start()) {
+        throw "No se pudo iniciar el proceso: $FilePath"
+    }
+
+    $StdOutTask = $Process.StandardOutput.ReadToEndAsync()
+    $StdErrTask = $Process.StandardError.ReadToEndAsync()
+    if ($StandardInput) {
+        $Process.StandardInput.Write($StandardInput)
+    }
+    $Process.StandardInput.Close()
+
+    $Deadline = (Get-Date).AddMinutes($TimeoutMinutes)
+    $NextHeartbeat = (Get-Date).AddSeconds(30)
+    while (-not $Process.HasExited -and (Get-Date) -lt $Deadline) {
+        $null = $Process.WaitForExit(1000)
+        if (-not $Process.HasExited -and (Get-Date) -ge $NextHeartbeat) {
+            $Elapsed = [int]((Get-Date) - $StartedAt).TotalSeconds
+            Write-Host "Agente en ejecución ($Elapsed s). Log: $LogPath" -ForegroundColor DarkGray
+            $NextHeartbeat = (Get-Date).AddSeconds(30)
+        }
+    }
+    $TimedOut = -not $Process.HasExited
+    if ($TimedOut) {
+        try {
+            $Process.Kill($true)
+            $Process.WaitForExit()
+        }
+        catch {
+            Write-Host "No se pudo terminar completamente el árbol del agente." -ForegroundColor Yellow
+        }
+    }
+
+    $StdOut = $StdOutTask.GetAwaiter().GetResult()
+    $StdErr = $StdErrTask.GetAwaiter().GetResult()
+    $CompletedAt = Get-Date
+    $Header = @(
+        "ai-dev process log",
+        "command: $FilePath",
+        "started: $($StartedAt.ToUniversalTime().ToString('o'))",
+        "completed: $($CompletedAt.ToUniversalTime().ToString('o'))",
+        "timeout: $TimedOut",
+        "",
+        "--- stdout ---",
+        $StdOut,
+        "--- stderr ---",
+        $StdErr
+    ) -join "`r`n"
+
+    [System.IO.File]::WriteAllText($LogPath, $Header, [System.Text.UTF8Encoding]::new($false))
+    if ($StdOut) { Write-Host $StdOut.TrimEnd() }
+    if ($StdErr) { Write-Host $StdErr.TrimEnd() -ForegroundColor Yellow }
+
+    if ($TimedOut) {
+        Write-Host "El agente superó el timeout de $TimeoutMinutes minuto(s)." -ForegroundColor Red
+        return 124
+    }
+    return $Process.ExitCode
 }
 
 function Invoke-Codex {
@@ -434,13 +883,22 @@ function Invoke-Codex {
         [string]$Instruction,
         [hashtable]$AgentConfig,
         [string]$Model,
+        [int]$TimeoutMinutes,
+        [string]$LogPath,
         [ValidateSet("read-only", "workspace-write", "danger-full-access")]
         [string]$Sandbox = "workspace-write"
     )
 
-    $Exe = Get-ChildItem (Join-Path $AgentConfig.Root "*\codex.exe") -File -ErrorAction SilentlyContinue |
-        Sort-Object LastWriteTime -Descending |
-        Select-Object -First 1 -ExpandProperty FullName
+    $Exe = $null
+    $CodexCommand = Get-Command codex -ErrorAction SilentlyContinue
+    if ($CodexCommand) {
+        $Exe = $CodexCommand.Source
+    }
+    if (-not $Exe) {
+        $Exe = Get-ChildItem (Join-Path $AgentConfig.Root "*\codex.exe") -File -ErrorAction SilentlyContinue |
+            Sort-Object LastWriteTime -Descending |
+            Select-Object -First 1 -ExpandProperty FullName
+    }
 
     if (-not $Exe) {
         throw "No se encontró Codex CLI en: $($AgentConfig.Root)"
@@ -452,8 +910,13 @@ function Invoke-Codex {
     }
     $CliArgs += "-"
 
-    $Instruction | & $Exe @CliArgs | Out-Host
-    return $LASTEXITCODE
+    return Invoke-AiDevProcess `
+        -FilePath $Exe `
+        -Arguments $CliArgs `
+        -WorkingDirectory $Path `
+        -StandardInput $Instruction `
+        -TimeoutMinutes $TimeoutMinutes `
+        -LogPath $LogPath
 }
 
 function Invoke-OpenCode {
@@ -461,7 +924,9 @@ function Invoke-OpenCode {
         [string]$Path,
         [string]$Instruction,
         [hashtable]$AgentConfig,
-        [string]$Model
+        [string]$Model,
+        [int]$TimeoutMinutes,
+        [string]$LogPath
     )
 
     $Cmd = $AgentConfig.Command
@@ -472,9 +937,84 @@ function Invoke-OpenCode {
 
     $ResolvedModel = if ($Model) { $Model } else { $AgentConfig.Model }
 
-    & $Cmd run $Instruction --dir $Path --model $ResolvedModel | Out-Host
+    $ResolvedCommand = (Get-Command $Cmd -ErrorAction Stop).Source
+    $Pwsh = (Get-Process -Id $PID).Path
+    $Wrapper = '& $args[0] run $args[1] --dir $args[2] --model $args[3]; exit $LASTEXITCODE'
+    $Arguments = @(
+        "-NoProfile", "-NonInteractive", "-Command", $Wrapper,
+        $ResolvedCommand, $Instruction, $Path, $ResolvedModel
+    )
 
-    return $LASTEXITCODE
+    return Invoke-AiDevProcess `
+        -FilePath $Pwsh `
+        -Arguments $Arguments `
+        -WorkingDirectory $Path `
+        -TimeoutMinutes $TimeoutMinutes `
+        -LogPath $LogPath
+}
+
+function Invoke-CustomAgent {
+    param(
+        [string]$AgentName,
+        [string]$Path,
+        [string]$Instruction,
+        [string]$Model,
+        [object]$ProjectConfig,
+        [int]$TimeoutMinutes,
+        [string]$LogPath
+    )
+
+    $AgentProperty = if ($ProjectConfig -and $ProjectConfig.agents) {
+        $ProjectConfig.agents.PSObject.Properties[$AgentName]
+    }
+    else {
+        $null
+    }
+    if (-not $AgentProperty) {
+        throw "Agente desconocido '$AgentName'. Defínelo en .ai-dev.json o usa codex/opencode."
+    }
+
+    $Definition = $AgentProperty.Value
+    if (-not $Model -and $Definition.model) {
+        $Model = [string]$Definition.model
+    }
+    $Command = [string]$Definition.command
+    if (-not $Command) {
+        throw "El agente '$AgentName' no define 'command' en .ai-dev.json."
+    }
+    $Resolved = Get-Command $Command -ErrorAction SilentlyContinue
+    if (-not $Resolved) {
+        throw "No se encontró el comando del agente '$AgentName': $Command"
+    }
+
+    $Arguments = @()
+    $InstructionInArguments = $false
+    foreach ($ArgumentTemplate in @($Definition.arguments)) {
+        $Argument = [string]$ArgumentTemplate
+        if ($Argument.Contains("{instruction}")) {
+            $InstructionInArguments = $true
+        }
+        $Argument = $Argument.Replace("{project}", $Path)
+        $Argument = $Argument.Replace("{model}", $Model)
+        $Argument = $Argument.Replace("{instruction}", $Instruction)
+        $Arguments += $Argument
+    }
+
+    $Executable = $Resolved.Source
+    if ([System.IO.Path]::GetExtension($Executable) -in @(".cmd", ".bat", ".ps1")) {
+        $Pwsh = (Get-Process -Id $PID).Path
+        $Wrapper = '$commandPath = $args[0]; $commandArgs = @($args[1..($args.Count - 1)]); & $commandPath @commandArgs; exit $LASTEXITCODE'
+        $Arguments = @("-NoProfile", "-NonInteractive", "-Command", $Wrapper, $Executable) + $Arguments
+        $Executable = $Pwsh
+    }
+
+    return Invoke-AiDevProcess `
+        -FilePath $Executable `
+        -Arguments $Arguments `
+        -WorkingDirectory $Path `
+        -StandardInput $(if ($InstructionInArguments) { "" } else { $Instruction }) `
+        -TimeoutMinutes $TimeoutMinutes `
+        -LogPath $LogPath
 }
 
 function Invoke-Agent {
@@ -482,15 +1022,21 @@ function Invoke-Agent {
         [string]$AgentName,
         [string]$Path,
         [string]$Instruction,
-        [string]$Model
+        [string]$Model,
+        [object]$ProjectConfig,
+        [int]$TimeoutMinutes,
+        [string]$LogPath
     )
 
     switch ($AgentName) {
         "codex" {
-            return Invoke-Codex -Path $Path -Instruction $Instruction -AgentConfig $Config.codex -Model $Model
+            return Invoke-Codex -Path $Path -Instruction $Instruction -AgentConfig $Config.codex -Model $Model -TimeoutMinutes $TimeoutMinutes -LogPath $LogPath
         }
         "opencode" {
-            return Invoke-OpenCode -Path $Path -Instruction $Instruction -AgentConfig $Config.opencode -Model $Model
+            return Invoke-OpenCode -Path $Path -Instruction $Instruction -AgentConfig $Config.opencode -Model $Model -TimeoutMinutes $TimeoutMinutes -LogPath $LogPath
+        }
+        default {
+            return Invoke-CustomAgent -AgentName $AgentName -Path $Path -Instruction $Instruction -Model $Model -ProjectConfig $ProjectConfig -TimeoutMinutes $TimeoutMinutes -LogPath $LogPath
         }
     }
 }
@@ -551,9 +1097,7 @@ function Invoke-PrMerge {
 
     $Mode = if ($Squash) { "--squash" } else { "--merge" }
 
-    $Confirm = Read-Host "¿Merge del PR #$PrNumber ($Mode)? (s/n)"
-
-    if ($Confirm -notmatch '^[sS]') {
+    if (-not (Confirm-AiDevAction "¿Merge del PR #$PrNumber ($Mode)? (s/n)")) {
         Write-Host ""
         Write-Host "Merge cancelado." -ForegroundColor Yellow
         return $false
@@ -588,6 +1132,102 @@ function Invoke-PrMerge {
     throw "La operación terminó sin error, pero el PR #$PrNumber no aparece como MERGED; estado: $PostMergeState."
 }
 
+$ProjectPath = (Resolve-Path $ProjectPath).Path
+$ProjectConfig = Read-AiDevProjectConfig -Path $ProjectPath
+$ConfiguredValidations = @($ValidationCommand)
+if ($ProjectConfig) {
+    $ConfiguredValidations += @($ProjectConfig.validationCommands)
+    if (-not $PSBoundParameters.ContainsKey("AgentTimeoutMinutes") -and $ProjectConfig.agentTimeoutMinutes) {
+        $AgentTimeoutMinutes = [int]$ProjectConfig.agentTimeoutMinutes
+    }
+    if (-not $PSBoundParameters.ContainsKey("CiTimeoutMinutes") -and $ProjectConfig.ciTimeoutMinutes) {
+        $CiTimeoutMinutes = [int]$ProjectConfig.ciTimeoutMinutes
+    }
+    if (-not $PSBoundParameters.ContainsKey("CiPollSeconds") -and $ProjectConfig.ciPollSeconds) {
+        $CiPollSeconds = [int]$ProjectConfig.ciPollSeconds
+    }
+    if (-not $PSBoundParameters.ContainsKey("MaxRetries") -and $null -ne $ProjectConfig.maxRetries) {
+        $MaxRetries = [int]$ProjectConfig.maxRetries
+    }
+    if (-not $PSBoundParameters.ContainsKey("RetryDelaySeconds") -and $ProjectConfig.retryDelaySeconds) {
+        $RetryDelaySeconds = [int]$ProjectConfig.retryDelaySeconds
+    }
+    if (-not $Model -and $ProjectConfig.model) {
+        $Model = [string]$ProjectConfig.model
+    }
+}
+
+if ($AgentTimeoutMinutes -lt 1 -or $AgentTimeoutMinutes -gt 1440) { throw "agentTimeoutMinutes debe estar entre 1 y 1440." }
+if ($CiTimeoutMinutes -lt 1 -or $CiTimeoutMinutes -gt 1440) { throw "ciTimeoutMinutes debe estar entre 1 y 1440." }
+if ($CiPollSeconds -lt 1 -or $CiPollSeconds -gt 300) { throw "ciPollSeconds debe estar entre 1 y 300." }
+if ($MaxRetries -lt 0 -or $MaxRetries -gt 10) { throw "maxRetries debe estar entre 0 y 10." }
+if ($RetryDelaySeconds -lt 1 -or $RetryDelaySeconds -gt 300) { throw "retryDelaySeconds debe estar entre 1 y 300." }
+
+if ($Doctor) {
+    Write-Host "=== AI-DEV DOCTOR ===" -ForegroundColor Cyan
+    $DoctorFailed = $false
+    Write-Host "[OK] Proyecto: $ProjectPath" -ForegroundColor Green
+    Write-Host "[OK] Git: $((git --version) -join ' ')" -ForegroundColor Green
+    if (Test-Path (Join-Path $ProjectPath "TASKS.md")) {
+        Write-Host "[OK] TASKS.md encontrado" -ForegroundColor Green
+    }
+    else {
+        Write-Host "[ERROR] Falta TASKS.md" -ForegroundColor Red
+        $DoctorFailed = $true
+    }
+
+    $AgentAvailable = if ($Agent -eq "codex") {
+        [bool](Get-Command codex -ErrorAction SilentlyContinue) -or
+        [bool](Get-ChildItem (Join-Path $Config.codex.Root "*\codex.exe") -File -ErrorAction SilentlyContinue | Select-Object -First 1)
+    }
+    elseif ($Agent -eq "opencode") {
+        [bool](Get-Command $Config.opencode.Command -ErrorAction SilentlyContinue)
+    }
+    elseif ($ProjectConfig -and $ProjectConfig.agents -and $ProjectConfig.agents.PSObject.Properties[$Agent]) {
+        [bool](Get-Command ([string]$ProjectConfig.agents.PSObject.Properties[$Agent].Value.command) -ErrorAction SilentlyContinue)
+    }
+    else {
+        $false
+    }
+    if ($AgentAvailable) {
+        Write-Host "[OK] Agente disponible: $Agent" -ForegroundColor Green
+    }
+    else {
+        Write-Host "[ERROR] Agente no disponible: $Agent" -ForegroundColor Red
+        $DoctorFailed = $true
+    }
+
+    $Staged = @(Get-AiDevStagedPaths -Path $ProjectPath)
+    if ($Staged.Count -eq 0) {
+        Write-Host "[OK] No hay cambios staged preexistentes" -ForegroundColor Green
+    }
+    else {
+        Write-Host "[WARN] Hay cambios staged; una ejecución real se detendrá:" -ForegroundColor Yellow
+        Write-Host $Staged
+    }
+    if (Get-Command gh -ErrorAction SilentlyContinue) {
+        gh auth status 2>$null | Out-Null
+        if ($LASTEXITCODE -eq 0) {
+            Write-Host "[OK] GitHub CLI autenticado" -ForegroundColor Green
+        }
+        else {
+            Write-Host "[WARN] GitHub CLI instalado pero sin autenticación válida" -ForegroundColor Yellow
+        }
+    }
+    else {
+        Write-Host "[WARN] GitHub CLI no instalado; PR/CI/Merge no estarán disponibles" -ForegroundColor Yellow
+    }
+    Write-Host "Validaciones configuradas: $($ConfiguredValidations.Count)"
+    if ($DoctorFailed) { exit 2 }
+    exit 0
+}
+
+$AiDevLockPath = $null
+if (-not ($Batch -or $Review)) {
+    $AiDevLockPath = Enter-AiDevLock -Path $ProjectPath
+}
+
+try {
 $ProjectPath = Test-Project -Path $ProjectPath -Resume:$Resume
 $TasksFile = Join-Path $ProjectPath "TASKS.md"
 if ($UpdateDefault) {
@@ -655,14 +1295,65 @@ No modifiques archivos, incluido TASKS.md.
 No ejecutes comandos que escriban, no hagas commit, push, PR ni merge.
 "@
 
+    $PlanLogDirectory = Get-AiDevLogDirectory -Path $ProjectPath
+    $null = New-Item -ItemType Directory -Path $PlanLogDirectory -Force
+    $PlanLogPath = Join-Path $PlanLogDirectory "$(Get-Date -Format 'yyyyMMdd-HHmmss')-plan.log"
+
     $PlanExitCode = Invoke-Codex `
         -Path $ProjectPath `
         -Instruction $PlanInstruction `
         -AgentConfig $Config.codex `
         -Model $Model `
+        -TimeoutMinutes $AgentTimeoutMinutes `
+        -LogPath $PlanLogPath `
         -Sandbox "read-only"
 
     exit $PlanExitCode
+}
+if ($DryRun) {
+    if ($Resume) {
+        throw "-DryRun no puede combinarse con -Resume."
+    }
+
+    $DryTask = Get-PendingTask -Path $ProjectPath
+    Write-Host ""
+    Write-Host "=== AI-DEV DRY RUN ===" -ForegroundColor Cyan
+    Write-Host "Proyecto: $ProjectPath"
+    Write-Host "Agente: $Agent"
+    if (-not $DryTask) {
+        Write-Host "No hay tareas pendientes." -ForegroundColor Yellow
+        exit 0
+    }
+
+    $DryTaskId = Get-AiDevTaskId -Task $DryTask
+    Write-Host "Task ID: $DryTaskId"
+    Write-Host "Tarea:" -ForegroundColor Yellow
+    Write-Host $DryTask
+    if ($Branch) {
+        $DryBranch = $BranchName
+        if (-not $DryBranch) {
+            $DryTitle = ($DryTask -split '\r?\n')[0].Trim()
+            $DryNormalized = $DryTitle.Normalize([System.Text.NormalizationForm]::FormD)
+            $DrySlug = (($DryNormalized -replace '\p{M}', '') -replace '[^a-zA-Z0-9]+', '-').Trim('-').ToLower()
+            $DryBranch = "ai-dev/$DrySlug"
+        }
+        Write-Host "Rama prevista: $DryBranch"
+    }
+    $DryActions = @()
+    if ($Commit) { $DryActions += "commit" }
+    if ($Push) { $DryActions += "push" }
+    if ($PR) { $DryActions += "PR" }
+    if ($CI) { $DryActions += "CI" }
+    if ($Merge) { $DryActions += "merge" }
+    if ($DryActions.Count -eq 0) { $DryActions += "solo agente" }
+    Write-Host "Acciones: $($DryActions -join ', ')"
+    $DryDirty = @(Get-AiDevChangedPaths -Path $ProjectPath)
+    if ($DryDirty.Count -gt 0) {
+        Write-Host "Cambios existentes que se preservarían:" -ForegroundColor Yellow
+        Write-Host $DryDirty
+    }
+    Write-Host "No se modificó ningún archivo." -ForegroundColor Green
+    exit 0
 }
 $RunState = Read-RunState -Path $ProjectPath
 function Find-CompletedRunCommit {
@@ -787,16 +1478,21 @@ else {
 
     git -C $ProjectPath diff --quiet HEAD -- TASKS.md
     $TasksWasDirty = ($LASTEXITCODE -ne 0)
+    $InitialBeforePaths = @(Get-AiDevChangedPaths -Path $ProjectPath)
 
     $RunState = @{
-        version = 1
+        version = 2
+        run_id = [System.Guid]::NewGuid().ToString("N")
         phase = "running"
+        task_id = Get-AiDevTaskId -Task $Task
         task = $Task
         base_commit = (git -C $ProjectPath rev-parse HEAD).Trim()
         tasks_before_content = $TasksBeforeContent
         tasks_before_hash = $TasksBeforeHash
         tasks_was_dirty = $TasksWasDirty
         before_status = @(git -C $ProjectPath status --porcelain)
+        before_paths = $InitialBeforePaths
+        before_fingerprints = @(Get-AiDevFingerprints -Path $ProjectPath -RelativePaths $InitialBeforePaths)
         started_at = (Get-Date).ToUniversalTime().ToString("o")
         push_requested = [bool]$Push
         pr_requested = [bool]$PR
@@ -821,6 +1517,20 @@ if ($Batch -or $Review) {
         $ChildArgs += @("-Model", $Model)
     }
     $ChildArgs += @("-Branch", "-Commit", "-Push", "-PR", "-CI")
+    $ChildArgs += @(
+        "-AgentTimeoutMinutes", $AgentTimeoutMinutes,
+        "-CiTimeoutMinutes", $CiTimeoutMinutes,
+        "-CiPollSeconds", $CiPollSeconds,
+        "-MaxRetries", $MaxRetries,
+        "-RetryDelaySeconds", $RetryDelaySeconds
+    )
+    if ($Yes) {
+        $ChildArgs += "-Yes"
+    }
+    if ($ValidationCommand.Count -gt 0) {
+        $ChildArgs += "-ValidationCommand"
+        $ChildArgs += @($ValidationCommand)
+    }
     if ($Batch) {
         $ChildArgs += "-Merge"
         if ($Squash) {
@@ -895,9 +1605,7 @@ if ($MergePending) {
         exit 2
     }
 
-    $Confirm = Read-Host "¿Mergear $($Ready.Count) PR(s) con checks en verde? (s/n)"
-
-    if ($Confirm -notmatch '^[sS]') {
+    if (-not (Confirm-AiDevAction "¿Mergear $($Ready.Count) PR(s) con checks en verde? (s/n)")) {
         Write-Host ""
         Write-Host "Merge pendiente cancelado." -ForegroundColor Yellow
         exit 0
@@ -940,6 +1648,10 @@ if ($MergePending) {
     Write-Host ""
     Write-Host "Merge completado: $($Ready.Count) PR(s) fusionados." -ForegroundColor Green
     exit 0
+}
+
+if (-not $Task -and ($Commit -or $Branch)) {
+    throw "-Commit y -Branch requieren una tarea pendiente en TASKS.md."
 }
 
 if (-not $Task -and -not $Push -and -not $PR -and -not $CI -and -not $Merge -and -not $UpdateDefault) {
@@ -997,11 +1709,22 @@ if ($Branch) {
         throw "No se pudo actualizar origin/$DefaultBranch antes de crear la rama de tarea."
     }
 
-    if (-not $BranchName) {
+    $BranchWasAutomatic = -not $BranchName
+    if ($BranchWasAutomatic) {
         $RawTitle = ($Task -split '\r?\n')[0].Trim()
         $Normalized = $RawTitle.Normalize([System.Text.NormalizationForm]::FormD)
         $SlugTitle = (($Normalized -replace '\p{M}', '') -replace '[^a-zA-Z0-9]+', '-').Trim('-').ToLower()
+        if ($SlugTitle.Length -gt 48) {
+            $SlugTitle = $SlugTitle.Substring(0, 48).Trim('-')
+        }
         $BranchName = "ai-dev/" + $SlugTitle
+
+        git -C $ProjectPath show-ref --verify --quiet "refs/heads/$BranchName"
+        $LocalBranchExists = ($LASTEXITCODE -eq 0)
+        $RemoteBranchExists = [bool](git -C $ProjectPath ls-remote --heads origin $BranchName)
+        if ($LocalBranchExists -or $RemoteBranchExists) {
+            $BranchName = "$BranchName-$($RunState.task_id.Substring(0, 8))"
+        }
     }
     New-TaskBranch -Path $ProjectPath -Branch $BranchName -DefaultBranch $DefaultBranch
     Write-Host "Rama creada desde origin/$DefaultBranch`: $BranchName" -ForegroundColor Green
@@ -1052,7 +1775,20 @@ if ($Resume) {
     Write-Host "No se volverá a ejecutar la tarea. Se continuará con el commit." -ForegroundColor Yellow
 }
 else {
-    $AgentExitCode = Invoke-Agent -AgentName $Agent -Path $ProjectPath -Instruction $Instruction -Model $Model
+    $LogDirectory = Get-AiDevLogDirectory -Path $ProjectPath
+    $null = New-Item -ItemType Directory -Path $LogDirectory -Force
+    $AgentLogPath = Join-Path $LogDirectory "$(Get-Date -Format 'yyyyMMdd-HHmmss')-$($RunState.task_id)-$Agent.log"
+    $RunState.agent_log = $AgentLogPath
+    Write-RunState -Path $ProjectPath -State $RunState
+    Write-Host "Log del agente: $AgentLogPath" -ForegroundColor DarkGray
+    $AgentExitCode = Invoke-Agent `
+        -AgentName $Agent `
+        -Path $ProjectPath `
+        -Instruction $Instruction `
+        -Model $Model `
+        -ProjectConfig $ProjectConfig `
+        -TimeoutMinutes $AgentTimeoutMinutes `
+        -LogPath $AgentLogPath
 
     $AfterAgentStatus = @(git -C $ProjectPath status --porcelain)
 
@@ -1079,6 +1815,24 @@ if ($AgentExitCode -ne 0) {
 Write-Host ""
 Write-Host "=== CAMBIOS DETECTADOS ===" -ForegroundColor Cyan
 git -C $ProjectPath status --short
+
+if (
+    $AgentExitCode -eq 0 -and
+    $ConfiguredValidations.Count -gt 0 -and
+    $RunState.phase -in @("running", "ready-to-commit")
+) {
+    $ValidationLogDirectory = Get-AiDevLogDirectory -Path $ProjectPath
+    $null = New-Item -ItemType Directory -Path $ValidationLogDirectory -Force
+    $ValidationExit = Invoke-AiDevValidations `
+        -Path $ProjectPath `
+        -Commands $ConfiguredValidations `
+        -TimeoutMinutes $AgentTimeoutMinutes `
+        -LogDirectory $ValidationLogDirectory `
+        -TaskId $RunState.task_id
+    if ($ValidationExit -ne 0) {
+        exit $ValidationExit
+    }
+}
 
 if (
     -not ($Commit -or $Push) `
@@ -1157,30 +1911,42 @@ if ($Commit) {
         throw "TASKS.md cambió durante la tarea de forma inesperada mientras ya tenía cambios preexistentes. Commit detenido para protegerlos."
     }
 
-    $BeforeStatusPaths = @(
-        $RunState.before_status |
-        ForEach-Object {
-            if ($_.Length -ge 3) {
-                $_.Substring(3).Trim()
+    if ($RunState.before_fingerprints) {
+        Assert-AiDevPreexistingChangesUnmodified `
+            -Path $ProjectPath `
+            -Fingerprints @($RunState.before_fingerprints)
+    }
+
+    $BeforeStatusPaths = if ($RunState.before_paths) {
+        @($RunState.before_paths)
+    }
+    else {
+        @(
+            $RunState.before_status |
+            ForEach-Object {
+                if ($_.Length -ge 3) {
+                    $_.Substring(3).Trim().Trim('"')
+                }
             }
-        }
-    )
+        )
+    }
 
-    $CurrentStatus = @(git -C $ProjectPath status --porcelain)
+    $CurrentPaths = @(Get-AiDevChangedPaths -Path $ProjectPath)
 
-    foreach ($StatusLine in $CurrentStatus) {
-        if ($StatusLine.Length -lt 3) {
-            continue
-        }
-
-        $Path = $StatusLine.Substring(3).Trim()
-        if ($Path -and $Path -notin $BeforeStatusPaths -and $Path -ne "TASKS.md") {
-            git -C $ProjectPath add -- $Path
+    foreach ($ChangedPath in $CurrentPaths) {
+        if ($ChangedPath -and $ChangedPath -notin $BeforeStatusPaths -and $ChangedPath -ne "TASKS.md") {
+            git -C $ProjectPath add -A -- $ChangedPath
+            if ($LASTEXITCODE -ne 0) {
+                throw "No se pudo preparar el archivo de la tarea: $ChangedPath"
+            }
         }
     }
 
     if ($TasksChangedByAgent -and $TaskCompletionOnly) {
         git -C $ProjectPath add -- TASKS.md
+        if ($LASTEXITCODE -ne 0) {
+            throw "No se pudo preparar TASKS.md."
+        }
     }
     $ExpectedCommitTree = (git -C $ProjectPath write-tree).Trim()
 
@@ -1190,9 +1956,9 @@ if ($Commit) {
 
     $RunState.expected_commit_tree = $ExpectedCommitTree
     Write-RunState -Path $ProjectPath -State $RunState
-    $Status = git -C $ProjectPath status --porcelain
+    $Status = @(git -C $ProjectPath diff --cached --name-status)
 
-    if ($Status) {
+    if ($Status.Count -gt 0) {
         Write-Host ""
         Write-Host "=== PREPARANDO COMMIT ===" -ForegroundColor Cyan
         Write-Host "Cambios a commitear:" -ForegroundColor Yellow
@@ -1200,9 +1966,7 @@ if ($Commit) {
         Write-Host ""
         git -C $ProjectPath diff --cached --stat
 
-        $Confirm = Read-Host "¿Commitear estos cambios? (s/n)"
-
-        if ($Confirm -notmatch '^[sS]') {
+        if (-not (Confirm-AiDevAction "¿Commitear estos cambios? (s/n)")) {
             git -C $ProjectPath reset
             Write-Host ""
             Write-Host "Commit cancelado. Cambios sin commitear." -ForegroundColor Yellow
@@ -1258,19 +2022,17 @@ if ($Push -and -not ($Resume -and $RunState -and $RunState.phase -in @("pushed",
     Write-Host "Remote: origin ($Url)"
     Write-Host "Rama actual: $CurrentBranch"
 
-    $Confirm = Read-Host "¿Hacer push de $CurrentBranch a origin? (s/n)"
-
-    if ($Confirm -notmatch '^[sS]') {
+    if (-not (Confirm-AiDevAction "¿Hacer push de $CurrentBranch a origin? (s/n)")) {
         Write-Host ""
         Write-Host "Push cancelado." -ForegroundColor Yellow
         exit 0
     }
 
-    git -C $ProjectPath push -u origin $CurrentBranch
-    if ($LASTEXITCODE -ne 0) {
+    $PushExitCode = Invoke-AiDevGitPush -Path $ProjectPath -Remote "origin" -Branch $CurrentBranch
+    if ($PushExitCode -ne 0) {
         Write-Host ""
         Write-Host "El push falló." -ForegroundColor Red
-        exit $LASTEXITCODE
+        exit $PushExitCode
     }
 
     Write-Host ""
@@ -1423,7 +2185,8 @@ if (
     Write-Host "Esperando checks del PR #$PrNumber..." -ForegroundColor Yellow
     $ChecksReady = $false
 
-    for ($i = 0; $i -lt 12; $i++) {
+    $CiDeadline = (Get-Date).AddMinutes($CiTimeoutMinutes)
+    do {
         $StatusCheckRollup = (gh pr view $PrNumber --json statusCheckRollup --jq '.statusCheckRollup | length' 2>$null | Out-String).Trim()
         $CheckExitCode = $LASTEXITCODE
 
@@ -1432,27 +2195,54 @@ if (
             break
         }
 
-        Start-Sleep -Seconds 5
-    }
+        Start-Sleep -Seconds $CiPollSeconds
+    } while ((Get-Date) -lt $CiDeadline)
 
     if (-not $ChecksReady) {
-        Write-Host "No se registraron checks en el PR #$PrNumber en tiempo. No se continúa al merge." -ForegroundColor Red
+        Write-Host "No se registraron checks en el PR #$PrNumber durante $CiTimeoutMinutes minuto(s). No se continúa al merge." -ForegroundColor Red
         exit 1
     }
 
-    gh pr checks $PrNumber --watch 2>&1 | Out-Host
-    $CheckExit = $LASTEXITCODE
+    $ChecksGreen = $false
+    $PendingStates = @("PENDING", "QUEUED", "IN_PROGRESS", "WAITING", "REQUESTED")
+    do {
+        $RawChecks = gh pr checks $PrNumber --json name,state 2>&1 | Out-String
+        if ($LASTEXITCODE -ne 0) {
+            Write-Host "No se pudo consultar CI del PR #$PrNumber." -ForegroundColor Red
+            exit 2
+        }
+        try {
+            $ParsedChecks = @($RawChecks | ConvertFrom-Json)
+        }
+        catch {
+            Write-Host "GitHub devolvió un estado de CI no interpretable." -ForegroundColor Red
+            exit 2
+        }
 
-    if ($CheckExit -ne 0) {
-        Write-Host ""
-        Write-Host "Checks fallidos. No se continúa al merge." -ForegroundColor Red
-        exit $CheckExit
-    }
+        $FailedCheck = $ParsedChecks |
+            Where-Object {
+                $State = ([string]$_.state).ToUpperInvariant()
+                $State -ne "SUCCESS" -and $State -notin $PendingStates
+            } |
+            Select-Object -First 1
+        if ($FailedCheck) {
+            Write-Host "Check fallido: $($FailedCheck.name) ($($FailedCheck.state))." -ForegroundColor Red
+            exit 2
+        }
 
-    $Checks = Test-PrChecksGreen -PrNumber $PrNumber
-    if (-not $Checks.Green) {
-        Write-Host $Checks.Reason -ForegroundColor Red
-        exit 2
+        $ChecksGreen = (
+            $ParsedChecks.Count -gt 0 -and
+            @($ParsedChecks | Where-Object { ([string]$_.state).ToUpperInvariant() -ne "SUCCESS" }).Count -eq 0
+        )
+        if (-not $ChecksGreen) {
+            Write-Host "CI pendiente; nueva consulta en $CiPollSeconds segundo(s)..." -ForegroundColor DarkGray
+            Start-Sleep -Seconds $CiPollSeconds
+        }
+    } while (-not $ChecksGreen -and (Get-Date) -lt $CiDeadline)
+
+    if (-not $ChecksGreen) {
+        Write-Host "CI no terminó dentro de $CiTimeoutMinutes minuto(s)." -ForegroundColor Red
+        exit 1
     }
 
     Write-Host ""
@@ -1501,3 +2291,7 @@ if ($Merge -and $PrNumber) {
 }
 Remove-RunState -Path $ProjectPath
 exit 0
+}
+finally {
+    Exit-AiDevLock -LockPath $AiDevLockPath
+}

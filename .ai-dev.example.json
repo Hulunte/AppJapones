@@ -1,0 +1,25 @@
+{
+  "model": "",
+  "agentTimeoutMinutes": 60,
+  "ciTimeoutMinutes": 30,
+  "ciPollSeconds": 10,
+  "maxRetries": 2,
+  "retryDelaySeconds": 5,
+  "agents": {
+    "custom-agent": {
+      "command": "custom-agent",
+      "arguments": [
+        "run",
+        "--project",
+        "{project}",
+        "--model",
+        "{model}",
+        "{instruction}"
+      ]
+    }
+  },
+  "validationCommands": [
+    "npm test",
+    "npm run build"
+  ]
+}
