@@ -303,6 +303,7 @@ function Write-RunState {
 
     $Json = ConvertTo-Json -InputObject $SerializableState -Depth 5
     $TemporaryPath = "$StatePath.tmp.$PID.$([System.Guid]::NewGuid().ToString('N'))"
+    $BackupPath = "$StatePath.bak.$PID.$([System.Guid]::NewGuid().ToString('N'))"
 
     try {
         [System.IO.File]::WriteAllText(
@@ -312,7 +313,7 @@ function Write-RunState {
         )
 
         if (Test-Path $StatePath) {
-            [System.IO.File]::Replace($TemporaryPath, $StatePath, $null, $true)
+            [System.IO.File]::Replace($TemporaryPath, $StatePath, $BackupPath, $true)
         }
         else {
             [System.IO.File]::Move($TemporaryPath, $StatePath)
@@ -321,6 +322,9 @@ function Write-RunState {
     finally {
         if (Test-Path $TemporaryPath) {
             Remove-Item -LiteralPath $TemporaryPath -Force -ErrorAction SilentlyContinue
+        }
+        if (Test-Path $BackupPath) {
+            Remove-Item -LiteralPath $BackupPath -Force -ErrorAction SilentlyContinue
         }
     }
 }
