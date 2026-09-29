@@ -24,7 +24,7 @@
       }
     ],
     "security": {
-      "capabilities": [],
+      "capabilities": ["default"],
       "csp": "default-src 'self'; connect-src 'self'; font-src 'self'; img-src 'self' data:; object-src 'none'; script-src 'self'; style-src 'self'; base-uri 'self'; form-action 'self'; frame-src 'none'; frame-ancestors 'none'",
       "devCsp": "default-src 'self'; connect-src 'self' http://127.0.0.1:5173 ws://127.0.0.1:5173; font-src 'self'; img-src 'self' data:; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; base-uri 'self'; form-action 'self'; frame-src 'none'; frame-ancestors 'none'",
       "freezePrototype": true,

@@ -4,6 +4,7 @@ import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { describe, expect, it, vi } from 'vitest'
 import type { AppSettingsRepository } from '../../data/repositories/AppSettingsRepository'
+import { defaultAppSettings } from '../../data/repositories/AppSettingsRepository'
 import { createOnboardingCompleteHandler, OnboardingFlow } from './OnboardingFlow'
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
@@ -30,7 +31,7 @@ describe('OnboardingFlow', () => {
     const save = vi.fn(() => new Promise<void>((resolve) => { completeSave = resolve }))
     const onCompleted = vi.fn()
     const handler = createOnboardingCompleteHandler({
-      settingsRepository: createRepository(vi.fn(), save),
+      settingsRepository: createRepository(vi.fn().mockResolvedValue(defaultAppSettings), save),
       onCompleted,
       onError: vi.fn(),
       onPendingChange: vi.fn(),
@@ -38,8 +39,8 @@ describe('OnboardingFlow', () => {
 
     const firstClick = handler()
     const secondClick = handler()
-    expect(save).toHaveBeenCalledOnce()
-    expect(save).toHaveBeenCalledWith({ onboardingCompleted: true })
+    await vi.waitFor(() => expect(save).toHaveBeenCalledOnce())
+    expect(save).toHaveBeenCalledWith({ ...defaultAppSettings, onboardingCompleted: true })
     expect(onCompleted).not.toHaveBeenCalled()
 
     completeSave()
@@ -54,7 +55,7 @@ describe('OnboardingFlow', () => {
     const onCompleted = vi.fn()
     const onError = vi.fn()
     const handler = createOnboardingCompleteHandler({
-      settingsRepository: createRepository(vi.fn(), save),
+      settingsRepository: createRepository(vi.fn().mockResolvedValue(defaultAppSettings), save),
       onCompleted,
       onError,
       onPendingChange: vi.fn(),

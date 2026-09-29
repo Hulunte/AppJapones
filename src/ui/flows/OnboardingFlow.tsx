@@ -32,7 +32,8 @@ export function createOnboardingCompleteHandler({
     isSaving = true
     onPendingChange(true)
     try {
-      await settingsRepository.save({ onboardingCompleted: true })
+      const settings = await settingsRepository.get()
+      await settingsRepository.save({ ...settings, onboardingCompleted: true })
       onCompleted()
     } catch {
       onError()

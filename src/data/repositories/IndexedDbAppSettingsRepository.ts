@@ -1,4 +1,10 @@
-import type { AppSettings, AppSettingsRepository } from './AppSettingsRepository'
+import {
+  defaultAppSettings,
+  type AppLanguage,
+  type AppSettings,
+  type AppSettingsRepository,
+  type TextSize,
+} from './AppSettingsRepository'
 
 const databaseName = 'app-japones'
 const databaseVersion = 4
@@ -7,8 +13,6 @@ const progressStore = 'kanjiProgress'
 const answerHistoryStore = 'answerHistory'
 const settingsKey = 'settings'
 const gameProgressStore = 'gameProgress'
-const defaultSettings: AppSettings = Object.freeze({ onboardingCompleted: false })
-
 /** Persiste las preferencias globales de la aplicación en IndexedDB. */
 export class IndexedDbAppSettingsRepository implements AppSettingsRepository {
   public constructor(private readonly indexedDb: IDBFactory = globalThis.indexedDB) {}
@@ -20,9 +24,7 @@ export class IndexedDbAppSettingsRepository implements AppSettingsRepository {
       const value = await requestResult(transaction.objectStore(settingsStore).get(settingsKey))
       await transactionComplete(transaction)
 
-      return value !== undefined && isCompletedSettings(value)
-        ? { onboardingCompleted: true }
-        : { ...defaultSettings }
+      return normalizeSettings(value)
     } finally {
       database.close()
     }
@@ -33,7 +35,7 @@ export class IndexedDbAppSettingsRepository implements AppSettingsRepository {
     try {
       const transaction = database.transaction(settingsStore, 'readwrite')
       await requestResult(transaction.objectStore(settingsStore).put(
-        { onboardingCompleted: settings.onboardingCompleted },
+        { ...settings },
         settingsKey,
       ))
       await transactionComplete(transaction)
@@ -70,10 +72,20 @@ export class IndexedDbAppSettingsRepository implements AppSettingsRepository {
   }
 }
 
-function isCompletedSettings(value: unknown): value is AppSettings {
-  return typeof value === 'object' && value !== null
-    && (value as { onboardingCompleted?: unknown }).onboardingCompleted === true
+function normalizeSettings(value: unknown): AppSettings {
+  if (typeof value !== 'object' || value === null) return { ...defaultAppSettings }
+  const record = value as Record<string, unknown>
+  return {
+    onboardingCompleted: record.onboardingCompleted === true,
+    language: isLanguage(record.language) ? record.language : defaultAppSettings.language,
+    fullscreen: record.fullscreen === true,
+    reducedMotion: record.reducedMotion === true,
+    textSize: isTextSize(record.textSize) ? record.textSize : defaultAppSettings.textSize,
+  }
 }
+
+function isLanguage(value: unknown): value is AppLanguage { return value === 'es' || value === 'en' }
+function isTextSize(value: unknown): value is TextSize { return value === 'normal' || value === 'large' }
 
 function requestResult<T>(request: IDBRequest<T>): Promise<T> {
   return new Promise((resolve, reject) => {

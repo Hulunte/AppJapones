@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { IndexedDbAppSettingsRepository } from './IndexedDbAppSettingsRepository'
 import type { AppSettingsRepository } from './AppSettingsRepository'
+import { defaultAppSettings } from './AppSettingsRepository'
 
 describe('IndexedDbAppSettingsRepository', () => {
   it('coincide con el contrato AppSettingsRepository', () => {
@@ -12,28 +13,28 @@ describe('IndexedDbAppSettingsRepository', () => {
   it('considera pendiente el onboarding cuando no existe configuración', async () => {
     const repository = new IndexedDbAppSettingsRepository(createIndexedDb() as unknown as IDBFactory)
 
-    await expect(repository.get()).resolves.toEqual({ onboardingCompleted: false })
+    await expect(repository.get()).resolves.toEqual(defaultAppSettings)
   })
 
   it('guarda y recupera la configuración en el object store appSettings', async () => {
     const indexedDb = createIndexedDb()
     const repository = new IndexedDbAppSettingsRepository(indexedDb as unknown as IDBFactory)
 
-    await repository.save({ onboardingCompleted: true })
+    await repository.save({ ...defaultAppSettings, onboardingCompleted: true, language: 'en' })
 
-    await expect(repository.get()).resolves.toEqual({ onboardingCompleted: true })
+    await expect(repository.get()).resolves.toEqual({ ...defaultAppSettings, onboardingCompleted: true, language: 'en' })
     expect(indexedDb.createdStores).toContain('appSettings')
   })
 
   it('reemplaza la configuración sin mutar el objeto recibido', async () => {
     const repository = new IndexedDbAppSettingsRepository(createIndexedDb() as unknown as IDBFactory)
-    const settings = { onboardingCompleted: true }
+    const settings = { ...defaultAppSettings, onboardingCompleted: true }
 
     await repository.save(settings)
-    await repository.save({ onboardingCompleted: false })
+    await repository.save({ ...defaultAppSettings, onboardingCompleted: false, textSize: 'large' })
 
-    expect(settings).toEqual({ onboardingCompleted: true })
-    await expect(repository.get()).resolves.toEqual({ onboardingCompleted: false })
+    expect(settings).toEqual({ ...defaultAppSettings, onboardingCompleted: true })
+    await expect(repository.get()).resolves.toEqual({ ...defaultAppSettings, textSize: 'large' })
   })
 
   it.each(['get', 'put'] as const)('propaga un fallo de %s para permitir reintento', async (operation) => {
@@ -41,7 +42,7 @@ describe('IndexedDbAppSettingsRepository', () => {
 
     const result = operation === 'get'
       ? repository.get()
-      : repository.save({ onboardingCompleted: true })
+      : repository.save({ ...defaultAppSettings, onboardingCompleted: true })
 
     await expect(result).rejects.toThrow('fallo interno sensible')
   })

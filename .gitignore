@@ -4,3 +4,10 @@ src-tauri/target/
 src-tauri/gen/android/.idea/
 .env
 .env.*
+# Android signing material and local Gradle credentials.
+*.jks
+*.keystore
+key.properties
+src-tauri/gen/android/keystore.properties
+src-tauri/gen/android/build-error.txt
+src-tauri/gen/android/buildSrc/.kotlin/

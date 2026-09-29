@@ -3,6 +3,7 @@ import joyoRecords from '../kanji.joyo.json'
 import type { KanjiProgress } from '../../domain/progress/KanjiProgress'
 import type { ProgressRepository } from '../repositories/ProgressRepository'
 import { importKanjiRecords } from './KanjiDataImporter'
+import type { Kanji } from '../../domain/kanji/Kanji'
 
 export const BASIC_KANJI_COUNT = 2136
 export const INITIAL_UNLOCKED_COUNT = 10
@@ -19,7 +20,7 @@ export const allKanji = Object.freeze(importKanjiRecords([
  * que ya tienen progreso para los diez registros originales.
  */
 export function getUnlockedKanji(
-  catalog: typeof allKanji,
+  catalog: readonly Kanji[],
   progress: readonly KanjiProgress[],
   correctAnswersPerUnlock = CORRECT_ANSWERS_PER_UNLOCK,
 ): readonly (typeof allKanji)[number][] {
@@ -46,13 +47,16 @@ export function getUnlockedKanji(
 }
 
 /** Catálogo que consulta el progreso antes de exponer cada lote al motor. */
-export function createProgressiveKanjiCatalog(progressRepository: ProgressRepository) {
+export function createProgressiveKanjiCatalog(
+  progressRepository: ProgressRepository,
+  catalog: readonly Kanji[] = allKanji,
+) {
   return Object.freeze({
     async list() {
-      return getUnlockedKanji(allKanji, await progressRepository.getAll())
+      return getUnlockedKanji(catalog, await progressRepository.getAll())
     },
     async getById(kanjiId: string) {
-      return allKanji.find((item) => item.id === kanjiId)
+      return catalog.find((item) => item.id === kanjiId)
     },
   })
 }

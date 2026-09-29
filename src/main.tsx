@@ -1,6 +1,9 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import App from './ui/App'
+import { SettingsProvider } from './ui/settings/SettingsContext'
 import './ui/styles/layout.css'
 
-createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>)
+createRoot(document.getElementById('root')!).render(
+  <StrictMode><SettingsProvider><App /></SettingsProvider></StrictMode>,
+)

@@ -78,4 +78,28 @@ describe('HomeScreen', () => {
     expect(compounds.disabled).toBe(false)
     expect(container.textContent).toContain('12 de 2,578 kanji desbloqueados')
   })
+
+  it('muestra el menú en inglés y abre configuración', async () => {
+    const onSettings = vi.fn()
+    const container = document.createElement('div')
+    document.body.append(container)
+    root = createRoot(container)
+    const noop = () => undefined
+
+    await act(async () => root?.render(
+      <HomeScreen
+        onStudy={noop} onReviewedKanji={noop} onCompoundKanji={noop}
+        onCompoundStudy={noop} onHiraganaStudy={noop} onKatakanaStudy={noop}
+        onKanaReference={noop} onGame={noop} onSources={noop}
+        onSettings={onSettings} language="en" unlockedCount={12}
+      />,
+    ))
+
+    expect(container.textContent).toContain('What would you like to do today?')
+    expect(container.textContent).toContain('12 of 2,578 kanji unlocked')
+    const settings = [...container.querySelectorAll('button')]
+      .find((button) => button.textContent?.includes('Settings'))!
+    await act(async () => settings.click())
+    expect(onSettings).toHaveBeenCalledOnce()
+  })
 })
