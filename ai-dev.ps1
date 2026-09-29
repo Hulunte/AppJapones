@@ -849,6 +849,10 @@ function Invoke-AiDevProcess {
     $StartInfo.RedirectStandardError = $true
     $StartInfo.RedirectStandardInput = $true
     $StartInfo.CreateNoWindow = $true
+    $Utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+    $StartInfo.StandardInputEncoding = $Utf8NoBom
+    $StartInfo.StandardOutputEncoding = $Utf8NoBom
+    $StartInfo.StandardErrorEncoding = $Utf8NoBom
     $StartInfo.Arguments = (@(
         foreach ($Argument in $Arguments) {
             ConvertTo-AiDevProcessArgument -Argument ([string]$Argument)
