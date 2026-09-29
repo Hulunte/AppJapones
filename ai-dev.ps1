@@ -795,6 +795,41 @@ function New-TaskBranch {
     }
 }
 
+function ConvertTo-AiDevProcessArgument {
+    param([AllowEmptyString()][string]$Argument)
+
+    if ($Argument.Length -gt 0 -and $Argument -notmatch '[\s"]') {
+        return $Argument
+    }
+
+    # Reglas de escape de CommandLineToArgvW para ProcessStartInfo.Arguments.
+    $Builder = New-Object System.Text.StringBuilder
+    $null = $Builder.Append('"')
+    $Backslashes = 0
+    foreach ($Character in $Argument.ToCharArray()) {
+        if ($Character -eq '\') {
+            $Backslashes++
+            continue
+        }
+        if ($Character -eq '"') {
+            $null = $Builder.Append((('\' * (($Backslashes * 2) + 1)) -join ''))
+            $null = $Builder.Append('"')
+            $Backslashes = 0
+            continue
+        }
+        if ($Backslashes -gt 0) {
+            $null = $Builder.Append((('\' * $Backslashes) -join ''))
+            $Backslashes = 0
+        }
+        $null = $Builder.Append($Character)
+    }
+    if ($Backslashes -gt 0) {
+        $null = $Builder.Append((('\' * ($Backslashes * 2)) -join ''))
+    }
+    $null = $Builder.Append('"')
+    return $Builder.ToString()
+}
+
 function Invoke-AiDevProcess {
     param(
         [string]$FilePath,
@@ -814,9 +849,11 @@ function Invoke-AiDevProcess {
     $StartInfo.RedirectStandardError = $true
     $StartInfo.RedirectStandardInput = $true
     $StartInfo.CreateNoWindow = $true
-    foreach ($Argument in $Arguments) {
-        $null = $StartInfo.ArgumentList.Add([string]$Argument)
-    }
+    $StartInfo.Arguments = (@(
+        foreach ($Argument in $Arguments) {
+            ConvertTo-AiDevProcessArgument -Argument ([string]$Argument)
+        }
+    ) -join ' ')
 
     $Process = [System.Diagnostics.Process]::new()
     $Process.StartInfo = $StartInfo
@@ -846,7 +883,13 @@ function Invoke-AiDevProcess {
     $TimedOut = -not $Process.HasExited
     if ($TimedOut) {
         try {
-            $Process.Kill($true)
+            $TaskKill = Get-Command taskkill.exe -ErrorAction SilentlyContinue
+            if ($TaskKill) {
+                & $TaskKill.Source /PID $Process.Id /T /F 2>$null | Out-Null
+            }
+            elseif (-not $Process.HasExited) {
+                $Process.Kill()
+            }
             $Process.WaitForExit()
         }
         catch {
