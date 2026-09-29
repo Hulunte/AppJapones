@@ -850,9 +850,10 @@ function Invoke-AiDevProcess {
     $StartInfo.RedirectStandardInput = $true
     $StartInfo.CreateNoWindow = $true
     $Utf8NoBom = New-Object System.Text.UTF8Encoding($false)
-    $StartInfo.StandardInputEncoding = $Utf8NoBom
-    $StartInfo.StandardOutputEncoding = $Utf8NoBom
-    $StartInfo.StandardErrorEncoding = $Utf8NoBom
+    if ($StartInfo.PSObject.Properties.Name -contains 'StandardOutputEncoding') {
+        $StartInfo.StandardOutputEncoding = $Utf8NoBom
+        $StartInfo.StandardErrorEncoding = $Utf8NoBom
+    }
     $StartInfo.Arguments = (@(
         foreach ($Argument in $Arguments) {
             ConvertTo-AiDevProcessArgument -Argument ([string]$Argument)
@@ -870,7 +871,9 @@ function Invoke-AiDevProcess {
     $StdOutTask = $Process.StandardOutput.ReadToEndAsync()
     $StdErrTask = $Process.StandardError.ReadToEndAsync()
     if ($StandardInput) {
-        $Process.StandardInput.Write($StandardInput)
+        $InputBytes = $Utf8NoBom.GetBytes($StandardInput)
+        $Process.StandardInput.BaseStream.Write($InputBytes, 0, $InputBytes.Length)
+        $Process.StandardInput.BaseStream.Flush()
     }
     $Process.StandardInput.Close()
 
