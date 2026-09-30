@@ -36,6 +36,20 @@
 
 $ErrorActionPreference = "Stop"
 
+# Windows PowerShell 5.1 usa páginas de códigos heredadas por defecto. Fuerza
+# UTF-8 para que tareas, logs e instrucciones con acentos o japonés no se
+# corrompan al cruzar procesos nativos.
+$AiDevUtf8NoBom = New-Object System.Text.UTF8Encoding($false)
+$OutputEncoding = $AiDevUtf8NoBom
+try {
+    [Console]::InputEncoding = $AiDevUtf8NoBom
+    [Console]::OutputEncoding = $AiDevUtf8NoBom
+}
+catch {
+    # Algunos hosts sin consola no permiten reemplazar estas propiedades; los
+    # archivos y procesos continúan usando las codificaciones explícitas.
+}
+
 function Confirm-AiDevAction {
     param([string]$Prompt)
 
@@ -50,7 +64,7 @@ function Confirm-AiDevAction {
 function Get-AiDevLogDirectory {
     param([string]$Path)
 
-    $GitPath = (git -C $Path rev-parse --git-dir 2>$null).Trim()
+    $GitPath = ((git -C $Path rev-parse --git-dir 2>$null) -join "").Trim()
     if ($LASTEXITCODE -ne 0 -or -not $GitPath) {
         throw "No se pudo determinar el directorio .git del proyecto."
     }
@@ -230,7 +244,7 @@ function Invoke-AiDevGitPush {
 function Get-RunStatePath {
     param([string]$Path)
 
-    $GitPath = (git -C $Path rev-parse --git-dir).Trim()
+    $GitPath = ((git -C $Path rev-parse --git-dir 2>$null) -join "").Trim()
 
     if ($LASTEXITCODE -ne 0 -or -not $GitPath) {
         throw "No se pudo determinar el directorio .git del proyecto."
@@ -342,7 +356,7 @@ function Remove-RunState {
 function Get-AiDevLockPath {
     param([string]$Path)
 
-    $GitPath = (git -C $Path rev-parse --git-dir 2>$null).Trim()
+    $GitPath = ((git -C $Path rev-parse --git-dir 2>$null) -join "").Trim()
     if ($LASTEXITCODE -ne 0 -or -not $GitPath) {
         throw "No se pudo determinar el directorio .git para crear el bloqueo."
     }
@@ -615,7 +629,7 @@ function Test-Project {
 
         $IndexMatchesExpectedTree = $false
         if ($State.expected_commit_tree) {
-            $CurrentIndexTree = (git -C $Path write-tree 2>$null).Trim()
+            $CurrentIndexTree = ((git -C $Path write-tree 2>$null) -join "").Trim()
             $IndexMatchesExpectedTree = (
                 $LASTEXITCODE -eq 0 -and
                 $CurrentIndexTree -eq [string]$State.expected_commit_tree
@@ -731,7 +745,7 @@ function Update-DefaultBranch {
         throw "No se pudo actualizar origin/$Branch."
     }
 
-    $CurrentBranch = (git -C $Path branch --show-current).Trim()
+    $CurrentBranch = ((git -C $Path branch --show-current) -join "").Trim()
     if ($CurrentBranch -ne $Branch) {
         git -C $Path checkout $Branch
         if ($LASTEXITCODE -ne 0) {
@@ -757,7 +771,7 @@ function New-TaskBranch {
     $RemoteBranchExists = [bool](git -C $Path ls-remote --heads origin $Branch)
 
     if ($BranchExists) {
-        $CurrentBranch = (git -C $Path branch --show-current).Trim()
+        $CurrentBranch = ((git -C $Path branch --show-current) -join "").Trim()
 
         if ($CurrentBranch -eq $Branch) {
             Write-Host "La rama $Branch ya es la rama actual. Se reutiliza para esta tarea." -ForegroundColor Yellow
@@ -992,15 +1006,30 @@ function Invoke-OpenCode {
     $ResolvedModel = if ($Model) { $Model } else { $AgentConfig.Model }
 
     $ResolvedCommand = (Get-Command $Cmd -ErrorAction Stop).Source
-    $Pwsh = (Get-Process -Id $PID).Path
-    $Wrapper = '& $args[0] run $args[1] --dir $args[2] --model $args[3]; exit $LASTEXITCODE'
-    $Arguments = @(
-        "-NoProfile", "-NonInteractive", "-Command", $Wrapper,
-        $ResolvedCommand, $Instruction, $Path, $ResolvedModel
-    )
+    $Executable = $ResolvedCommand
+    $Arguments = @("run", $Instruction, "--dir", $Path, "--model", $ResolvedModel)
+    $ExecutableExtension = [System.IO.Path]::GetExtension($Executable).ToLowerInvariant()
+    if ($ExecutableExtension -eq ".ps1") {
+        $Pwsh = (Get-Process -Id $PID).Path
+        $Arguments = @(
+            "-NoProfile",
+            "-NonInteractive",
+            "-ExecutionPolicy", "Bypass",
+            "-File", $Executable
+        ) + $Arguments
+        $Executable = $Pwsh
+    }
+    elseif ($ExecutableExtension -in @(".cmd", ".bat")) {
+        $CommandProcessor = if ($env:ComSpec) { $env:ComSpec } else { "cmd.exe" }
+        $BatchCommand = (@($Executable) + $Arguments | ForEach-Object {
+            ConvertTo-AiDevProcessArgument -Argument ([string]$_)
+        }) -join " "
+        $Arguments = @("/d", "/s", "/c", $BatchCommand)
+        $Executable = $CommandProcessor
+    }
 
     return Invoke-AiDevProcess `
-        -FilePath $Pwsh `
+        -FilePath $Executable `
         -Arguments $Arguments `
         -WorkingDirectory $Path `
         -TimeoutMinutes $TimeoutMinutes `
@@ -1055,11 +1084,24 @@ function Invoke-CustomAgent {
     }
 
     $Executable = $Resolved.Source
-    if ([System.IO.Path]::GetExtension($Executable) -in @(".cmd", ".bat", ".ps1")) {
+    $ExecutableExtension = [System.IO.Path]::GetExtension($Executable).ToLowerInvariant()
+    if ($ExecutableExtension -eq ".ps1") {
         $Pwsh = (Get-Process -Id $PID).Path
-        $Wrapper = '$commandPath = $args[0]; $commandArgs = @($args[1..($args.Count - 1)]); & $commandPath @commandArgs; exit $LASTEXITCODE'
-        $Arguments = @("-NoProfile", "-NonInteractive", "-Command", $Wrapper, $Executable) + $Arguments
+        $Arguments = @(
+            "-NoProfile",
+            "-NonInteractive",
+            "-ExecutionPolicy", "Bypass",
+            "-File", $Executable
+        ) + $Arguments
         $Executable = $Pwsh
+    }
+    elseif ($ExecutableExtension -in @(".cmd", ".bat")) {
+        $CommandProcessor = if ($env:ComSpec) { $env:ComSpec } else { "cmd.exe" }
+        $BatchCommand = (@($Executable) + $Arguments | ForEach-Object {
+            ConvertTo-AiDevProcessArgument -Argument ([string]$_)
+        }) -join " "
+        $Arguments = @("/d", "/s", "/c", $BatchCommand)
+        $Executable = $CommandProcessor
     }
 
     return Invoke-AiDevProcess `
@@ -1099,7 +1141,10 @@ function Test-PrChecksGreen {
     param([string]$PrNumber)
 
     $RawChecks = gh pr checks $PrNumber --json name,state 2>&1 | Out-String
-    if ($LASTEXITCODE -ne 0) {
+    $ChecksExitCode = $LASTEXITCODE
+    # gh usa exit 8 cuando todavía hay checks pendientes, aunque devuelve JSON
+    # válido que necesitamos interpretar.
+    if ($ChecksExitCode -notin @(0, 8)) {
         return @{ Green = $false; Reason = "No se pudo consultar el estado de los checks del PR #$PrNumber." }
     }
 
@@ -1134,7 +1179,7 @@ function Invoke-PrMerge {
         [switch]$Squash
     )
 
-    $State = (gh pr view $PrNumber --json mergeStateStatus --jq .mergeStateStatus).Trim()
+    $State = ((gh pr view $PrNumber --json mergeStateStatus --jq .mergeStateStatus) -join "").Trim()
 
     if ($LASTEXITCODE -ne 0) {
         throw "No se pudo consultar el estado de merge del PR #$PrNumber."
@@ -1160,7 +1205,7 @@ function Invoke-PrMerge {
     gh pr merge $PrNumber $Mode --delete-branch
     $MergeExitCode = $LASTEXITCODE
 
-    $PostMergeState = (gh pr view $PrNumber --json state --jq .state).Trim()
+    $PostMergeState = ((gh pr view $PrNumber --json state --jq .state) -join "").Trim()
     $PostMergeQueryExitCode = $LASTEXITCODE
 
     if ($PostMergeQueryExitCode -ne 0 -or -not $PostMergeState) {
@@ -1210,6 +1255,12 @@ if ($ProjectConfig) {
         $Model = [string]$ProjectConfig.model
     }
 }
+$ConfiguredValidations = @(
+    $ConfiguredValidations |
+        ForEach-Object { if ($null -ne $_) { ([string]$_).Trim() } } |
+        Where-Object { -not [string]::IsNullOrWhiteSpace($_) } |
+        Select-Object -Unique
+)
 
 if ($AgentTimeoutMinutes -lt 1 -or $AgentTimeoutMinutes -gt 1440) { throw "agentTimeoutMinutes debe estar entre 1 y 1440." }
 if ($CiTimeoutMinutes -lt 1 -or $CiTimeoutMinutes -gt 1440) { throw "ciTimeoutMinutes debe estar entre 1 y 1440." }
@@ -1430,7 +1481,7 @@ function Find-CompletedRunCommit {
         throw "El expected_commit_tree guardado no identifica un árbol válido."
     }
 
-    $Head = (git -C $Path rev-parse HEAD).Trim()
+    $Head = ((git -C $Path rev-parse HEAD) -join "").Trim()
     if ($LASTEXITCODE -ne 0) {
         throw "No se pudo determinar HEAD durante la recuperación."
     }
@@ -1461,7 +1512,7 @@ function Find-CompletedRunCommit {
     }
 
     $Candidate = $DirectChildren[0]
-    $CandidateTree = (git -C $Path rev-parse "$Candidate^{tree}").Trim()
+    $CandidateTree = ((git -C $Path rev-parse "$Candidate^{tree}") -join "").Trim()
 
     if ($LASTEXITCODE -ne 0) {
         throw "No se pudo leer el árbol del commit candidato de recuperación."
@@ -1479,17 +1530,17 @@ if ($Resume) {
     }
 
     $Task = $RunState.task
+    # Recupera también la intención remota cuando el proceso se interrumpió
+    # antes de actualizar la fase desde ready-to-commit a committed.
+    $Push = $Push -or [bool]$RunState.push_requested
+    $PR = $PR -or [bool]$RunState.pr_requested
+    $CI = $CI -or [bool]$RunState.ci_requested
+    $Merge = $Merge -or [bool]$RunState.merge_requested
     if ($RunState.phase -eq "merged" -and -not $UpdateDefault) {
         Write-Host ""
         Write-Host "El PR ya fue mergeado remotamente." -ForegroundColor Green
         Write-Host "Usa -Resume -UpdateDefault para actualizar la rama local." -ForegroundColor Yellow
         exit 5
-    }
-    if ($RunState.phase -in @("committed", "pushed", "pr-created", "ci-passed", "merged")) {
-        $Push = $Push -or [bool]$RunState.push_requested
-        $PR = $PR -or [bool]$RunState.pr_requested
-        $CI = $CI -or [bool]$RunState.ci_requested
-        $Merge = $Merge -or [bool]$RunState.merge_requested
     }
     if (
         $RunState.phase -in @("committed", "pushed", "pr-created", "ci-passed", "merged") `
@@ -1509,8 +1560,15 @@ if ($Resume) {
         Write-Host ""
         Write-Host "Se confirmó el commit recuperado: $RecoveredCommit" -ForegroundColor Green
         Write-Host "No se volverá a ejecutar el commit." -ForegroundColor Yellow
-        Remove-RunState -Path $ProjectPath
-        exit 0
+        $RunState.phase = "committed"
+        $RunState.commit_hash = [string]$RecoveredCommit
+        $RunState.branch = ((git -C $ProjectPath branch --show-current) -join "").Trim()
+        Write-RunState -Path $ProjectPath -State $RunState
+
+        if (-not ($Push -or $PR -or $CI -or $Merge)) {
+            Remove-RunState -Path $ProjectPath
+            exit 0
+        }
     }
 
     $TasksBeforeContent = $RunState.tasks_before_content
@@ -1526,7 +1584,7 @@ if ($Resume) {
 }
 else {
     $Task = Get-PendingTask -Path $ProjectPath
-    if ($Task) {
+    if ($Task -and -not ($Batch -or $Review)) {
     $TasksBeforeContent = [System.IO.File]::ReadAllText($TasksFile, [System.Text.Encoding]::UTF8)
     $TasksBeforeHash = (Get-FileHash $TasksFile -Algorithm SHA256).Hash
 
@@ -1540,7 +1598,7 @@ else {
         phase = "running"
         task_id = Get-AiDevTaskId -Task $Task
         task = $Task
-        base_commit = (git -C $ProjectPath rev-parse HEAD).Trim()
+        base_commit = ((git -C $ProjectPath rev-parse HEAD) -join "").Trim()
         tasks_before_content = $TasksBeforeContent
         tasks_before_hash = $TasksBeforeHash
         tasks_was_dirty = $TasksWasDirty
@@ -1560,7 +1618,7 @@ else {
 
 if ($Batch -or $Review) {
     $Header = if ($Batch) { "LOTE" } else { "REVIEW" }
-    $Action = if ($Batch) { "ejecuta cada tarea hasta el merge" } else { "deja cada tarea en PR con CI verde (sin merge)" }
+    $Action = if ($Batch) { "ejecuta cada tarea hasta el merge" } else { "deja la siguiente tarea en PR con CI verde (sin merge)" }
 
     Write-Host ""
     Write-Host "=== $Header ===" -ForegroundColor Cyan
@@ -1592,6 +1650,17 @@ if ($Batch -or $Review) {
         }
     }
 
+    $PowerShellHost = (Get-Process -Id $PID).Path
+    if ($Review) {
+        $ReviewTask = Get-PendingTask -Path $ProjectPath
+        if (-not $ReviewTask) {
+            Write-Host "No quedan tareas pendientes." -ForegroundColor Green
+            exit 0
+        }
+        & $PowerShellHost -NoProfile -File $PSCommandPath @ChildArgs
+        exit $LASTEXITCODE
+    }
+
     $LastHead = $null
     $Iterations = 0
     do {
@@ -1610,7 +1679,7 @@ if ($Batch -or $Review) {
         $Iterations++
         Write-Host ""
         Write-Host "=== ${Header}: procesando tarea #$Iterations ===" -ForegroundColor Yellow
-        pwsh -NoProfile -File $PSCommandPath @ChildArgs
+        & $PowerShellHost -NoProfile -File $PSCommandPath @ChildArgs
         if ($LASTEXITCODE -ne 0) {
             Write-Host ""
             Write-Host "El $Header se interrumpió (código $LASTEXITCODE)." -ForegroundColor Red
@@ -1624,7 +1693,20 @@ if ($MergePending) {
     Write-Host ""
     Write-Host "=== MERGE PENDIENTE ===" -ForegroundColor Cyan
 
-    $PrList = (gh pr list --state open --json number,headRefName,mergeStateStatus --jq '[.[] | select(.headRefName | startswith("ai-dev/"))]' | ConvertFrom-Json)
+    if (-not (Get-Command gh -ErrorAction SilentlyContinue)) {
+        throw "-MergePending requiere GitHub CLI (gh)."
+    }
+
+    $PrListJson = gh pr list --state open --json number,headRefName,mergeStateStatus --jq '[.[] | select(.headRefName | startswith("ai-dev/"))]' 2>&1 | Out-String
+    if ($LASTEXITCODE -ne 0) {
+        throw "No se pudo consultar la lista de PR pendientes: $($PrListJson.Trim())"
+    }
+    try {
+        $PrList = @($PrListJson | ConvertFrom-Json)
+    }
+    catch {
+        throw "GitHub devolvió una lista de PR no interpretable."
+    }
 
     if ($null -eq $PrList -or $PrList.Count -eq 0) {
         Write-Host "No hay PRs pendientes de la cola (rama ai-dev/*)." -ForegroundColor Yellow
@@ -1735,7 +1817,7 @@ if ($Push) {
 }
 
 if ($PR -and -not $Push) {
-    $CurrentBranch = (git -C $ProjectPath branch --show-current).Trim()
+    $CurrentBranch = ((git -C $ProjectPath branch --show-current) -join "").Trim()
     $RemoteBranch = git -C $ProjectPath ls-remote --heads origin $CurrentBranch
 
     if (-not $RemoteBranch) {
@@ -1782,7 +1864,7 @@ if ($Branch) {
     }
     New-TaskBranch -Path $ProjectPath -Branch $BranchName -DefaultBranch $DefaultBranch
     Write-Host "Rama creada desde origin/$DefaultBranch`: $BranchName" -ForegroundColor Green
-    $AfterBranch = (git -C $ProjectPath branch --show-current).Trim()
+    $AfterBranch = ((git -C $ProjectPath branch --show-current) -join "").Trim()
     if ($AfterBranch -ne $BranchName) {
         Write-Host "No se pudo usar la rama $BranchName. Revisa cambios sin commitear que bloqueen el checkout." -ForegroundColor Red
         exit 2
@@ -1961,8 +2043,14 @@ if ($Commit) {
         }
     }
 
-    if ($TasksWasDirty -and $TasksChangedByAgent -and -not $TaskCompletionOnly) {
-        throw "TASKS.md cambió durante la tarea de forma inesperada mientras ya tenía cambios preexistentes. Commit detenido para protegerlos."
+    if ($TasksChangedByAgent -and -not $TaskCompletionOnly) {
+        $TasksProtectionReason = if ($TasksWasDirty) {
+            "mientras ya tenía cambios preexistentes"
+        }
+        else {
+            "fuera de la marca de finalización permitida"
+        }
+        throw "TASKS.md cambió durante la tarea $TasksProtectionReason. Commit detenido para proteger la cola de trabajo."
     }
 
     if ($RunState.before_fingerprints) {
@@ -2002,7 +2090,7 @@ if ($Commit) {
             throw "No se pudo preparar TASKS.md."
         }
     }
-    $ExpectedCommitTree = (git -C $ProjectPath write-tree).Trim()
+    $ExpectedCommitTree = ((git -C $ProjectPath write-tree) -join "").Trim()
 
     if ($LASTEXITCODE -ne 0 -or -not $ExpectedCommitTree) {
         throw "No se pudo determinar el árbol esperado para el commit."
@@ -2054,8 +2142,8 @@ if ($Commit) {
         }
 
         $RunState.phase = "committed"
-        $RunState.commit_hash = (git -C $ProjectPath rev-parse HEAD).Trim()
-        $RunState.branch = (git -C $ProjectPath branch --show-current).Trim()
+        $RunState.commit_hash = ((git -C $ProjectPath rev-parse HEAD) -join "").Trim()
+        $RunState.branch = ((git -C $ProjectPath branch --show-current) -join "").Trim()
         Write-RunState -Path $ProjectPath -State $RunState
 
         Write-Host ""
@@ -2104,8 +2192,16 @@ if ($PR -or $CI -or $Merge) {
     Write-Host ""
     Write-Host "=== PR ===" -ForegroundColor Cyan
 
-    $HeadBranch = (git -C $ProjectPath branch --show-current).Trim()
-    $DefaultBranch = (gh repo view --json defaultBranchRef --jq .defaultBranchRef.name).Trim()
+    $HeadBranch = ((git -C $ProjectPath branch --show-current) -join "").Trim()
+    $DefaultBranch = ((gh repo view --json defaultBranchRef --jq .defaultBranchRef.name) -join "").Trim()
+    $DefaultBranchExitCode = $LASTEXITCODE
+
+    if (-not $HeadBranch) {
+        throw "No se puede operar con PR desde un HEAD separado; cambia a una rama local."
+    }
+    if ($DefaultBranchExitCode -ne 0 -or -not $DefaultBranch) {
+        throw "No se pudo determinar la rama por defecto del repositorio con GitHub CLI."
+    }
 
     if ($HeadBranch -eq $DefaultBranch) {
         Write-Host "La rama actual ($HeadBranch) es la rama por defecto. Usa -Branch para crear una rama de trabajo." -ForegroundColor Red
@@ -2155,6 +2251,7 @@ if ($PR -or $CI -or $Merge) {
         throw "La rama $HeadBranch ya tiene un PR cerrado (#$($HistoricalPr.number)). Revisa ese PR antes de crear otro."
     }
     elseif ($PR) {
+        $PrBodyFile = $null
         if ($Task) {
             $PrTitle = ($Task -split '\r?\n')[0].Trim()
             $PrBody = $Task
@@ -2183,16 +2280,9 @@ if ($PR -or $CI -or $Merge) {
             )
         }
 
-        if ($Task) {
-            $PrCreated = gh pr create `
-                "--base=$DefaultBranch" `
-                "--head=$HeadBranch" `
-                "--fill" `
-                "--body-file=$PrBodyFile"
-        }
-        else {
-            $PrCreated = gh @PrArgs
-        }
+        # Invocar siempre mediante un array conserva cada valor como un solo
+        # argumento, incluso cuando el título o las rutas contienen espacios.
+        $PrCreated = gh @PrArgs
         $PrCreateExitCode = $LASTEXITCODE
 
         if ($PrBodyFile -and (Test-Path $PrBodyFile)) {
@@ -2202,10 +2292,10 @@ if ($PR -or $CI -or $Merge) {
         if ($PrCreateExitCode -ne 0) {
             Write-Host ""
             Write-Host "No se pudo crear el PR." -ForegroundColor Red
-            exit $LASTEXITCODE
+            exit $PrCreateExitCode
         }
 
-        $PrNumber = (gh pr view $HeadBranch --json number --jq .number).Trim()
+        $PrNumber = ((gh pr view $HeadBranch --json number --jq .number) -join "").Trim()
 
         if ($LASTEXITCODE -ne 0 -or -not $PrNumber) {
             throw "El PR se creó, pero no se pudo determinar su número."
@@ -2261,7 +2351,8 @@ if (
     $PendingStates = @("PENDING", "QUEUED", "IN_PROGRESS", "WAITING", "REQUESTED")
     do {
         $RawChecks = gh pr checks $PrNumber --json name,state 2>&1 | Out-String
-        if ($LASTEXITCODE -ne 0) {
+        $ChecksExitCode = $LASTEXITCODE
+        if ($ChecksExitCode -notin @(0, 8)) {
             Write-Host "No se pudo consultar CI del PR #$PrNumber." -ForegroundColor Red
             exit 2
         }

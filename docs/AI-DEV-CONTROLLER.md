@@ -24,8 +24,12 @@ pwsh -File .\ai-dev.ps1 `
   -ProjectPath (Get-Location).Path `
   -Agent codex `
   -Branch -Commit -Push -PR -CI `
-  -ValidationCommand "npm test","npm run build"
+  -ValidationCommand @("npm test", "npm run build")
 ```
+
+En Windows PowerShell también puede sustituirse `pwsh` por
+`powershell -ExecutionPolicy Bypass`. El formato `@(...)` evita que los comandos de
+validación se interpreten accidentalmente como argumentos del agente.
 
 ## Lote desatendido
 
@@ -40,6 +44,12 @@ pwsh -File .\ai-dev.ps1 `
 
 `-Yes` (alias `-NonInteractive`) acepta las confirmaciones de commit, push y
 merge. Debe usarse únicamente en repositorios y tareas revisados.
+
+`-Batch` procesa secuencialmente toda la cola y fusiona cada PR antes de
+continuar, de modo que la rama por defecto siempre contiene el estado más
+reciente de `TASKS.md`. `-Review` procesa solamente la siguiente tarea y deja su
+PR con CI verde, sin fusionarlo; puede volver a ejecutarse después de revisar o
+fusionar ese PR.
 
 ## Recuperación
 
@@ -73,9 +83,20 @@ la instrucción se envía por la entrada estándar del proceso.
 - El agente se termina al alcanzar el timeout configurado.
 - CI tiene un tiempo máximo y nunca permite merge con checks pendientes o
   fallidos.
+- Los títulos, cuerpos y rutas con espacios se entregan a GitHub CLI como
+  argumentos separados, sin construir comandos mediante concatenación.
+- Una interrupción posterior a `git commit` reconoce el árbol ya confirmado y
+  continúa con las operaciones remotas solicitadas sin duplicar el commit.
+- `TASKS.md` solo puede cambiar en la casilla de la primera tarea pendiente;
+  cualquier otra modificación detiene el commit.
 
 ## Prueba del controlador
 
 ```powershell
 pwsh -NoProfile -File .\tests\ai-dev-controller-smoke.ps1
 ```
+
+La prueba crea un repositorio temporal y comprueba selección de tareas,
+`DryRun`, bloqueo concurrente, rechazo de staging, ejecución de un agente
+personalizado, validaciones, commit aislado, recuperación post-commit y limpieza
+del estado. No utiliza el repositorio de trabajo ni servicios remotos.
