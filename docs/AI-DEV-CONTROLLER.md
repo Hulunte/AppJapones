@@ -17,6 +17,12 @@ perfiles para ejecutar solo el agente, crear un commit local, preparar un PR,
 entregar y fusionar, o procesar toda la cola. `Simular` permite revisar los
 argumentos sin modificar el repositorio.
 
+La pestaña `Tareas y progreso` permite añadir tareas individualmente con
+título, objetivo y validación. La lista refleja todas las casillas de
+`TASKS.md`, permite cambiar una tarea entre pendiente y completada y mantiene
+visible el porcentaje global de avance. El progreso se actualiza también al
+terminar una ejecución del agente.
+
 Para instalarlo una sola vez y abrirlo desde el menu Inicio:
 
 ```powershell
@@ -125,6 +131,7 @@ siempre; cualquier agente adicional configurado en `agents` se agrega al panel.
 ```powershell
 pwsh -NoProfile -File .\tests\ai-dev-controller-smoke.ps1
 pwsh -NoProfile -File .\tests\ai-dev-ui-smoke.ps1
+pwsh -NoProfile -File .\tests\ai-dev-tasks-smoke.ps1
 ```
 
 La prueba crea un repositorio temporal y comprueba selección de tareas,

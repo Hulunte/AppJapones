@@ -8,6 +8,7 @@ $ErrorActionPreference = "Stop"
 $Files = @(
     "ai-dev.ps1",
     "ai-dev-ui.ps1",
+    "ai-dev-tasks.ps1",
     ".ai-dev.example.json"
 )
 

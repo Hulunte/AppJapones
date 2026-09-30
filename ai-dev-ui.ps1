@@ -1,6 +1,9 @@
 ﻿param(
     [string]$ControllerPath = (Join-Path $PSScriptRoot "ai-dev.ps1"),
     [string]$InitialProjectPath = "",
+    [string]$PreviewPath = "",
+    [ValidateSet("Execution", "Tasks")]
+    [string]$PreviewTab = "Execution",
     [switch]$ValidateOnly
 )
 
@@ -14,6 +17,11 @@ if ($env:OS -ne "Windows_NT") {
 if (-not (Test-Path -LiteralPath $ControllerPath -PathType Leaf)) {
     throw "No se encontró el controlador AI-DEV: $ControllerPath"
 }
+$TasksModulePath = Join-Path $PSScriptRoot "ai-dev-tasks.ps1"
+if (-not (Test-Path -LiteralPath $TasksModulePath -PathType Leaf)) {
+    throw "No se encontró el módulo de tareas: $TasksModulePath"
+}
+. $TasksModulePath
 
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
@@ -161,13 +169,95 @@ function Get-PendingTaskPreview {
 
     $TasksPath = Join-Path $ProjectPath "TASKS.md"
     if (-not (Test-Path -LiteralPath $TasksPath -PathType Leaf)) {
-        return [PSCustomObject]@{ Count = 0; Text = "No existe TASKS.md." }
+        return [PSCustomObject]@{ Count = 0; Total = 0; Completed = 0; Text = "No existe TASKS.md." }
     }
     $Content = [System.IO.File]::ReadAllText($TasksPath, [System.Text.Encoding]::UTF8)
-    $Matches = [regex]::Matches($Content, '(?m)^-\s*\[\s*\]\s*(.+)$')
+    $Tasks = @(Get-AiDevTasks -TasksPath $TasksPath)
+    $Pending = @($Tasks | Where-Object { -not $_.Completed })
     $First = [regex]::Match($Content, '(?ms)^-\s*\[\s*\]\s*(.+?)(?=\r?\n(?:-\s*\[[ xX]\]|#{1,6}\s)|\z)')
     $Text = if ($First.Success) { $First.Groups[1].Value.Trim() } else { "No hay tareas pendientes." }
-    return [PSCustomObject]@{ Count = $Matches.Count; Text = $Text }
+    return [PSCustomObject]@{
+        Count = $Pending.Count
+        Total = $Tasks.Count
+        Completed = @($Tasks | Where-Object Completed).Count
+        Text = $Text
+    }
+}
+
+function Refresh-TaskList {
+    param([string]$ProjectPath)
+
+    $TaskList.BeginUpdate()
+    try {
+        $TaskList.Items.Clear()
+        $TasksPath = Join-Path $ProjectPath "TASKS.md"
+        $Tasks = @(Get-AiDevTasks -TasksPath $TasksPath)
+        foreach ($Task in $Tasks) {
+            $Item = New-Object System.Windows.Forms.ListViewItem($Task.State)
+            $null = $Item.SubItems.Add($Task.Title)
+            $Item.Tag = $Task.Index
+            if ($Task.Completed) {
+                $Item.ForeColor = [System.Drawing.Color]::FromArgb(63, 126, 82)
+            }
+            $null = $TaskList.Items.Add($Item)
+        }
+    }
+    finally {
+        $TaskList.EndUpdate()
+    }
+}
+
+function Add-TaskFromEditor {
+    $ProjectPath = [string]$ProjectCombo.Text
+    if (-not (Test-Path -LiteralPath $ProjectPath -PathType Container)) {
+        [System.Windows.Forms.MessageBox]::Show("Selecciona primero una carpeta de proyecto válida.", "AI-DEV") | Out-Null
+        return
+    }
+    try {
+        Add-AiDevTask `
+            -TasksPath (Join-Path $ProjectPath "TASKS.md") `
+            -Title $TaskTitleText.Text `
+            -Objective $TaskObjectiveText.Text `
+            -Validation $TaskValidationText.Text
+        $TaskTitleText.Clear()
+        $TaskObjectiveText.Clear()
+        $TaskValidationText.Clear()
+        Refresh-Project
+        $MainTabs.SelectedTab = $TasksTab
+        if ($TaskList.Items.Count -gt 0) {
+            $LastItem = $TaskList.Items[$TaskList.Items.Count - 1]
+            $LastItem.Selected = $true
+            $LastItem.EnsureVisible()
+        }
+        $TaskTitleText.Focus()
+    }
+    catch {
+        [System.Windows.Forms.MessageBox]::Show($_.Exception.Message, "AI-DEV") | Out-Null
+    }
+}
+
+function Set-SelectedTaskCompletion {
+    param([bool]$Completed)
+
+    if ($TaskList.SelectedItems.Count -ne 1) {
+        [System.Windows.Forms.MessageBox]::Show("Selecciona una tarea de la lista.", "AI-DEV") | Out-Null
+        return
+    }
+    try {
+        $SelectedIndex = [int]$TaskList.SelectedItems[0].Tag
+        Set-AiDevTaskCompletion `
+            -TasksPath (Join-Path ([string]$ProjectCombo.Text) "TASKS.md") `
+            -Index $SelectedIndex `
+            -Completed $Completed
+        Refresh-Project
+        if ($SelectedIndex -lt $TaskList.Items.Count) {
+            $TaskList.Items[$SelectedIndex].Selected = $true
+            $TaskList.Items[$SelectedIndex].EnsureVisible()
+        }
+    }
+    catch {
+        [System.Windows.Forms.MessageBox]::Show($_.Exception.Message, "AI-DEV") | Out-Null
+    }
 }
 
 function Refresh-ModelOptions {
@@ -227,6 +317,10 @@ function Refresh-Project {
     if (-not (Test-Path -LiteralPath $ProjectPath -PathType Container)) {
         $TaskPreview.Text = "Selecciona una carpeta de proyecto válida."
         $ProjectStatusLabel.Text = "Proyecto no disponible"
+        $ProgressSummaryLabel.Text = "Progreso: sin proyecto"
+        $TaskProgressBar.Maximum = 1
+        $TaskProgressBar.Value = 0
+        $TaskList.Items.Clear()
         return
     }
     $ProjectPath = (Resolve-Path -LiteralPath $ProjectPath).Path
@@ -236,6 +330,11 @@ function Refresh-Project {
     $Preview = Get-PendingTaskPreview -ProjectPath $ProjectPath
     $TaskPreview.Text = $Preview.Text
     $ProjectStatusLabel.Text = "Tareas pendientes: $($Preview.Count)"
+    $TaskProgressBar.Maximum = [Math]::Max(1, $Preview.Total)
+    $TaskProgressBar.Value = [Math]::Min($Preview.Completed, $TaskProgressBar.Maximum)
+    $Percentage = if ($Preview.Total -gt 0) { [Math]::Round(($Preview.Completed * 100.0) / $Preview.Total) } else { 0 }
+    $ProgressSummaryLabel.Text = "Progreso: $($Preview.Completed) de $($Preview.Total) completadas ($Percentage%)"
+    Refresh-TaskList -ProjectPath $ProjectPath
 
     $CurrentAgent = [string]$AgentCombo.Text
     $AgentCombo.Items.Clear()
@@ -263,6 +362,7 @@ function Refresh-Project {
 
     $PreferredAgent = if ($Config -and $Config.ui.defaultAgent) { [string]$Config.ui.defaultAgent } else { $CurrentAgent }
     if (-not $PreferredAgent) { $PreferredAgent = "codex" }
+    if ($PreferredAgent -ne $CurrentAgent) { $ModelCombo.Text = "" }
     $AgentCombo.Text = $PreferredAgent
     Refresh-ModelOptions
     if ($Config -and $Config.ui.defaultModel) { $ModelCombo.Text = [string]$Config.ui.defaultModel }
@@ -317,6 +417,9 @@ function Set-RunningState {
     $DryRunButton.Enabled = -not $Running
     $ResumeButton.Enabled = -not $Running
     $StopButton.Enabled = $Running
+    $AddTaskButton.Enabled = -not $Running
+    $CompleteTaskButton.Enabled = -not $Running
+    $PendingTaskButton.Enabled = -not $Running
     if ($Running) { $RunStatusLabel.Text = "Ejecución activa" }
 }
 
@@ -481,8 +584,22 @@ $Form.Controls.Add($RefreshButton)
 
 $ProjectStatusLabel = New-Object System.Windows.Forms.Label
 $ProjectStatusLabel.Location = New-Object System.Drawing.Point(22, 112)
-$ProjectStatusLabel.Size = New-Object System.Drawing.Size(300, 22)
+$ProjectStatusLabel.Size = New-Object System.Drawing.Size(270, 22)
 $Form.Controls.Add($ProjectStatusLabel)
+
+$ProgressSummaryLabel = New-Object System.Windows.Forms.Label
+$ProgressSummaryLabel.Text = "Progreso: 0 de 0 completadas (0%)"
+$ProgressSummaryLabel.Location = New-Object System.Drawing.Point(304, 112)
+$ProgressSummaryLabel.Size = New-Object System.Drawing.Size(330, 22)
+$Form.Controls.Add($ProgressSummaryLabel)
+
+$TaskProgressBar = New-Object System.Windows.Forms.ProgressBar
+$TaskProgressBar.Location = New-Object System.Drawing.Point(640, 112)
+$TaskProgressBar.Size = New-Object System.Drawing.Size(440, 18)
+$TaskProgressBar.Anchor = "Top,Left,Right"
+$TaskProgressBar.Minimum = 0
+$TaskProgressBar.Maximum = 1
+$Form.Controls.Add($TaskProgressBar)
 
 $TaskPreview = New-Object System.Windows.Forms.TextBox
 $TaskPreview.Location = New-Object System.Drawing.Point(22, 136)
@@ -538,7 +655,7 @@ $Form.Controls.Add($ProfileLabel)
 
 $ProfileCombo = New-Object System.Windows.Forms.ComboBox
 $ProfileCombo.Location = New-Object System.Drawing.Point(670, 262)
-$ProfileCombo.Size = New-Object System.Drawing.Size(230, 28)
+$ProfileCombo.Size = New-Object System.Drawing.Size(205, 28)
 $ProfileCombo.DropDownStyle = "DropDownList"
 foreach ($Profile in @("Solo agente", "Commit local", "PR completo", "Entrega automática", "Lote automático", "Personalizado")) {
     $null = $ProfileCombo.Items.Add($Profile)
@@ -549,7 +666,7 @@ $Form.Controls.Add($ProfileCombo)
 $ConfigButton = New-Object System.Windows.Forms.Button
 $ConfigButton.Text = "Configurar proyecto"
 $ConfigButton.Location = New-Object System.Drawing.Point(910, 260)
-$ConfigButton.Size = New-Object System.Drawing.Size(170, 30)
+$ConfigButton.Size = New-Object System.Drawing.Size(150, 30)
 $ConfigButton.Anchor = "Top,Right"
 $Form.Controls.Add($ConfigButton)
 
@@ -641,6 +758,176 @@ $LogBox.ForeColor = [System.Drawing.Color]::FromArgb(225, 230, 238)
 $LogBox.Font = New-Object System.Drawing.Font("Consolas", 9)
 $Form.Controls.Add($LogBox)
 
+$MainTabs = New-Object System.Windows.Forms.TabControl
+$MainTabs.Location = New-Object System.Drawing.Point(22, 136)
+$MainTabs.Size = New-Object System.Drawing.Size(1058, 594)
+$MainTabs.Anchor = "Top,Bottom,Left,Right"
+$Form.Controls.Add($MainTabs)
+
+$ExecutionTab = New-Object System.Windows.Forms.TabPage
+$ExecutionTab.Text = "Ejecución"
+$ExecutionTab.BackColor = [System.Drawing.Color]::FromArgb(246, 248, 251)
+$MainTabs.TabPages.Add($ExecutionTab)
+
+$TasksTab = New-Object System.Windows.Forms.TabPage
+$TasksTab.Text = "Tareas y progreso"
+$TasksTab.BackColor = [System.Drawing.Color]::FromArgb(246, 248, 251)
+$MainTabs.TabPages.Add($TasksTab)
+
+$ExecutionLayout = @(
+    @{ Control = $TaskPreview; X = 8; Y = 8; Width = 1026; Height = 84; Anchor = "Top,Left,Right" },
+    @{ Control = $AgentLabel; X = 8; Y = 103; Anchor = "Top,Left" },
+    @{ Control = $AgentCombo; X = 8; Y = 123; Anchor = "Top,Left" },
+    @{ Control = $ModelLabel; X = 202; Y = 103; Anchor = "Top,Left" },
+    @{ Control = $ModelCombo; X = 202; Y = 123; Anchor = "Top,Left" },
+    @{ Control = $SaveModelButton; X = 430; Y = 121; Anchor = "Top,Left" },
+    @{ Control = $FindModelsButton; X = 543; Y = 121; Anchor = "Top,Left" },
+    @{ Control = $ProfileLabel; X = 656; Y = 103; Anchor = "Top,Left" },
+    @{ Control = $ProfileCombo; X = 656; Y = 123; Anchor = "Top,Left" },
+    @{ Control = $ConfigButton; X = 896; Y = 121; Anchor = "Top,Right" },
+    @{ Control = $ActionsPanel; X = 8; Y = 163; Width = 1026; Height = 34; Anchor = "Top,Left,Right" },
+    @{ Control = $ValidationLabel; X = 8; Y = 199; Width = 1026; Height = 22; Anchor = "Top,Left,Right" },
+    @{ Control = $RunButton; X = 8; Y = 227; Anchor = "Top,Left" },
+    @{ Control = $PlanButton; X = 126; Y = 227; Anchor = "Top,Left" },
+    @{ Control = $DryRunButton; X = 234; Y = 227; Anchor = "Top,Left" },
+    @{ Control = $DoctorButton; X = 342; Y = 227; Anchor = "Top,Left" },
+    @{ Control = $ResumeButton; X = 460; Y = 227; Anchor = "Top,Left" },
+    @{ Control = $StopButton; X = 568; Y = 227; Anchor = "Top,Left" },
+    @{ Control = $RunStatusLabel; X = 686; Y = 235; Width = 340; Height = 22; Anchor = "Top,Left,Right" },
+    @{ Control = $LogBox; X = 8; Y = 271; Width = 1026; Height = 276; Anchor = "Top,Bottom,Left,Right" }
+)
+foreach ($Layout in $ExecutionLayout) {
+    $Control = $Layout.Control
+    $ExecutionTab.Controls.Add($Control)
+    $Control.Location = New-Object System.Drawing.Point($Layout.X, $Layout.Y)
+    if ($Layout.ContainsKey("Width")) {
+        $Control.Size = New-Object System.Drawing.Size($Layout.Width, $Layout.Height)
+    }
+    $Control.Anchor = $Layout.Anchor
+}
+
+$TaskList = New-Object System.Windows.Forms.ListView
+$TaskList.Location = New-Object System.Drawing.Point(8, 8)
+$TaskList.Size = New-Object System.Drawing.Size(1026, 318)
+$TaskList.Anchor = "None"
+$TaskList.View = "Details"
+$TaskList.FullRowSelect = $true
+$TaskList.GridLines = $true
+$TaskList.HideSelection = $false
+$null = $TaskList.Columns.Add("Estado", 120)
+$null = $TaskList.Columns.Add("Tarea", 850)
+$TasksTab.Controls.Add($TaskList)
+
+$TaskEditorGroup = New-Object System.Windows.Forms.GroupBox
+$TaskEditorGroup.Text = "Añadir una tarea"
+$TaskEditorGroup.Location = New-Object System.Drawing.Point(8, 338)
+$TaskEditorGroup.Size = New-Object System.Drawing.Size(1026, 205)
+$TaskEditorGroup.Anchor = "None"
+$TasksTab.Controls.Add($TaskEditorGroup)
+
+$TaskTitleLabel = New-Object System.Windows.Forms.Label
+$TaskTitleLabel.Text = "Título"
+$TaskTitleLabel.Location = New-Object System.Drawing.Point(14, 29)
+$TaskTitleLabel.AutoSize = $true
+$TaskEditorGroup.Controls.Add($TaskTitleLabel)
+
+$TaskTitleText = New-Object System.Windows.Forms.TextBox
+$TaskTitleText.Location = New-Object System.Drawing.Point(112, 25)
+$TaskTitleText.Size = New-Object System.Drawing.Size(895, 25)
+$TaskTitleText.Anchor = "Top,Left,Right"
+$TaskEditorGroup.Controls.Add($TaskTitleText)
+
+$TaskObjectiveLabel = New-Object System.Windows.Forms.Label
+$TaskObjectiveLabel.Text = "Objetivo"
+$TaskObjectiveLabel.Location = New-Object System.Drawing.Point(14, 63)
+$TaskObjectiveLabel.AutoSize = $true
+$TaskEditorGroup.Controls.Add($TaskObjectiveLabel)
+
+$TaskObjectiveText = New-Object System.Windows.Forms.TextBox
+$TaskObjectiveText.Location = New-Object System.Drawing.Point(112, 59)
+$TaskObjectiveText.Size = New-Object System.Drawing.Size(895, 25)
+$TaskObjectiveText.Anchor = "Top,Left,Right"
+$TaskEditorGroup.Controls.Add($TaskObjectiveText)
+
+$TaskValidationLabel = New-Object System.Windows.Forms.Label
+$TaskValidationLabel.Text = "Validación"
+$TaskValidationLabel.Location = New-Object System.Drawing.Point(14, 97)
+$TaskValidationLabel.AutoSize = $true
+$TaskEditorGroup.Controls.Add($TaskValidationLabel)
+
+$TaskValidationText = New-Object System.Windows.Forms.TextBox
+$TaskValidationText.Location = New-Object System.Drawing.Point(112, 93)
+$TaskValidationText.Size = New-Object System.Drawing.Size(895, 25)
+$TaskValidationText.Anchor = "Top,Left,Right"
+$TaskEditorGroup.Controls.Add($TaskValidationText)
+
+$AddTaskButton = New-Object System.Windows.Forms.Button
+$AddTaskButton.Text = "Añadir a la lista"
+$AddTaskButton.Location = New-Object System.Drawing.Point(14, 145)
+$AddTaskButton.Size = New-Object System.Drawing.Size(135, 34)
+$AddTaskButton.BackColor = [System.Drawing.Color]::FromArgb(31, 111, 235)
+$AddTaskButton.ForeColor = [System.Drawing.Color]::White
+$AddTaskButton.FlatStyle = "Flat"
+$TaskEditorGroup.Controls.Add($AddTaskButton)
+
+$CompleteTaskButton = New-Object System.Windows.Forms.Button
+$CompleteTaskButton.Text = "Marcar completada"
+$CompleteTaskButton.Location = New-Object System.Drawing.Point(159, 145)
+$CompleteTaskButton.Size = New-Object System.Drawing.Size(150, 34)
+$TaskEditorGroup.Controls.Add($CompleteTaskButton)
+
+$PendingTaskButton = New-Object System.Windows.Forms.Button
+$PendingTaskButton.Text = "Marcar pendiente"
+$PendingTaskButton.Location = New-Object System.Drawing.Point(319, 145)
+$PendingTaskButton.Size = New-Object System.Drawing.Size(140, 34)
+$TaskEditorGroup.Controls.Add($PendingTaskButton)
+
+$OpenTasksButton = New-Object System.Windows.Forms.Button
+$OpenTasksButton.Text = "Abrir TASKS.md"
+$OpenTasksButton.Location = New-Object System.Drawing.Point(469, 145)
+$OpenTasksButton.Size = New-Object System.Drawing.Size(130, 34)
+$TaskEditorGroup.Controls.Add($OpenTasksButton)
+
+$RefreshTasksButton = New-Object System.Windows.Forms.Button
+$RefreshTasksButton.Text = "Actualizar lista"
+$RefreshTasksButton.Location = New-Object System.Drawing.Point(609, 145)
+$RefreshTasksButton.Size = New-Object System.Drawing.Size(125, 34)
+$TaskEditorGroup.Controls.Add($RefreshTasksButton)
+
+function Update-ExecutionTabLayout {
+    $Width = [Math]::Max(760, $ExecutionTab.ClientSize.Width)
+    $Height = [Math]::Max(480, $ExecutionTab.ClientSize.Height)
+    $TaskPreview.Width = $Width - 16
+    $ConfigButton.Left = $Width - 158
+    $ActionsPanel.Width = $Width - 16
+    $ValidationLabel.Width = $Width - 16
+    $RunStatusLabel.Width = [Math]::Max(120, $Width - $RunStatusLabel.Left - 8)
+    $LogBox.Width = $Width - 16
+    $LogBox.Height = [Math]::Max(160, $Height - $LogBox.Top - 8)
+}
+
+function Update-TasksTabLayout {
+    $Width = [Math]::Max(760, $TasksTab.ClientSize.Width)
+    $Height = [Math]::Max(480, $TasksTab.ClientSize.Height)
+    $EditorHeight = 205
+    $EditorTop = $Height - $EditorHeight - 8
+    $TaskList.Location = New-Object System.Drawing.Point(8, 8)
+    $TaskList.Size = New-Object System.Drawing.Size(($Width - 16), ($EditorTop - 16))
+    $TaskEditorGroup.Location = New-Object System.Drawing.Point(8, $EditorTop)
+    $TaskEditorGroup.Size = New-Object System.Drawing.Size(($Width - 16), $EditorHeight)
+    $TaskTitleText.Width = $TaskEditorGroup.ClientSize.Width - 131
+    $TaskObjectiveText.Width = $TaskEditorGroup.ClientSize.Width - 131
+    $TaskValidationText.Width = $TaskEditorGroup.ClientSize.Width - 131
+    if ($TaskList.Columns.Count -ge 2) {
+        $TaskList.Columns[1].Width = [Math]::Max(300, $TaskList.ClientSize.Width - 145)
+    }
+}
+
+$ExecutionTab.Add_Resize({ Update-ExecutionTabLayout })
+$TasksTab.Add_Resize({ Update-TasksTabLayout })
+Update-ExecutionTabLayout
+Update-TasksTabLayout
+
 $OutputTimer = New-Object System.Windows.Forms.Timer
 $OutputTimer.Interval = 150
 $OutputTimer.Add_Tick({
@@ -723,9 +1010,36 @@ $InitializeButton.Add_Click({
 })
 
 $RefreshButton.Add_Click({ Refresh-Project })
+$RefreshTasksButton.Add_Click({ Refresh-Project })
+$AddTaskButton.Add_Click({ Add-TaskFromEditor })
+$TaskValidationText.Add_KeyDown({
+    if ($_.KeyCode -eq "Enter") {
+        $_.SuppressKeyPress = $true
+        Add-TaskFromEditor
+    }
+})
+$CompleteTaskButton.Add_Click({ Set-SelectedTaskCompletion -Completed $true })
+$PendingTaskButton.Add_Click({ Set-SelectedTaskCompletion -Completed $false })
+$TaskList.Add_DoubleClick({
+    if ($TaskList.SelectedItems.Count -eq 1) {
+        $SelectedState = [string]$TaskList.SelectedItems[0].SubItems[0].Text
+        Set-SelectedTaskCompletion -Completed ($SelectedState -ne "Completada")
+    }
+})
+$OpenTasksButton.Add_Click({
+    $TasksPath = Join-Path ([string]$ProjectCombo.Text) "TASKS.md"
+    if (-not (Test-Path -LiteralPath $TasksPath -PathType Leaf)) {
+        [System.Windows.Forms.MessageBox]::Show("Inicializa el proyecto para crear TASKS.md.", "AI-DEV") | Out-Null
+        return
+    }
+    Start-Process notepad.exe -ArgumentList ('"{0}"' -f $TasksPath)
+})
 $ProjectCombo.Add_SelectionChangeCommitted({ Refresh-Project })
 $ProjectCombo.Add_KeyDown({ if ($_.KeyCode -eq "Enter") { Refresh-Project } })
-$AgentCombo.Add_SelectedIndexChanged({ Refresh-ModelOptions })
+$AgentCombo.Add_SelectedIndexChanged({
+    $ModelCombo.Text = ""
+    Refresh-ModelOptions
+})
 $ProfileCombo.Add_SelectedIndexChanged({ Set-Profile })
 $SaveModelButton.Add_Click({
     Add-ModelOption -Agent ([string]$AgentCombo.Text) -Model ([string]$ModelCombo.Text)
@@ -781,9 +1095,29 @@ else { (Get-Location).Path }
 $ProjectCombo.Text = $StartProject
 $AgentCombo.Items.AddRange(@("codex", "opencode"))
 $AgentCombo.Text = if ($Saved -and $Saved.selectedAgent) { [string]$Saved.selectedAgent } else { "codex" }
-$ModelCombo.Text = if ($Saved -and $Saved.selectedModel) { [string]$Saved.selectedModel } else { "" }
+$SavedModel = if ($Saved -and $Saved.selectedModel) { [string]$Saved.selectedModel } else { "" }
+$ModelCombo.Text = if ($SavedModel -and @($script:ModelsByAgent[[string]$AgentCombo.Text]) -contains $SavedModel) { $SavedModel } else { "" }
 $ProfileCombo.Text = if ($Saved -and $Saved.selectedProfile -and $ProfileCombo.Items -contains $Saved.selectedProfile) { [string]$Saved.selectedProfile } else { "Commit local" }
 Set-Profile
 Refresh-Project
+
+if ($PreviewPath) {
+    $PreviewDirectory = Split-Path -Parent $PreviewPath
+    if ($PreviewDirectory) { $null = New-Item -ItemType Directory -Path $PreviewDirectory -Force }
+    if ($PreviewTab -eq "Tasks") { $MainTabs.SelectedTab = $TasksTab }
+    $Form.Show()
+    [System.Windows.Forms.Application]::DoEvents()
+    $Bitmap = New-Object System.Drawing.Bitmap($Form.Width, $Form.Height)
+    try {
+        $Form.DrawToBitmap($Bitmap, (New-Object System.Drawing.Rectangle(0, 0, $Form.Width, $Form.Height)))
+        $Bitmap.Save($PreviewPath, [System.Drawing.Imaging.ImageFormat]::Png)
+    }
+    finally {
+        $Bitmap.Dispose()
+        $Form.Close()
+    }
+    Write-Output "AI_DEV_UI_PREVIEW_OK=$PreviewPath"
+    exit 0
+}
 
 [System.Windows.Forms.Application]::Run($Form)
