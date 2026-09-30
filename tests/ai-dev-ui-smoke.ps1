@@ -27,9 +27,16 @@ try {
         -InstallDirectory $InstallRoot `
         -NoStartMenuShortcut | Out-Null
     Assert-True ($LASTEXITCODE -eq 0) "El instalador local debe terminar correctamente."
-    foreach ($Expected in @("ai-dev.ps1", "ai-dev-ui.ps1", "ai-dev-tasks.ps1", ".ai-dev.example.json", "Abrir AI-DEV Dashboard.cmd")) {
+    foreach ($Expected in @("ai-dev.ps1", "ai-dev-ui.ps1", "ai-dev-ui-launcher.ps1", "ai-dev-tasks.ps1", ".ai-dev.example.json", "Abrir AI-DEV Dashboard.cmd")) {
         Assert-True (Test-Path -LiteralPath (Join-Path $InstallRoot $Expected) -PathType Leaf) "Falta $Expected en la instalacion."
     }
+    $LauncherPreviewPath = Join-Path $InstallRoot "launcher-preview.png"
+    $Launcher = & powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File (Join-Path $InstallRoot "ai-dev-ui-launcher.ps1") `
+        -ControllerPath (Join-Path $InstallRoot "ai-dev.ps1") `
+        -InitialProjectPath (Split-Path $PSScriptRoot -Parent) `
+        -PreviewPath $LauncherPreviewPath 2>&1 | Out-String
+    Assert-True ($LASTEXITCODE -eq 0) "El lanzador debe iniciar la interfaz."
+    Assert-True (($Launcher -match "AI_DEV_UI_PREVIEW_OK") -and (Test-Path -LiteralPath $LauncherPreviewPath -PathType Leaf)) "El lanzador debe delegar correctamente."
     $LauncherContent = [System.IO.File]::ReadAllText((Join-Path $InstallRoot "Abrir AI-DEV Dashboard.cmd"))
     Assert-True ($LauncherContent -match "WindowStyle Hidden") "El lanzador debe ocultar la consola auxiliar."
 

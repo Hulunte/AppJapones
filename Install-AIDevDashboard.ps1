@@ -8,6 +8,7 @@ $ErrorActionPreference = "Stop"
 $Files = @(
     "ai-dev.ps1",
     "ai-dev-ui.ps1",
+    "ai-dev-ui-launcher.ps1",
     "ai-dev-tasks.ps1",
     ".ai-dev.example.json"
 )
@@ -27,7 +28,7 @@ foreach ($File in $Files) {
 $LauncherPath = Join-Path $InstallDirectory "Abrir AI-DEV Dashboard.cmd"
 $Launcher = @"
 @echo off
-start "" powershell.exe -NoProfile -STA -WindowStyle Hidden -ExecutionPolicy Bypass -File "$InstallDirectory\ai-dev-ui.ps1"
+start "" powershell.exe -NoProfile -STA -WindowStyle Hidden -ExecutionPolicy Bypass -File "$InstallDirectory\ai-dev-ui-launcher.ps1"
 "@
 [System.IO.File]::WriteAllText($LauncherPath, $Launcher, [System.Text.Encoding]::ASCII)
 
@@ -39,7 +40,7 @@ function New-AiDevShortcut {
     }
     $Shortcut = $script:ShortcutShell.CreateShortcut($Path)
     $Shortcut.TargetPath = $PowerShellPath
-    $Shortcut.Arguments = "-NoProfile -STA -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$InstallDirectory\ai-dev-ui.ps1`""
+    $Shortcut.Arguments = "-NoProfile -STA -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$InstallDirectory\ai-dev-ui-launcher.ps1`""
     $Shortcut.WorkingDirectory = $InstallDirectory
     $Shortcut.Description = "AI-DEV Dashboard"
     $Shortcut.Save()

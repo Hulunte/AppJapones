@@ -56,14 +56,23 @@ if ($UI) {
         throw "La interfaz gráfica de AI-DEV está disponible únicamente en Windows."
     }
     $UiScript = Join-Path $PSScriptRoot "ai-dev-ui.ps1"
+    $UiLauncher = Join-Path $PSScriptRoot "ai-dev-ui-launcher.ps1"
     if (-not (Test-Path -LiteralPath $UiScript)) {
         throw "No se encontró la interfaz gráfica: $UiScript"
     }
     $UiHostCommand = Get-Command powershell.exe -ErrorAction SilentlyContinue
     $UiHost = if ($UiHostCommand) { $UiHostCommand.Source } else { (Get-Process -Id $PID).Path }
-    & $UiHost -NoProfile -STA -ExecutionPolicy Bypass -File $UiScript `
-        -ControllerPath $PSCommandPath `
-        -InitialProjectPath $ProjectPath
+    if (Test-Path -LiteralPath $UiLauncher -PathType Leaf) {
+        & $UiHost -NoProfile -STA -ExecutionPolicy Bypass -File $UiLauncher `
+            -UiPath $UiScript `
+            -ControllerPath $PSCommandPath `
+            -InitialProjectPath $ProjectPath
+    }
+    else {
+        & $UiHost -NoProfile -STA -ExecutionPolicy Bypass -File $UiScript `
+            -ControllerPath $PSCommandPath `
+            -InitialProjectPath $ProjectPath
+    }
     exit $LASTEXITCODE
 }
 
