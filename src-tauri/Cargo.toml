@@ -1,6 +1,6 @@
 [package]
 name = "app-japones"
-version = "0.1.1"
+version = "0.1.2"
 description = "Aplicación de escritorio para estudiar kanji"
 authors = ["App Japonés"]
 edition = "2021"
