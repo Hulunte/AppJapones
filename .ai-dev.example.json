@@ -5,6 +5,15 @@
   "ciPollSeconds": 10,
   "maxRetries": 2,
   "retryDelaySeconds": 5,
+  "ui": {
+    "defaultAgent": "codex",
+    "defaultModel": "",
+    "defaultProfile": "Commit local",
+    "models": {
+      "codex": [],
+      "opencode": []
+    }
+  },
   "agents": {
     "custom-agent": {
       "command": "custom-agent",

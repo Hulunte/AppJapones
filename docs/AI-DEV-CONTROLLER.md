@@ -3,6 +3,32 @@
 `ai-dev.ps1` procesa la primera tarea pendiente de `TASKS.md`, ejecuta un
 agente y puede continuar hasta commit, push, PR, CI y merge.
 
+## Interfaz grafica
+
+Para trabajar sin memorizar los parametros del controlador:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\ai-dev.ps1 -UI
+```
+
+El panel permite elegir proyecto, agente, modelo y un perfil de ejecucion;
+muestra la primera tarea pendiente y transmite el log en tiempo real. Incluye
+perfiles para ejecutar solo el agente, crear un commit local, preparar un PR,
+entregar y fusionar, o procesar toda la cola. `Simular` permite revisar los
+argumentos sin modificar el repositorio.
+
+Para instalarlo una sola vez y abrirlo desde el menu Inicio:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\Install-AIDevDashboard.ps1 -DesktopShortcut
+```
+
+El selector de modelo es editable. Los identificadores guardados se conservan
+por agente y tambien pueden declararse en `ui.models` dentro de
+`.ai-dev.json`. Esto permite usar los nombres exactos que exponga cada
+instalacion de OpenCode sin codificarlos en el controlador. Al elegir OpenCode,
+el boton `Detectar` consulta el CLI local y llena la lista automaticamente.
+
 ## Diagnóstico
 
 ```powershell
@@ -71,6 +97,10 @@ También se pueden registrar agentes adicionales en `agents`. Los argumentos
 aceptan `{project}`, `{model}` y `{instruction}`. Si `{instruction}` no aparece,
 la instrucción se envía por la entrada estándar del proceso.
 
+La seccion opcional `ui` admite `defaultAgent`, `defaultModel`,
+`defaultProfile` y listas de modelos por agente. `codex` y `opencode` aparecen
+siempre; cualquier agente adicional configurado en `agents` se agrega al panel.
+
 ## Reglas de seguridad
 
 - No se inicia una tarea si existe cualquier archivo en staging.
@@ -94,6 +124,7 @@ la instrucción se envía por la entrada estándar del proceso.
 
 ```powershell
 pwsh -NoProfile -File .\tests\ai-dev-controller-smoke.ps1
+pwsh -NoProfile -File .\tests\ai-dev-ui-smoke.ps1
 ```
 
 La prueba crea un repositorio temporal y comprueba selección de tareas,

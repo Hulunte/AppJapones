@@ -1,0 +1,35 @@
+param(
+    [string]$UiPath = (Join-Path (Split-Path $PSScriptRoot -Parent) "ai-dev-ui.ps1"),
+    [string]$InstallerPath = (Join-Path (Split-Path $PSScriptRoot -Parent) "Install-AIDevDashboard.ps1")
+)
+
+$ErrorActionPreference = "Stop"
+$InstallRoot = Join-Path ([System.IO.Path]::GetTempPath()) "ai-dev-ui-$([System.Guid]::NewGuid().ToString('N'))"
+
+function Assert-True {
+    param([bool]$Condition, [string]$Message)
+    if (-not $Condition) { throw "ASSERTION FAILED: $Message" }
+}
+
+try {
+    $Validation = & powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File $UiPath -ValidateOnly 2>&1 | Out-String
+    Assert-True ($LASTEXITCODE -eq 0) "La interfaz debe superar ValidateOnly."
+    Assert-True ($Validation -match "AI_DEV_UI_VALIDATION_OK") "La interfaz debe emitir su marca de validacion."
+
+    & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $InstallerPath `
+        -InstallDirectory $InstallRoot `
+        -NoStartMenuShortcut | Out-Null
+    Assert-True ($LASTEXITCODE -eq 0) "El instalador local debe terminar correctamente."
+    foreach ($Expected in @("ai-dev.ps1", "ai-dev-ui.ps1", ".ai-dev.example.json", "Abrir AI-DEV Dashboard.cmd")) {
+        Assert-True (Test-Path -LiteralPath (Join-Path $InstallRoot $Expected) -PathType Leaf) "Falta $Expected en la instalacion."
+    }
+    $LauncherContent = [System.IO.File]::ReadAllText((Join-Path $InstallRoot "Abrir AI-DEV Dashboard.cmd"))
+    Assert-True ($LauncherContent -match "WindowStyle Hidden") "El lanzador debe ocultar la consola auxiliar."
+
+    Write-Host "AI_DEV_UI_SMOKE_OK" -ForegroundColor Green
+}
+finally {
+    if ($InstallRoot -and $InstallRoot.StartsWith([System.IO.Path]::GetTempPath()) -and (Test-Path -LiteralPath $InstallRoot)) {
+        Remove-Item -LiteralPath $InstallRoot -Recurse -Force
+    }
+}

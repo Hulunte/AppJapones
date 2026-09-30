@@ -18,6 +18,7 @@
     [switch]$Plan,
     [switch]$Resume,
     [switch]$Doctor,
+    [switch]$UI,
     [Alias("NonInteractive")]
     [switch]$Yes,
     [switch]$DryRun,
@@ -50,6 +51,22 @@ catch {
     # archivos y procesos continúan usando las codificaciones explícitas.
 }
 
+if ($UI) {
+    if ($env:OS -ne "Windows_NT") {
+        throw "La interfaz gráfica de AI-DEV está disponible únicamente en Windows."
+    }
+    $UiScript = Join-Path $PSScriptRoot "ai-dev-ui.ps1"
+    if (-not (Test-Path -LiteralPath $UiScript)) {
+        throw "No se encontró la interfaz gráfica: $UiScript"
+    }
+    $UiHostCommand = Get-Command powershell.exe -ErrorAction SilentlyContinue
+    $UiHost = if ($UiHostCommand) { $UiHostCommand.Source } else { (Get-Process -Id $PID).Path }
+    & $UiHost -NoProfile -STA -ExecutionPolicy Bypass -File $UiScript `
+        -ControllerPath $PSCommandPath `
+        -InitialProjectPath $ProjectPath
+    exit $LASTEXITCODE
+}
+
 function Confirm-AiDevAction {
     param([string]$Prompt)
 
@@ -78,8 +95,8 @@ function Get-AiDevChangedPaths {
     param([string]$Path)
 
     $Paths = @()
-    $Paths += @(git -C $Path -c core.quotepath=false diff --name-only 2>$null)
-    $Paths += @(git -C $Path -c core.quotepath=false diff --cached --name-only 2>$null)
+    $Paths += @(git -C $Path -c core.quotepath=false -c core.safecrlf=false diff --name-only 2>$null)
+    $Paths += @(git -C $Path -c core.quotepath=false -c core.safecrlf=false diff --cached --name-only 2>$null)
     $Paths += @(git -C $Path -c core.quotepath=false ls-files --others --exclude-standard 2>$null)
     return @($Paths | Where-Object { $_ } | Sort-Object -Unique)
 }
@@ -87,7 +104,7 @@ function Get-AiDevChangedPaths {
 function Get-AiDevStagedPaths {
     param([string]$Path)
 
-    return @(git -C $Path -c core.quotepath=false diff --cached --name-only |
+    return @(git -C $Path -c core.quotepath=false -c core.safecrlf=false diff --cached --name-only |
         Where-Object { $_ })
 }
 
@@ -691,7 +708,10 @@ function Test-Project {
 function Get-PendingTask {
     param([string]$Path)
 
-    $TaskFile = [string](Get-Content (Join-Path $Path "TASKS.md") -Raw)
+    $TaskFile = [System.IO.File]::ReadAllText(
+        (Join-Path $Path "TASKS.md"),
+        [System.Text.Encoding]::UTF8
+    )
 
     if ([string]::IsNullOrWhiteSpace($TaskFile)) {
         return $null
